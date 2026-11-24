@@ -40,6 +40,7 @@ public class EnemyPathfindingAI : MonoBehaviour
 
     public bool HasAggro { get; private set; }
     public Transform Player => player;
+    public bool ExternalTarget { get; set; }
     public bool SeesPlayer { get; private set; }
     public Vector2 Velocity { get; private set; }
 
@@ -69,7 +70,7 @@ public class EnemyPathfindingAI : MonoBehaviour
         home = transform.position;
         wanderTarget = home;
 
-        if (player == null)
+        if (player == null && !ExternalTarget)
         {
             GameObject p = GameObject.FindWithTag("Player");
             if (p != null) player = p.transform;
@@ -114,7 +115,7 @@ public class EnemyPathfindingAI : MonoBehaviour
         }
 
         // Online (amfitrio): persegueix el jugador mes proxim, siga qui siga
-        if (NetCoop.IsHost && Time.time >= nextRetarget) { nextRetarget = Time.time + 0.4f; var t = NetCoop.NearestTarget(rb.position); if (t != null) player = t; }
+        if (!ExternalTarget && NetCoop.IsHost && Time.time >= nextRetarget) { nextRetarget = Time.time + 0.4f; var t = NetCoop.NearestTarget(rb.position); if (t != null) player = t; }
 
         if (player == null) { Wander(dt); return; }
 

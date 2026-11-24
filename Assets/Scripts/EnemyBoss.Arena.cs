@@ -13,7 +13,11 @@ public partial class EnemyBoss
     Vector2 arenaCenter;
     float vulnerableUntil, reflectUntil, nextLava, nextWater;
     bool reborn;
-    bool Stationary => arenaKind == ArenaKind.Crystal || arenaKind == ArenaKind.Hydra;
+    bool Stationary => arenaKind == ArenaKind.Crystal;
+    EnemyPathfindingAI[] hydraBrains;
+    float[] hydraAttackReady;
+    float hydraNextTargetUpdate;
+    readonly List<Transform> hydraTargets = new();
 
     void PrepareArena()
     {
@@ -25,10 +29,16 @@ public partial class EnemyBoss
             ai.mode = EnemyPathfindingAI.Mode.Hold;
             ai.speedMultiplier = 0f;
         }
+        if (arenaKind == ArenaKind.Hydra && ai.moveSpeed <= 0f) ai.moveSpeed = 1.5f;
         int count = arenaKind == ArenaKind.Crystal ? 6 : arenaKind == ArenaKind.Sewer ? 4 : arenaKind == ArenaKind.Hydra ? 3 : 0;
         if (count > 0 && arenaPartPrefab != null)
         {
             arenaParts = new EnemyHealth[count];
+            if (arenaKind == ArenaKind.Hydra)
+            {
+                hydraBrains = new EnemyPathfindingAI[count];
+                hydraAttackReady = new float[count];
+            }
             for (int i = 0; i < count; i++) SpawnArenaPart(i);
         }
         nextLava = Time.time + 20f;
@@ -46,11 +56,26 @@ public partial class EnemyBoss
     void SpawnArenaPart(int index)
     {
         Vector2 position = PartPosition(index);
-        if (arenaKind == ArenaKind.Sewer && TileNav.Ready())
+        if ((arenaKind == ArenaKind.Sewer || arenaKind == ArenaKind.Hydra) && TileNav.Ready())
             position = TileNav.Center(TileNav.NearestFree(TileNav.Cell(position)));
         var part = Instantiate(arenaPartPrefab, position, Quaternion.identity).GetComponent<EnemyHealth>();
         arenaParts[index] = part;
-        if (arenaKind == ArenaKind.Hydra) return;
+        if (arenaKind == ArenaKind.Hydra)
+        {
+            var body = part.GetComponent<Rigidbody2D>();
+            if (body == null) body = part.gameObject.AddComponent<Rigidbody2D>();
+            body.bodyType = RigidbodyType2D.Kinematic;
+            body.gravityScale = 0f;
+            var brain = part.GetComponent<EnemyPathfindingAI>();
+            if (brain == null) brain = part.gameObject.AddComponent<EnemyPathfindingAI>();
+            brain.ExternalTarget = true;
+            brain.moveSpeed = 2.3f;
+            brain.detectionRange = 30f;
+            brain.wanderWhenIdle = false;
+            hydraBrains[index] = brain;
+            hydraAttackReady[index] = Time.time + 0.8f;
+            return;
+        }
         part.Died += _ =>
         {
             if (arenaKind == ArenaKind.Crystal || LivingParts() == 0)
@@ -67,8 +92,45 @@ public partial class EnemyBoss
         return count;
     }
 
+    void TickHydraHeads()
+    {
+        if (hydraBrains == null) return;
+        if (Time.time >= hydraNextTargetUpdate)
+        {
+            hydraNextTargetUpdate = Time.time + 0.35f;
+            hydraTargets.Clear();
+            hydraTargets.AddRange(ArenaPlayers());
+            int targetIndex = 0;
+            for (int i = 0; i < hydraBrains.Length; i++)
+            {
+                var brain = hydraBrains[i];
+                var part = arenaParts[i];
+                if (brain == null || part == null || part.IsDead) continue;
+                brain.player = hydraTargets.Count == 0 ? null : hydraTargets[targetIndex++ % hydraTargets.Count];
+                if (brain.player != null) brain.Alert();
+            }
+        }
+
+        for (int i = 0; i < hydraBrains.Length; i++)
+        {
+            var brain = hydraBrains[i];
+            var part = arenaParts[i];
+            if (brain == null || part == null || part.IsDead || brain.Player == null ||
+                !brain.Player.gameObject.activeInHierarchy || Time.time < hydraAttackReady[i]) continue;
+            var target = brain.Player;
+            var local = target.GetComponent<PlayerHealth>();
+            var remote = target.GetComponent<RemoteAvatar>();
+            if ((local != null && local.currentHealth <= 0) || (remote != null && remote.Down)) continue;
+            if (Vector2.Distance(target.position, part.transform.position) > 0.9f ||
+                !TileNav.LineOfSight(part.transform.position, target.position, ignoreWater: true)) continue;
+            hydraAttackReady[i] = Time.time + 1.1f;
+            NetCoop.DamagePlayer(target, 1);
+        }
+    }
+
     void TickArena()
     {
+        TickHydraHeads();
         if (arenaParts != null)
         {
             if (vulnerableUntil > 0f && Time.time >= vulnerableUntil)

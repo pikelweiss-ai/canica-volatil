@@ -133,7 +133,7 @@ public partial class PlayerAttack : MonoBehaviour
             ? !GameControls.Blocked && MobileInput.Firing
             : ReadDesktopAttack(Input.GetMouseButtonDown(0), Input.GetMouseButton(0), Input.mousePosition,
                 GameControls.Key(4) == KeyCode.Mouse0 || GameControls.Key(4, 1) == KeyCode.Mouse0, GameControls.AttackHeld(true));
-        TickAttack(attackPressed && sharedAttackCooldown <= 0f);
+        TickAttack(attackPressed);
         TickShieldEnergy(); // v1.4.1: recàrrega de l escut
         for (int i = 0; i < hotbarSlots.Length; i++)
         {
@@ -190,6 +190,13 @@ public partial class PlayerAttack : MonoBehaviour
         return !GameControls.Blocked && (otherBindingHeld || (mouseBound && held && !mouseBlocked));
     }
 
+    void SetAttackRecovery(float cooldown)
+    {
+        slotCooldown[selectedSlot] = RunAmulets.Cooldown(cooldown);
+        // Una recuperació curta frena el canvi ràpid de casella. Cada arma conserva la seua recàrrega.
+        sharedAttackCooldown = Mathf.Min(slotCooldown[selectedSlot], .25f);
+    }
+
     void TickAttack(bool attackPressed)
     {
         for (int i = 0; i < hotbarSlots.Length; i++)
@@ -208,14 +215,14 @@ public partial class PlayerAttack : MonoBehaviour
             if(spinCharge<CurrentWeapon.spinUpTime) return;
         }
         if (TickSpecialHeld(attackPressed)) return; // v1.3.1: Arc de llum (càrrega) i Escut
-        if (attackPressed && slotCooldown[selectedSlot] <= 0f && !overheated[selectedSlot])
+        if (attackPressed && sharedAttackCooldown <= 0f && slotCooldown[selectedSlot] <= 0f && !overheated[selectedSlot])
         {
             WeaponData weapon = CurrentWeapon;
 
             if (weapon == null)
             {
                 Punch();
-                slotCooldown[selectedSlot] = sharedAttackCooldown = RunAmulets.Cooldown(fistCooldown);
+                SetAttackRecovery(fistCooldown);
             }
             else if (weapon.maxShots > 0 && RunState.Active && conditions[selectedSlot].ShotsUsed >= weapon.maxShots)
             {
@@ -228,7 +235,7 @@ public partial class PlayerAttack : MonoBehaviour
             else
             {
                 Shoot(weapon);
-                slotCooldown[selectedSlot] = sharedAttackCooldown = RunAmulets.Cooldown(weapon.cooldown);
+                SetAttackRecovery(weapon.cooldown);
                 ref WeaponCondition condition = ref conditions[selectedSlot];
                 if (weapon.special == SpecialKind.Mine) condition.Heat = Mathf.Min(MineCharges, condition.Heat + 1f); // gasta una càrrega
                 if (weapon.heatLimit > 0 && ++condition.Heat >= weapon.heatLimit)

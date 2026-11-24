@@ -28,8 +28,11 @@ public partial class PlayerAttack
         {
             HideShield();
             float full = Mathf.Max(0.3f, w.specialValue);
-            if (attackPressed && slotCooldown[selectedSlot] <= 0f)
-                chargeTime = Mathf.Min(full, chargeTime + Time.deltaTime);
+            if (attackPressed)
+            {
+                if (slotCooldown[selectedSlot] <= 0f && sharedAttackCooldown <= 0f)
+                    chargeTime = Mathf.Min(full, chargeTime + Time.deltaTime);
+            }
             else if (chargeTime > 0f)
             {
                 float level = chargeTime / full; chargeTime = 0f;
@@ -54,7 +57,7 @@ public partial class PlayerAttack
             chargedShots[damage] = shot;
         }
         Shoot(shot);
-        slotCooldown[selectedSlot] = sharedAttackCooldown = RunAmulets.Cooldown(w.cooldown);
+        SetAttackRecovery(w.cooldown);
         if (level >= 0.95f) Fx.Text(transform.position, "Càrrega total", new Color(1f, 0.9f, 0.4f));
     }
 
