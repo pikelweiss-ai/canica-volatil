@@ -59,7 +59,7 @@ public class PlayerMovement : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (TileNav.Ready() && TileNav.IsBlocked(TileNav.Cell(rb.position)))
+        if (TileNav.Ready() && TileNav.IsBlocked(TileNav.Cell(rb.position), ignoreWater: true, overHazardousLiquid: true))
         {
             trappedTime += Time.fixedDeltaTime;
             if (trappedTime >= 0.2f)

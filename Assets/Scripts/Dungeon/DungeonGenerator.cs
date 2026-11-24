@@ -158,6 +158,7 @@ public partial class DungeonGenerator : MonoBehaviour
 
     // Cert quan es juga un mapa creat al Creador (PROVAR o un mapa guardat): la UI no mostra «Pis 1 · Cova» i posa el botó de tornar a l'editor.
     public bool IsCustomMap { get; private set; }
+    Tile customLiquidFloor;
 
     void InitializeMapPlaytest(MapData data)
     {
@@ -218,15 +219,29 @@ public partial class DungeonGenerator : MonoBehaviour
             var cell = MapAutoTile160.Resolve(source, cellsByPosition);
             var block = BlockCatalog.Instance.blocks.FirstOrDefault(b => b != null && b.id == cell.blockId);
             if (block == null || block.sprite == null) continue;
-            var tile = ScriptableObject.CreateInstance<Tile>();
+            bool isLiquid = liquid != null && block.passable &&
+                (block.damage > 0 || block.displayName.StartsWith("Aigua", System.StringComparison.OrdinalIgnoreCase));
+            Tile tile = isLiquid && block.damage > 0 ? ScriptableObject.CreateInstance<DamageTile>() :
+                ScriptableObject.CreateInstance<Tile>();
+            if (tile is DamageTile hazard) hazard.damage = Mathf.CeilToInt(block.damage);
             tile.name = "Mapa prova " + cell.blockId;
             tile.sprite = cell.resolvedSprite != null ? cell.resolvedSprite : block.sprite;
             tile.colliderType = !block.passable && block.fullBlock ? Tile.ColliderType.Grid : Tile.ColliderType.None;
             tile.transform = Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0, 0, -90 * cell.rot), new Vector3(cell.flip ? -1 : 1, 1, 1));
             tile.flags = TileFlags.None;
             var pos = new Vector3Int(cell.x, cell.y, 0);
-            Tilemap destination = !block.passable || forceOverPlayer || block.layer == BlockData.DrawLayer.OverPlayer ? walls : ground;
+            Tilemap destination = isLiquid ? liquid :
+                (!block.passable || forceOverPlayer || block.layer == BlockData.DrawLayer.OverPlayer ? walls : ground);
             destination.SetTile(pos, tile);
+            if (isLiquid && !ground.HasTile(pos))
+            {
+                if (customLiquidFloor == null)
+                {
+                    customLiquidFloor = ScriptableObject.CreateInstance<Tile>();
+                    customLiquidFloor.colliderType = Tile.ColliderType.None;
+                }
+                ground.SetTile(pos, customLiquidFloor);
+            }
             if (!block.passable) solid.Add(new Vector2Int(cell.x, cell.y));
             if (!block.passable && !block.fullBlock && block.hitbox.width > 0f && block.hitbox.height > 0f)
             {
@@ -276,6 +291,7 @@ public partial class DungeonGenerator : MonoBehaviour
     void OnDestroy()
     {
         if (Instance == this) Instance = null;
+        if (customLiquidFloor != null) Destroy(customLiquidFloor);
     }
 
     void PrepareTilemaps()

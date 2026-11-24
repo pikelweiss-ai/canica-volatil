@@ -30,6 +30,7 @@ public sealed class MapEditor : MonoBehaviour
     EditLayer layer;
     PlaceMode placeMode;
     Vector2Int? dragStart;
+    bool deferGridRedraw;
     MapLayers clipboard;
     bool dirty;
     bool gridVisible = true, hitboxesVisible;
@@ -104,7 +105,14 @@ public sealed class MapEditor : MonoBehaviour
                         if (!lastDragCell.HasValue || lastDragCell.Value != next)
                         {
                             suppressGridClick = next;
-                            foreach (var point in lastDragCell.HasValue ? TraceLine(lastDragCell.Value, next).Skip(1) : new[] { next }) Paint(point.x, point.y);
+                            deferGridRedraw = true;
+                            try
+                            {
+                                foreach (var point in lastDragCell.HasValue ? TraceLine(lastDragCell.Value, next).Skip(1) : new[] { next })
+                                    Paint(point.x, point.y);
+                            }
+                            finally { deferGridRedraw = false; }
+                            DrawGrid();
                             lastDragCell = next;
                         }
                     }
@@ -360,6 +368,7 @@ public sealed class MapEditor : MonoBehaviour
 
     void DrawGrid()
     {
+        if (deferGridRedraw) return;
         UIKit.Clear(grid);
         float cell = Mathf.Min(650f / map.width, 540f / map.height);
         var cells = VisibleCells();
@@ -374,10 +383,17 @@ public sealed class MapEditor : MonoBehaviour
         for (int x = 0; x < map.width; x++)
         {
             int cx = x, cy = y;
-            var button = UIKit.Button(grid, "", new Vector2(-150 + x * cell, 130 - (map.height - 1 - y) * cell), new Vector2(cell - 2, cell - 2),
-                () => { if (suppressGridClick == new Vector2Int(cx, cy)) { suppressGridClick = null; return; } suppressGridClick = null; Paint(cx, cy); }, UIKit.Style.Normal, 10);
-            button.rect.name = "Cel·la " + cx + "," + cy;
-            button.image.color = gridVisible ? UIKit.ButtonColor : new Color(0f, 0f, 0f, 0f);
+            var cellRect = UIKit.Box(grid, new Vector2(-150 + x * cell, 130 - (map.height - 1 - y) * cell),
+                new Vector2(cell - 2, cell - 2), gridVisible ? UIKit.ButtonColor : Color.clear, "Cel·la " + cx + "," + cy);
+            var cellImage = cellRect.GetComponent<Image>();
+            var input = cellRect.gameObject.AddComponent<Button>();
+            input.transition = Selectable.Transition.None;
+            input.onClick.AddListener(() =>
+            {
+                bool handledByDrag = suppressGridClick == new Vector2Int(cx, cy);
+                suppressGridClick = null;
+                if (!handledByDrag) Paint(cx, cy);
+            });
             cellsByPosition.TryGetValue(new Vector2Int(cx, cy), out var source);
             var item = MapAutoTile160.Resolve(source, cellsByPosition);
             var cellPosition = new Vector2Int(cx, cy);
@@ -385,35 +401,35 @@ public sealed class MapEditor : MonoBehaviour
             for (int l = 2; l >= 0 && topLayer < 0; l--) if (layerIndexes[l] != null && layerIndexes[l].TryGetValue(cellPosition, out _)) topLayer = l;
             for (int l = 0; l < topLayer; l++)
                 if (layerIndexes[l] != null && layerIndexes[l].TryGetValue(cellPosition, out var lower))
-                    DrawLayerSprite(button.rect, MapAutoTile160.Resolve(lower, layerIndexes[l]), cell);
+                    DrawLayerSprite(cellRect, MapAutoTile160.Resolve(lower, layerIndexes[l]), cell);
             if (!string.IsNullOrEmpty(item.blockId))
             {
                 var block = BlockCatalog.Instance.blocks.FirstOrDefault(b => b.id == item.blockId);
                 if (block != null)
                 {
-                    var image = UIKit.Picture(button.rect, item.resolvedSprite != null ? item.resolvedSprite : block.sprite, Vector2.zero, new Vector2(cell - 3, cell - 3));
+                    var image = UIKit.Picture(cellRect, item.resolvedSprite != null ? item.resolvedSprite : block.sprite, Vector2.zero, new Vector2(cell - 3, cell - 3));
                     image.rectTransform.localEulerAngles = new Vector3(0, 0, -90 * item.rot);
                     image.rectTransform.localScale = new Vector3(item.flip ? -1 : 1, 1, 1);
                     image.raycastTarget = false;
                     if (hitboxesVisible && !block.passable && block.hitbox.width > 0f && block.hitbox.height > 0f)
                     {
                         Rect hitbox = MapAutoTile160.TransformHitbox(block.hitbox, item.rot, item.flip);
-                        var visual = UIKit.Box(button.rect, new Vector2(hitbox.center.x * cell, -hitbox.center.y * cell),
+                        var visual = UIKit.Box(cellRect, new Vector2(hitbox.center.x * cell, -hitbox.center.y * cell),
                             new Vector2(hitbox.width * cell, hitbox.height * cell), new Color(.95f, .15f, .12f, .32f), "Hitbox depuració");
                         visual.GetComponent<Image>().raycastTarget = false;
                     }
                 }
                 else
                 {
-                    button.image.color = new Color(.55f, .18f, .55f);
-                    UIKit.Text(button.rect, "?", Vector2.zero, new Vector2(cell - 3, cell - 3), Mathf.Max(10, cell * .55f), TextAlignmentOptions.Center, Color.white);
+                    cellImage.color = new Color(.55f, .18f, .55f);
+                    UIKit.Text(cellRect, "?", Vector2.zero, new Vector2(cell - 3, cell - 3), Mathf.Max(10, cell * .55f), TextAlignmentOptions.Center, Color.white);
                 }
             }
             // Marcadors dels objectes de joc (spawn, enemics, cofres, final, mercader): abans es posaven però no es veien enlloc.
             if (markers.TryGetValue(cellPosition, out var marker))
             {
                 float size = Mathf.Max(8f, cell * .62f);
-                var tag = UIKit.Box(button.rect, Vector2.zero, new Vector2(size, size), marker.color, "Marcador " + marker.text);
+                var tag = UIKit.Box(cellRect, Vector2.zero, new Vector2(size, size), marker.color, "Marcador " + marker.text);
                 tag.GetComponent<Image>().raycastTarget = false;
                 UIKit.Text(tag, marker.text, Vector2.zero, new Vector2(size, size), Mathf.Max(8f, size * .72f), TextAlignmentOptions.Center, Color.white);
             }
@@ -675,7 +691,20 @@ public sealed class MapEditor : MonoBehaviour
     {
         var cells = ActiveCells().ToArray();
         int index = System.Array.FindIndex(cells, c => c.x == x && c.y == y);
-        if (index < 0) { status.text = "No hi ha cap bloc en esta cel·la de la capa."; return; }
+        if (index < 0)
+        {
+            var layers = new[] { map.layers.ground, map.layers.objects, map.layers.overlay };
+            for (int i = layers.Length - 1; i >= 0; i--)
+            {
+                if (!layerVisible[i]) continue;
+                index = System.Array.FindIndex(layers[i], c => c.x == x && c.y == y);
+                if (index < 0) continue;
+                layer = (EditLayer)i;
+                cells = layers[i].ToArray();
+                break;
+            }
+            if (index < 0) { status.text = "No hi ha cap bloc visible en esta cel·la."; return; }
+        }
         var clicked = cells[index];
         var block = BlockCatalog.Instance.blocks.FirstOrDefault(b => b != null && b.id == clicked.blockId);
         if (block != null && block.multiPart)
