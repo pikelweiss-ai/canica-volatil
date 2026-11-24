@@ -131,6 +131,8 @@ public partial class NetBot
         bool Read(bool start, bool held, Vector2 pointer) =>
             (bool)read.Invoke(attack, new object[] { start, held, pointer, true, false });
 
+        var recovery = typeof(PlayerAttack).GetField("sharedAttackCooldown", PrivateInstance);
+        var savedRecovery = recovery.GetValue(attack);
         var savedWeapon = attack.hotbarSlots[0];
         attack.enabled = false;
         try
@@ -141,6 +143,7 @@ public partial class NetBot
                 attack.hotbarSlots[0] = weapon;
                 attack.SelectSlot(0);
                 cooldown[0] = 0f;
+                recovery.SetValue(attack, 0f);
                 if (!Read(true, true, world)) { Fail("el clic al món no arma el tret"); yield break; }
                 tick.Invoke(attack, new object[] { true });
                 float first = cooldown[0];
@@ -151,6 +154,7 @@ public partial class NetBot
                 }
                 yield return new WaitForSeconds(weapon.cooldown + .05f);
                 cooldown[0] = 0f;
+                recovery.SetValue(attack, 0f);
                 tick.Invoke(attack, new object[] { Read(false, true, hud) });
                 if (cooldown[0] <= 0f)
                 {
@@ -169,6 +173,7 @@ public partial class NetBot
         }
         finally
         {
+            recovery.SetValue(attack, savedRecovery);
             attack.hotbarSlots[0] = savedWeapon;
             cooldown[0] = 0f;
             attack.SelectSlot(0);
