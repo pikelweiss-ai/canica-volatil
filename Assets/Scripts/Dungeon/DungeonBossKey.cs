@@ -6,6 +6,7 @@ public partial class DungeonGenerator
     const int KeyOnGround = -1;
     const int KeySpent = -2;
     Room lockedBossRoom;
+    Room keyCombatRoom;
     public Vector3 BossKeyPosition { get; private set; }
     public int BossKeyOwner { get; private set; } = KeySpent;
     public bool BossKeyLocked => lockedBossRoom != null && BossKeyOwner != KeySpent;
@@ -38,6 +39,7 @@ public partial class DungeonGenerator
         var reached = new HashSet<Room> { Rooms[0], lockedBossRoom };
         var queue = new Queue<Room>();
         var candidates = new List<Vector2Int>();
+        var combatCandidates = new List<(Room room, Vector2Int cell)>();
         queue.Enqueue(Rooms[0]);
         while (queue.Count > 0)
         {
@@ -49,12 +51,21 @@ public partial class DungeonGenerator
             {
                 if (!FreeForDecor(room, cell, 2) || TileNav.IsBlocked(ToCell(cell))) continue;
                 candidates.Add(cell);
+                if (CombatRoom(room)) combatCandidates.Add((room, cell));
                 break;
             }
         }
 
         Vector2Int position;
-        if (candidates.Count == 0)
+        keyCombatRoom = null;
+        if (combatCandidates.Count > 0)
+        {
+            int seed = NetCoop.Online ? NetSession.Instance.Seed : RunState.Seed;
+            var selected = combatCandidates[PosHash(new Vector2Int(seed, RunState.Floor), 71) % combatCandidates.Count];
+            position = selected.cell;
+            keyCombatRoom = selected.room;
+        }
+        else if (candidates.Count == 0)
         {
             position = Rooms[0].Center + Vector2Int.right * 2;
         }
@@ -103,6 +114,7 @@ public partial class DungeonGenerator
         int localId = NetCoop.Online ? NetSession.Instance.LocalId : 0;
         if (BossKeyOwner == KeyOnGround)
         {
+            if (keyCombatRoom != null && !keyCombatRoom.active && !keyCombatRoom.cleared) return;
             if (player != null && player.gameObject.activeInHierarchy && NearKey(player.position))
             {
                 ChangeBossKeyOwner(localId);
