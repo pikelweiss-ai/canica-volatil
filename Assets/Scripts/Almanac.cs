@@ -234,7 +234,7 @@ public class AlmanacUI : MonoBehaviour
         if (catalog == null) return list;
         if (tab == Tab.Weapons)
         {
-            foreach (var w in catalog.weapons.Where(w => w != null).OrderBy(w => w.rarity == ChestRarity.PocComu ? .5f : (float)w.rarity).ThenBy(w => w.weaponName))
+            foreach (var w in catalog.weapons.Where(w => w != null).OrderBy(w => ItemGraphics.RarityOrder(w.rarity)).ThenBy(w => w.weaponName))
                 list.Add(new Entry
                 {
                     id = w.name, name = w.weaponName, icon = w.icon, projectile = w.projectileSprite, rarity = w.rarity,

@@ -128,6 +128,11 @@ public class AmuletUI : MonoBehaviour
         if (party != null) Destroy(party);
         party = UIKit.Canvas("Amulets de l'equip", 42);
         var panel = UIKit.Box(party.transform, new Vector2(515, 105), new Vector2(505, 420), UIKit.Panel, "Amulets de l'equip");
+        UIKit.Button(panel, "X", new Vector2(225, 177), new Vector2(40, 40), () =>
+        {
+            Destroy(party);
+            party = null;
+        }, UIKit.Style.Ghost, 20);
         UIKit.Text(panel, "AMULETS DE L’EQUIP", new Vector2(0, 177), new Vector2(450, 36), 27,
             TextAlignmentOptions.Center, UIKit.Gold);
         int row = 0;
@@ -181,10 +186,9 @@ public class AmuletUI : MonoBehaviour
     {
         ShopUI.CloseNow();
         StartModal(replaceOffer < 0 ? "Tria un amulet" : "Quin amulet vols substituir?", new Vector2(1080, 445));
-        UIKit.Button(modalBody, "X", new Vector2(504, 179), new Vector2(48, 48), () =>
-        { RunAmulets.Request(RunAmulets.Action.PassOffer, 0); }, UIKit.Style.Ghost, 24);
-        UIKit.Text(modalBody, "PASSAR conserva els amulets que ja portes.", new Vector2(0, -199), new Vector2(600, 28), 16,
-            TextAlignmentOptions.Center, UIKit.Dim);
+        if (System.Array.IndexOf(RunAmulets.Local.Equipped, Amulet.None) < 0)
+            UIKit.Button(modalBody, "DESCARTAR OFERTA", new Vector2(0, -197), new Vector2(275, 38), () =>
+            { RunAmulets.Request(RunAmulets.Action.PassOffer, 0); }, UIKit.Style.Ghost, 18);
         for (int i = 0; i < RunAmulets.Slots; i++)
         {
             int choice = i;

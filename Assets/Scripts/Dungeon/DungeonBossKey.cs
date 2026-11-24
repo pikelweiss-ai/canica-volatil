@@ -80,7 +80,7 @@ public partial class DungeonGenerator
         SetBossKeyState(KeyOnGround);
     }
 
-    static Sprite BossKeySprite
+    public static Sprite BossKeySprite
     {
         get
         {

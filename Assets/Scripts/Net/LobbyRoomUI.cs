@@ -339,6 +339,7 @@ public class InGameNetUI : MonoBehaviour
     NetSession s;
     TextMeshProUGUI list;
     RectTransform panelRect, backButton, confirmation;
+    Image keyIcon;
     float next;
 
     public static void Create()
@@ -356,10 +357,15 @@ public class InGameNetUI : MonoBehaviour
         panel.GetComponent<Image>().raycastTarget = false;
         list = UIKit.Text(panel, "", Vector2.zero, Vector2.zero, 17, TextAlignmentOptions.TopLeft);
         UIKit.Stretch(list.rectTransform, 14, 10, 14, 10);
+        list.textWrappingMode = TextWrappingModes.NoWrap;
         if (NetSession.IsHost)
         {
-            var b = UIKit.Button(transform, "TORNAR AL LOBBY", Vector2.zero, new Vector2(150, 34), ShowBackConfirmation, UIKit.Style.Ghost, 13, false);
-            b.rect.anchorMin = b.rect.anchorMax = new Vector2(1, 1); b.rect.pivot = new Vector2(1, 1); b.rect.anchoredPosition = new Vector2(-14, -14); backButton = b.rect;
+            float size = MobileInput.Active ? 70 : 48;
+            var b = UIKit.Button(transform, "←", Vector2.zero, new Vector2(size, size), ShowBackConfirmation, UIKit.Style.Normal, 30, false);
+            b.rect.name = "Tornar tots al lobby";
+            b.rect.anchorMin = b.rect.anchorMax = b.rect.pivot = Vector2.one;
+            backButton = b.rect;
+            PositionBackButton();
         }
         var chat = ChatBox.Create(transform, Vector2.zero, new Vector2(440, 220), true);
         var cr = (RectTransform)chat.transform; cr.anchorMin = cr.anchorMax = cr.pivot = new Vector2(0, 0); cr.anchoredPosition = new Vector2(14, MobileInput.Active?340:150);
@@ -368,7 +374,17 @@ public class InGameNetUI : MonoBehaviour
 
     void Update()
     {
+        PositionBackButton();
         if (Time.unscaledTime >= next) { next = Time.unscaledTime + 0.5f; Refresh(); }
+    }
+
+    void PositionBackButton()
+    {
+        if (backButton == null) return;
+        float scale = GetComponent<Canvas>().scaleFactor;
+        float insetX = MobileInput.Active ? (Screen.width - Screen.safeArea.xMax) / scale : 0;
+        float insetY = MobileInput.Active ? (Screen.height - Screen.safeArea.yMax) / scale : 0;
+        backButton.anchoredPosition = new Vector2((MobileInput.Active ? -115 : -84) - insetX, -20 - insetY);
     }
 
     void Refresh()
@@ -377,11 +393,18 @@ public class InGameNetUI : MonoBehaviour
         int token = NetSession.SceneToken();
         var sb = new System.Text.StringBuilder();
         sb.Append("<color=#EBB347>SALA ").Append(s.Room.code).Append("</color>  <color=#8AA4A8>").Append(s.Players.Count).Append("/").Append(s.Room.maxPlayers).Append("</color>\n");
+        var dungeon = DungeonGenerator.Instance;
+        int keyNameEnd = -1;
         foreach (var p in s.Players.Values)
         {
             bool here = p.id == s.LocalId || p.scene == token;
             sb.Append(here ? "" : "<color=#5C7478>").Append(NetSession.Safe(p.name));
             if (p.id == s.LocalId) sb.Append(" (tu)");
+            if (here && dungeon != null && dungeon.BossKeyLocked && dungeon.BossKeyOwner == p.id)
+            {
+                keyNameEnd = sb.Length - (p.id == s.LocalId ? 1 : "</noparse>".Length + 1);
+                sb.Append("<space=22>");
+            }
             if (here && p.maxHealth > 0 && Time.realtimeSinceStartupAsDouble - p.lastPos < 1)
                 sb.Append(" · ").Append(p.health).Append('/').Append(p.maxHealth);
             if (!here) sb.Append(p.scene >= 0 && p.scene % 1000 > 0 ? " · pis " + (p.scene % 1000) : " · lluny");
@@ -391,6 +414,20 @@ public class InGameNetUI : MonoBehaviour
         list.text = sb.ToString();
         float h = 34 + 23 * (s.Players.Count + 1);
         panelRect.sizeDelta = new Vector2(260, h);
+        if (keyIcon != null) keyIcon.enabled = false;
+        if (keyNameEnd < 0) return;
+
+        list.ForceMeshUpdate();
+        for (int i = 0; i < list.textInfo.characterCount; i++)
+        {
+            var character = list.textInfo.characterInfo[i];
+            if (character.index != keyNameEnd) continue;
+            if (keyIcon == null)
+                keyIcon = UIKit.Picture(list.rectTransform, DungeonGenerator.BossKeySprite, Vector2.zero, new Vector2(18, 18));
+            keyIcon.rectTransform.localPosition = new Vector3(character.xAdvance + 11, (character.ascender + character.descender) * .5f);
+            keyIcon.enabled = true;
+            break;
+        }
     }
 
     void ShowBackConfirmation()

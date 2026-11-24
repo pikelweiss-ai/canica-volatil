@@ -11,6 +11,26 @@ public class CoinCounter : MonoBehaviour
     public int currentCoins = 0;
 
     public AudioSource coinAudioSource;
+    UnityEngine.UI.Image keyIcon;
+
+    void LateUpdate()
+    {
+        var dungeon = DungeonGenerator.Instance;
+        int localId = NetCoop.Online ? NetSession.Instance.LocalId : 0;
+        bool showKey = coinText != null && dungeon != null && dungeon.BossKeyLocked &&
+            dungeon.BossKeyOwner == localId;
+        if (!showKey)
+        {
+            if (keyIcon != null) keyIcon.enabled = false;
+            return;
+        }
+
+        if (keyIcon == null)
+            keyIcon = UIKit.Picture(coinText.rectTransform, DungeonGenerator.BossKeySprite, Vector2.zero, new Vector2(24, 24));
+        keyIcon.enabled = true;
+        var bounds = coinText.textBounds;
+        keyIcon.rectTransform.localPosition = new Vector3(bounds.max.x + 17, bounds.center.y);
+    }
 
     void Awake()
     {

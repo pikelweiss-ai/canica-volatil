@@ -152,6 +152,7 @@ public class ItemPickup : MonoBehaviour
 // Gràfics i so generats per codi per als items del terra
 public static class ItemGraphics
 {
+    public static float RarityOrder(ChestRarity rarity) => rarity == ChestRarity.PocComu ? .5f : (float)rarity;
     private static Sprite roundShadow;
     private static AudioClip pickupSound;
     private static readonly Dictionary<(Sprite, Color), Sprite> outlineCache = new Dictionary<(Sprite, Color), Sprite>();

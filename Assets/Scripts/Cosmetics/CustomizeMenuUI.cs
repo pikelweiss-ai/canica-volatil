@@ -227,7 +227,8 @@ public class CustomizeMenuUI : MonoBehaviour
         }
         visible.Sort((a, b) =>
         {
-            int order = CosmeticStore.Quality(category, a).CompareTo(CosmeticStore.Quality(category, b));
+            int order = ItemGraphics.RarityOrder(CosmeticStore.Quality(category, a))
+                .CompareTo(ItemGraphics.RarityOrder(CosmeticStore.Quality(category, b)));
             return order != 0 ? order : a.CompareTo(b);
         });
         foreach (int i in visible) BuildCard(i);
