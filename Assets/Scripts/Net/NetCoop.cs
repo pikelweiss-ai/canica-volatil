@@ -38,12 +38,32 @@ public static class NetCoop
     static float weaponsRefreshed = -10;
 
     static int Token => NetSession.SceneToken();
+    static readonly HashSet<int> creativeAllowed = new();
+    public static bool CanUseCreative(int id) => creativeAllowed.Contains(id);
+
+    public static void ToggleCreative(int id)
+    {
+        if (!IsHost || id == S.LocalId || !S.Players.ContainsKey(id) || CreativeMode.Instance == null) return;
+        bool allow = creativeAllowed.Add(id);
+        if (!allow) creativeAllowed.Remove(id);
+        S.SendTo(id, NetProtocol.Frame(Msg.CreativePermission, w => { w.Write(Token); w.Write(allow); }));
+    }
+
+    public static void RequestCreative(byte action, string prefab = "", Vector2 position = default)
+    {
+        if (!IsClient || !CanUseCreative(S.LocalId)) return;
+        S.SendToHost(NetProtocol.Frame(Msg.CreativeRequest, w =>
+        {
+            w.Write(Token); w.Write(action); w.Write(prefab); w.Write(position.x); w.Write(position.y);
+        }));
+    }
 
     public static void OnSceneLoaded()
     {
         enemies.Clear(); templates.Clear(); roomStates.Clear(); openedChests.Clear(); pendingChests.Clear();
         extraChests.Clear(); portalCell = null; pendingSpawns.Clear(); downedLocal = null;
         NetShared.Reset();
+        creativeAllowed.Clear();
         if (IsHost) downed.Clear();
         // El client avisa que ja ha carregat: l'amfitrio li torna a enviar l'estat de l'escena
         if (IsClient) NetSession.Instance.StartCoroutine(SendReadyLater());
@@ -647,6 +667,16 @@ public static class NetCoop
         if (from == null) return;
         switch (type)
         {
+            case Msg.CreativeRequest:
+            {
+                int token = r.ReadInt32();
+                byte action = r.ReadByte();
+                string prefab = r.ReadString();
+                var position = new Vector2(r.ReadSingle(), r.ReadSingle());
+                if (token == Token && from.scene == Token && CanUseCreative(from.id) && CreativeMode.Instance != null)
+                    CreativeMode.Instance.ApplyRequest(action, prefab, position);
+                break;
+            }
             case Msg.TurretPlaceReq:
             {
                 int token = r.ReadInt32();
@@ -844,6 +874,17 @@ public static class NetCoop
         var gen = DungeonGenerator.Instance;
         switch (type)
         {
+            case Msg.CreativePermission:
+            {
+                int token = r.ReadInt32();
+                bool allow = r.ReadBoolean();
+                if (token == Token && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == CreativeMode.Scene)
+                {
+                    if (allow) creativeAllowed.Add(S.LocalId); else creativeAllowed.Remove(S.LocalId);
+                    CreativeMode.RefreshPermission();
+                }
+                break;
+            }
             case Msg.TurretPlaceFx:
             {
                 int token = r.ReadInt32(), owner = r.ReadInt32();

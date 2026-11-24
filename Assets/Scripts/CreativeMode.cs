@@ -8,7 +8,7 @@ using TMPro;
 // MODE CREATIU del mapa lliure (escena GameScene).
 // Botó davall del menú (☰) o tecla C: obri un panell per a agafar armes, crear enemics i posar cofres.
 // No es guarda RES: tot són objectes de l'escena i, en eixir de la partida, Unity els destruïx.
-// Online només el té l'amfitrió; els enemics i cofres arriben als altres pels missatges de NetCoop que ja hi havia.
+// En línia l'amfitrió dona accés. Només l'amfitrió modifica els objectes compartits del mapa.
 public class CreativeMode : MonoBehaviour
 {
     public const string Scene = "GameScene";
@@ -49,9 +49,47 @@ public class CreativeMode : MonoBehaviour
     static void TryCreate()
     {
         if (Instance != null || SceneManager.GetActiveScene().name != Scene) return;
-        if (NetSession.Active && !NetSession.IsHost) return; // online: només l'amfitrió crea coses
+        if (NetCoop.IsClient && !NetCoop.CanUseCreative(NetSession.Instance.LocalId)) return;
         if (GameObject.FindWithTag("Player") == null) return;
         new GameObject("Mode creatiu").AddComponent<CreativeMode>();
+    }
+
+    public static void RefreshPermission()
+    {
+        if (!NetCoop.IsClient) return;
+        if (NetCoop.CanUseCreative(NetSession.Instance.LocalId)) TryCreate();
+        else if (Instance != null)
+        {
+            Instance.StopPlacing();
+            Instance.enabled = false;
+            if (Instance.canvas != null) Instance.canvas.SetActive(false);
+            Destroy(Instance.gameObject);
+        }
+    }
+
+    public void ApplyRequest(byte action, string prefab, Vector2 position)
+    {
+        if (!NetCoop.IsHost || catalog == null) return;
+        switch (action)
+        {
+            case 0:
+            case 1:
+                if (float.IsNaN(position.x) || float.IsNaN(position.y) ||
+                    float.IsInfinity(position.x) || float.IsInfinity(position.y) ||
+                    !TileNav.Ready() || TileNav.IsBlockedWorld(position)) return;
+                var options = action == 0 ? catalog.enemies : catalog.chests;
+                if (options == null) return;
+                foreach (var option in options)
+                    if (option != null && option.name == prefab)
+                    {
+                        Spawn(new Entry { prefab = option, chest = action == 1 }, position);
+                        break;
+                    }
+                break;
+            case 2: ClearEnemies(); break;
+            case 3: ClearItems(); break;
+            case 4: ClearChests(); break;
+        }
     }
 
     void Awake() { Instance = this; }
@@ -222,6 +260,7 @@ public class CreativeMode : MonoBehaviour
 
     void Spawn(Entry e, Vector2 pos)
     {
+        if (NetCoop.IsClient) { NetCoop.RequestCreative(e.chest ? (byte)1 : (byte)0, e.prefab.name, pos); return; }
         if (TileNav.Ready() && TileNav.IsBlockedWorld(pos)) { Fx.Text(pos, "Ací no", UIKit.Red); return; }
         if (e.chest)
         {
@@ -258,6 +297,7 @@ public class CreativeMode : MonoBehaviour
     // Les monedes animades del mapa (MonedaMapa) no, que són part del mapa.
     void ClearItems()
     {
+        if (NetCoop.IsClient) { NetCoop.RequestCreative(3); return; }
         int n = 0;
         foreach (var it in FindObjectsByType<ItemPickup>(FindObjectsSortMode.None)) { Fx.Burst(it.transform.position, new Color(.7f, .9f, 1f), 4, 1.5f); NetShared.HostRemove(it); n++; }
         foreach (var it in FindObjectsByType<HealPickup>(FindObjectsSortMode.None)) { Fx.Burst(it.transform.position, new Color(.7f, .9f, 1f), 4, 1.5f); NetShared.HostRemove(it); n++; }
@@ -269,6 +309,7 @@ public class CreativeMode : MonoBehaviour
     // v1.4.1: lleva tots els cofres del mapa (els de l'escena i els posats amb el Creatiu)
     void ClearChests()
     {
+        if (NetCoop.IsClient) { NetCoop.RequestCreative(4); return; }
         int n = DestroyAllChests();
         NetCoop.ChestsCleared(); // online: també als altres i als que entren tard
         var player = GameObject.FindWithTag("Player");
@@ -288,6 +329,7 @@ public class CreativeMode : MonoBehaviour
 
     void ClearEnemies()
     {
+        if (NetCoop.IsClient) { NetCoop.RequestCreative(2); return; }
         int n = 0;
         foreach (var h in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
         {

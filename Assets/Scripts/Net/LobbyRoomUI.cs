@@ -340,6 +340,7 @@ public class InGameNetUI : MonoBehaviour
     TextMeshProUGUI list;
     RectTransform panelRect, backButton, confirmation;
     Image keyIcon;
+    readonly System.Collections.Generic.Dictionary<int, UIKit.UIButton> creativeButtons = new();
     float next;
 
     public static void Create()
@@ -356,7 +357,7 @@ public class InGameNetUI : MonoBehaviour
         panel.anchorMin = panel.anchorMax = new Vector2(1, .5f); panel.pivot = new Vector2(1, 1); panel.anchoredPosition = new Vector2(-14, 70); panelRect = panel;
         panel.GetComponent<Image>().raycastTarget = false;
         list = UIKit.Text(panel, "", Vector2.zero, Vector2.zero, 17, TextAlignmentOptions.TopLeft);
-        UIKit.Stretch(list.rectTransform, 14, 10, 14, 10);
+        UIKit.Stretch(list.rectTransform, 14, 10, NetSession.IsHost && s.Room.mode == RoomMode.FreeMap ? 54 : 14, 10);
         list.textWrappingMode = TextWrappingModes.NoWrap;
         if (NetSession.IsHost)
         {
@@ -412,6 +413,7 @@ public class InGameNetUI : MonoBehaviour
             sb.Append('\n');
         }
         list.text = sb.ToString();
+        RefreshCreativeButtons();
         float h = 34 + 23 * (s.Players.Count + 1);
         panelRect.sizeDelta = new Vector2(260, h);
         if (keyIcon != null) keyIcon.enabled = false;
@@ -427,6 +429,31 @@ public class InGameNetUI : MonoBehaviour
             keyIcon.rectTransform.localPosition = new Vector3(character.xAdvance + 11, (character.ascender + character.descender) * .5f);
             keyIcon.enabled = true;
             break;
+        }
+    }
+
+    void RefreshCreativeButtons()
+    {
+        if (!NetSession.IsHost || CreativeMode.Instance == null) return;
+        foreach (var pair in creativeButtons) pair.Value.rect.gameObject.SetActive(false);
+        list.ForceMeshUpdate();
+        int row = 1;
+        foreach (var player in s.Players.Values)
+        {
+            int line = row++;
+            if (player.id == s.LocalId || line >= list.textInfo.lineCount) continue;
+            int id = player.id;
+            if (!creativeButtons.TryGetValue(id, out var button))
+            {
+                button = UIKit.Button(list.rectTransform, "", Vector2.zero, new Vector2(34, 22),
+                    () => { NetCoop.ToggleCreative(id); RefreshCreativeButtons(); }, UIKit.Style.Normal, 13, false);
+                creativeButtons[id] = button;
+            }
+            bool allowed = NetCoop.CanUseCreative(id);
+            button.SetLabel(allowed ? "−C" : "+C");
+            button.rect.name = allowed ? "Retirar Creatiu" : "Donar Creatiu";
+            button.rect.localPosition = new Vector3(list.rectTransform.rect.xMax + 22, list.textInfo.lineInfo[line].baseline + 5);
+            button.rect.gameObject.SetActive(true);
         }
     }
 
