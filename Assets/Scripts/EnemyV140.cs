@@ -24,7 +24,8 @@ public class EnemyV140 : MonoBehaviour
     public int Actions { get; private set; }
     public int Interruptions { get; private set; }
     public bool Charging => charging;
-    bool ScorpionRecovering => kind == Kind.Scorpion && !charging && timer > 0f;
+    float scorpionRecoveryUntil;
+    bool ScorpionRecovering => kind == Kind.Scorpion && Time.time < scorpionRecoveryUntil;
     public bool ShieldIntact => (kind == Kind.Shield && shieldHits < 3) || (kind == Kind.Scorpion && !ScorpionRecovering) || (kind == Kind.AshMage && orbsLeft > 0); // Mag de Cendra: l escut son les orbes
     public bool IsMicroboss => kind >= Kind.GoldenBeetle;
     public bool Invulnerable => (kind == Kind.Mole && molePhase != 2) || (kind == Kind.GoldenBeetle && phase == 1) || (kind == Kind.FloatingEye && phase == 0);
@@ -53,7 +54,7 @@ public class EnemyV140 : MonoBehaviour
             shadow = Fx.MakeSprite("Ombra del talp", transform.position, Fx.Disc, new Color(.05f, .03f, .02f, .65f), "Player", 1);
             shadow.transform.SetParent(transform, true);
         }
-        if (kind == Kind.Healer || kind == Kind.Sniper || (kind == Kind.Scorpion && !ScorpionRecovering) || kind == Kind.FloatingEye || kind == Kind.GiantFrog)
+        if (kind == Kind.Healer || kind == Kind.Sniper || kind == Kind.Scorpion || kind == Kind.FloatingEye || kind == Kind.GiantFrog)
         {
             var go = new GameObject("Feix"); go.transform.SetParent(transform, false);
             beam = go.AddComponent<LineRenderer>(); beam.material = new Material(Shader.Find("Sprites/Default"));
@@ -72,7 +73,7 @@ public class EnemyV140 : MonoBehaviour
     {
         if (health.IsNetProxy) return;
         ai.Alert();
-        ai.mode = kind == Kind.Shield || kind == Kind.Salamander || kind == Kind.Slug || (kind == Kind.Scorpion && !ScorpionRecovering) || kind == Kind.SnowWolf
+        ai.mode = kind == Kind.Shield || kind == Kind.Salamander || kind == Kind.Slug || kind == Kind.Scorpion || kind == Kind.SnowWolf
             || kind == Kind.GoldenBeetle || kind == Kind.GiantFrog
             ? EnemyPathfindingAI.Mode.Chase : EnemyPathfindingAI.Mode.KeepDistance;
         ai.preferredDistance = kind == Kind.Healer ? 5f : kind == Kind.FloatingEye || kind == Kind.AshMage ? 5f : 6f;
@@ -499,7 +500,11 @@ public class EnemyV140 : MonoBehaviour
         if (charging)
         {
             if (timer > 0) return;
-            charging = false; timer = 5f; ai.speedMultiplier = 1f; Actions++;
+            charging = false;
+            timer = 5f;
+            scorpionRecoveryUntil = Time.time + timer;
+            ai.speedMultiplier = 1f;
+            Actions++;
             MobSounds.Play("escorpi_cua", transform.position, .45f);
             Vector2 from = transform.position;
             foreach (var person in Targets())
