@@ -39,7 +39,7 @@ public class Projectile : MonoBehaviour
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.Euler(0, 0, angle);
 
-        if (endPoint.HasValue)
+        if (endPoint.HasValue && weapon.wallBounces == 0)
         {
             // Distància del centre del projectil a la seua punta
             float frontOffset = 0f;
@@ -51,7 +51,9 @@ public class Projectile : MonoBehaviour
         }
         else
         {
-            maxDistance = weapon.range * (amulets && kit.Has(Amulet.HawkEye) ? 1.2f : 1f);
+            maxDistance = weapon.wallBounces > 0 && endPoint.HasValue && shooter != null
+                ? Vector2.Distance(firingPosition, endPoint.Value)
+                : weapon.range * (amulets && kit.Has(Amulet.HawkEye) ? 1.2f : 1f);
         }
     }
 
@@ -75,6 +77,28 @@ public class Projectile : MonoBehaviour
         foreach (var hit in hits)
             if (CanHit(hit.collider, shooter)) return center;
         return muzzle;
+    }
+
+    public static bool TryReflect(Vector2 incoming, Vector2 normal, out Vector2 reflected)
+    {
+        reflected = incoming;
+        if (normal.sqrMagnitude < .5f || Vector2.Dot(incoming, normal) >= -0.0001f) return false;
+        reflected = Vector2.Reflect(incoming, normal).normalized;
+        return true;
+    }
+
+    public const float BounceClearance = .015f;
+
+    bool Bounce(RaycastHit2D contact)
+    {
+        if (wallBouncesLeft <= 0 || !TryReflect(direction, contact.normal, out var reflected)) return false;
+        wallBouncesLeft--;
+        bouncesDone++;
+        maxDistance += weapon.range * weapon.bounceRangeBonus;
+        travelled += contact.distance;
+        transform.position += (Vector3)(contact.normal * BounceClearance);
+        direction = reflected;
+        return true;
     }
 
     void FixedUpdate()
@@ -138,6 +162,7 @@ public class Projectile : MonoBehaviour
             if (breakable != null)
             {
                 if (!cosmetic) breakable.Hit(ImpactDamage());
+                if (weapon.wallBounces > 0 && Bounce(contact)) return;
                 if (weapon.returns) { StartReturn(); return; }
                 End();
                 return;
@@ -147,15 +172,7 @@ public class Projectile : MonoBehaviour
             if (!hit.isTrigger)
             {
                 if (weapon.returns) { StartReturn(); return; }
-                if (wallBouncesLeft > 0 && Vector2.Dot(direction, contact.normal) < 0f)
-                {
-                    wallBouncesLeft--; bouncesDone++;
-                    maxDistance += weapon.range * weapon.bounceRangeBonus; // Disc: cada rebot allarga el recorregut un 15 %
-                    travelled += contact.distance;
-                    transform.position += (Vector3)(contact.normal * 0.01f);
-                    direction = Vector2.Reflect(direction, contact.normal).normalized;
-                    return;
-                }
+                if (Bounce(contact)) return;
                 End();
                 return;
             }

@@ -87,21 +87,26 @@ public class HealInventory : MonoBehaviour
     }
 
     // Arrossegar-la fora de la bossa: tira tota la pila al terra, davant teu
-    public void Drop(int slot)
+    public void Drop(int slot) => Drop(slot, counts[slot]);
+
+    void Drop(int slot, int amount)
     {
         HealItem item = items[slot];
         if (item == null) return;
         PlayerAttack attack = GetComponent<PlayerAttack>();
         Vector3 dir = attack != null ? (Vector3)attack.AimDirection : Vector3.right;
-        for (int k = 0; k < counts[slot]; k++)
+        for (int k = 0; k < amount; k++)
         {
             Vector3 to = transform.position + dir * 1f + (Vector3)(Random.insideUnitCircle * 0.25f);
             HealPickup.Spawn(item, transform.position, TileNav.DropDestination(transform.position, to), true);
         }
-        items[slot] = null;
-        counts[slot] = 0;
+        counts[slot] -= amount;
+        if (counts[slot] == 0) items[slot] = null;
         Changed();
     }
+
+    public static bool DropOnePressed => !GameControls.Blocked && Input.GetKeyDown(KeyCode.Z) &&
+        (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
 
     void Update()
     {
@@ -117,6 +122,7 @@ public class HealInventory : MonoBehaviour
                 { selectedHeal = i; Use(i); }
         if (GameControls.WheelHeals && !CreativeMode.PointerOverPanel && Input.mouseScrollDelta.y != 0f) selectedHeal = (selectedHeal + (Input.mouseScrollDelta.y < 0 ? 1 : 3)) % Slots;
         if (GameControls.Down(10) && !CreativeMode.Placing) { if (SmartHeal) UseSmart(); else Use(selectedHeal); } // el clic dret para el mode Creatiu
+        if (DropOnePressed && counts[selectedHeal] > 0) Drop(selectedHeal, 1);
         ui.Select(selectedHeal);
     }
 

@@ -49,6 +49,36 @@ public static class NetCoop
         if (IsClient) NetSession.Instance.StartCoroutine(SendReadyLater());
     }
 
+    static byte[] TurretFrame(Msg type, int owner, WeaponData weapon, Vector2 position) =>
+        NetProtocol.Frame(type, w =>
+        {
+            w.Write(Token);
+            if (type == Msg.TurretPlaceFx) w.Write(owner);
+            w.Write(weapon.name);
+            w.Write(position.x);
+            w.Write(position.y);
+        });
+
+    public static void TurretPlaced(WeaponData weapon, Vector2 position)
+    {
+        if (!Online) return;
+        var frame = TurretFrame(IsHost ? Msg.TurretPlaceFx : Msg.TurretPlaceReq, S.LocalId, weapon, position);
+        if (IsHost) S.SendAll(frame);
+        else S.SendToHost(frame);
+    }
+
+    static void ShowTurret(int owner, WeaponData weapon, Vector2 position)
+    {
+        if (owner == S.LocalId || weapon == null || weapon.special != SpecialKind.Turret) return;
+        foreach (var turret in Object.FindObjectsByType<TurretUnit>(FindObjectsSortMode.None))
+            if (turret.VisualOwner == owner) turret.Expire();
+        var go = new GameObject("Torreta remota");
+        go.transform.position = position;
+        var visual = go.AddComponent<TurretUnit>();
+        visual.VisualOwner = owner;
+        visual.Setup(weapon, null, Mathf.Max(3f, weapon.specialValue));
+    }
+
     static byte[] MineSpawnFrame(int owner, int id, string weapon, Vector2 position) =>
         NetProtocol.Frame(Msg.MineSpawnFx, w => { w.Write(Token); w.Write(owner); w.Write(id); w.Write(weapon); w.Write(position.x); w.Write(position.y); });
 
@@ -617,6 +647,18 @@ public static class NetCoop
         if (from == null) return;
         switch (type)
         {
+            case Msg.TurretPlaceReq:
+            {
+                int token = r.ReadInt32();
+                var weapon = Weapon(r.ReadString());
+                var position = new Vector2(r.ReadSingle(), r.ReadSingle());
+                if (token != Token || weapon == null || weapon.special != SpecialKind.Turret ||
+                    float.IsNaN(position.x) || float.IsNaN(position.y) ||
+                    Vector2.Distance(position, new Vector2(from.x, from.y)) > 2f) break;
+                ShowTurret(from.id, weapon, position);
+                S.SendAll(TurretFrame(Msg.TurretPlaceFx, from.id, weapon, position));
+                break;
+            }
             case Msg.MineSpawnReq:
             {
                 int token = r.ReadInt32(), id = r.ReadInt32(); string weaponName = r.ReadString();
@@ -802,6 +844,14 @@ public static class NetCoop
         var gen = DungeonGenerator.Instance;
         switch (type)
         {
+            case Msg.TurretPlaceFx:
+            {
+                int token = r.ReadInt32(), owner = r.ReadInt32();
+                var weapon = Weapon(r.ReadString());
+                var position = new Vector2(r.ReadSingle(), r.ReadSingle());
+                if (token == Token) ShowTurret(owner, weapon, position);
+                break;
+            }
             case Msg.MineSpawnFx:
             {
                 int token = r.ReadInt32(), owner = r.ReadInt32(), id = r.ReadInt32(); string weapon = r.ReadString();

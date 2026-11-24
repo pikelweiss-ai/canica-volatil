@@ -922,8 +922,11 @@ public partial class DungeonGenerator : MonoBehaviour
                     foreach (var door in candidate.doorCells)
                         if ((door - from).sqrMagnitude < (nearest - from).sqrMagnitude) nearest = door;
                     waitingRoom = candidate;
-                    SetWaitingDoors(candidate, DoorSide(candidate, nearest));
-                    NetCoop.RoomChanged(Rooms.IndexOf(candidate), 3 + candidate.waitingEntrance);
+                    if (candidate.type != RoomType.Emboscada)
+                    {
+                        SetWaitingDoors(candidate, DoorSide(candidate, nearest));
+                        NetCoop.RoomChanged(Rooms.IndexOf(candidate), 3 + candidate.waitingEntrance);
+                    }
                     break;
                 }
             if (waitingRoom == null || cells.Count < NetCoop.AliveCount) return;

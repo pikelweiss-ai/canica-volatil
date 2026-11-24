@@ -97,6 +97,7 @@ public partial class PlayerAttack
         go.transform.position = SpotInFront(TurretDistance);
         turret = go.AddComponent<TurretUnit>();
         turret.Setup(w, transform, Mathf.Max(3f, w.specialValue));
+        NetCoop.TurretPlaced(w, go.transform.position);
     }
 
     void PlaceMine(WeaponData w)
@@ -298,6 +299,7 @@ public class TurretUnit : MonoBehaviour
 {
     WeaponData weapon; Transform owner;
     float life, nextShot;
+    public int VisualOwner { get; set; }
     SpriteRenderer body, light;
 
     SpriteRenderer barrel;
@@ -352,9 +354,12 @@ public class TurretUnit : MonoBehaviour
 
         nextShot = Time.time + 0.4f;
         Vector2 from = transform.position, to = target.transform.position;
-        RunStats.HitBy = weapon.weaponName;
-        target.TakeHit(Mathf.Max(1, weapon.damage), (to - from).normalized * 1.5f);
-        RunStats.HitBy = null;
+        if (VisualOwner == 0)
+        {
+            RunStats.HitBy = weapon.weaponName;
+            target.TakeHit(Mathf.Max(1, weapon.damage), (to - from).normalized * 1.5f);
+            RunStats.HitBy = null;
+        }
         StartCoroutine(Tracer(from, to));
         Vector2 aim = (to - from).normalized;
         if (light != null) light.transform.position = from + aim * 0.18f;

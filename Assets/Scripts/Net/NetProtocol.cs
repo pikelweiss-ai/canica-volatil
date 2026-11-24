@@ -11,7 +11,7 @@ using System.Text;
 // El mateix format serveix per a parlar amb l'amfitrio (LAN/IP) i amb el servidor de sales (Internet).
 public static class NetProtocol
 {
-    public const int Version = 27; // v1.6.1: mapes creats, mines sincronitzades i tria d'amulet opcional.
+    public const int Version = 28; // v1.6.1: mapes creats, mines sincronitzades i tria d'amulet opcional.
     public const int GamePort = 7777;      // TCP: l'amfitrio escolta ací (prova 7777..7787)
     public const int DiscoveryPort = 7778; // UDP: descobriment de sales en LAN
     public const int RelayPort = 7780;     // TCP: servidor de sales d'Internet
@@ -203,6 +203,7 @@ public enum Msg : byte
     BossKeyState = 104, AmuletState = 105, AmuletAction = 106,
     ShopReq = 102, ShopSold = 103, // v1.4.1: mercader i maquina: peticio de compra (client -> amfitrio) i article venut (amfitrio -> tots)
     MineSpawnReq = 107, MineRemoveReq = 108, MineSpawnFx = 109, MineRemoveFx = 110, ClearEnemyBullets = 111,
+    TurretPlaceReq = 112, TurretPlaceFx = 113,
 }
 
 public enum RoomMode : byte { Dungeon = 0, FreeMap = 1, CustomMap = 2 }

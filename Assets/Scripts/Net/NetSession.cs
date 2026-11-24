@@ -644,6 +644,7 @@ public class NetSession : MonoBehaviour
     void Disconnected(string reason)
     {
         bool wasInRoom = role != Role.None && welcomedOrHost;
+        Debug.LogWarning($"[Online] Desconnexió en {SceneManager.GetActiveScene().name} ({NetworkLabel}, protocol {NetProtocol.Version}): {reason}");
         Leave(null);
         if (pendingJoin != null) { FinishJoin(new JoinResult { error = reason }); return; }
         if (!wasInRoom) return;
@@ -963,6 +964,7 @@ public class NetSession : MonoBehaviour
     void EnterGame()
     {
         RunState.Reset();
+        RunState.Seed = Seed;
         RunStats.DontSave = Room.mode == RoomMode.CustomMap;
         if (Room.mode == RoomMode.CustomMap) MapPlaytest.SetNetworkMap(customMapData);
         foreach (var pl in Players.Values) pl.scene = -1;

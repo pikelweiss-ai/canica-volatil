@@ -42,7 +42,14 @@ public class EnemyHealth : MonoBehaviour
     // Resum de partida: arma de l'ultim colp d'aquest jugador ("" = un company) i si l'ha colpejat algu
     private string lastHitBy;
     private bool hitByPlayer;
-    void NoteHitter() { if (RunStats.HitBy != null) { lastHitBy = RunStats.HitBy; hitByPlayer = true; } }
+    void NoteHitter()
+    {
+        if (RunStats.HitBy == null) return;
+        lastHitBy = RunStats.HitBy;
+        hitByPlayer = true;
+        if (GetComponent<EnemyBoss>() != null)
+            Almanac.DefeatedEnemy(gameObject.name);
+    }
 
     // Online: identificador comu i si aquest enemic es una copia d'un enemic de l'amfitrio
     [System.NonSerialized] public int netId;

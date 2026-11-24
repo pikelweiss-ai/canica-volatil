@@ -126,7 +126,7 @@ public partial class PlayerAttack : MonoBehaviour
         UpdateAim();
         UpdateHand();
 
-        if (GameControls.Down(6))
+        if (GameControls.Down(6) && !HealInventory.DropOnePressed)
             DropCurrentWeapon();
 
         bool attackPressed = MobileInput.Active
@@ -366,25 +366,29 @@ public partial class PlayerAttack : MonoBehaviour
     {
         if (aimBounce == null) aimBounce = CreateLine("AimBounce", aimLine.sharedMaterial, -2);
         var points = new System.Collections.Generic.List<Vector2> { start };
-        Vector2 pos = start, dir = aimDirection;
+        Vector2 pos = ShotOrigin(w), dir = aimDirection;
+        if (pos != start) points.Add(pos);
+        int bounceCount = w.wallBounces + (RunAmulets.Enabled && RunAmulets.Local.Has(Amulet.ShatteredMirror) ? 1 : 0);
         float remaining = w.range * RunAmulets.RangeMultiplier;
         float projectileRadius = Mathf.Max(0f, w.projectileSize * 0.5f);
-        for (int segment = 0; segment <= w.wallBounces && remaining > 0.01f; segment++)
+        for (int segment = 0; segment <= bounceCount && remaining > 0.01f; segment++)
         {
             RaycastHit2D wall = default; bool found = false;
             foreach (var hit in Physics2D.CircleCastAll(pos, projectileRadius, dir, remaining))
             {
                 var c = hit.collider;
-                if (c == null || c.isTrigger || c.transform.IsChildOf(transform) || c.GetComponentInParent<EnemyHealth>() != null) continue;
+                if (c == null || (c.isTrigger && c.GetComponentInParent<Breakable>() == null) || c.transform.IsChildOf(transform) ||
+                    c.GetComponentInParent<EnemyHealth>() != null || c.GetComponentInParent<PlayerHealth>() != null ||
+                    c.GetComponentInParent<RemoteAvatar>() != null) continue;
                 wall = hit; found = true; break;
             }
             if (!found) { points.Add(pos + dir * remaining); break; }
             Vector2 hitCenter = pos + dir * wall.distance;
             points.Add(hitCenter);
-            if (segment == w.wallBounces) break;
+            if (segment == bounceCount || !Projectile.TryReflect(dir, wall.normal, out var reflected)) break;
             remaining = remaining - wall.distance + w.range * w.bounceRangeBonus;
-            dir = Vector2.Reflect(dir, wall.normal);
-            pos = hitCenter + wall.normal * 0.02f;
+            dir = reflected;
+            pos = hitCenter + wall.normal * Projectile.BounceClearance;
         }
         aimBounce.enabled = showAimLine;
         aimBounce.positionCount = points.Count;
@@ -546,13 +550,18 @@ public partial class PlayerAttack : MonoBehaviour
             cameraFollow.ShakeCamera(0.1f, 0.1f);
     }
 
+    Vector2 ShotOrigin(WeaponData weapon)
+    {
+        Vector2 center = transform.position;
+        Vector2 muzzle = center + aimDirection * Mathf.Max(0f, MuzzleDistance(weapon) - 0.2f) + Vector2.down * 0.08f;
+        return Projectile.SafeMuzzle(center, muzzle, weapon.projectileSize * 0.5f, transform);
+    }
+
     void Shoot(WeaponData weapon)
     {
         if (weapon.melee) { Swing(weapon); return; }
         if (weapon.special == SpecialKind.Turret || weapon.special == SpecialKind.Mine || weapon.special == SpecialKind.Grapple) { UseInstant(weapon); return; }
-        Vector2 center = transform.position;
-        Vector2 muzzle = center + aimDirection * Mathf.Max(0f, MuzzleDistance(weapon) - 0.2f) + Vector2.down * 0.08f;
-        Vector2 spawnPos = Projectile.SafeMuzzle(center, muzzle, weapon.projectileSize * 0.5f, transform);
+        Vector2 spawnPos = ShotOrigin(weapon);
         int layer = playerSprite != null ? playerSprite.sortingLayerID : 0;
         int order = playerSprite != null ? playerSprite.sortingOrder + 1 : 0;
 

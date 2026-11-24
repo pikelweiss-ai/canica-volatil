@@ -42,6 +42,7 @@ public class GameplayMenu : MonoBehaviour
         var r=Box(label,panel.transform,new Vector2(850,72),new Color(0.12f,0.28f,0.36f));r.anchoredPosition=new Vector2(0,y);r.gameObject.AddComponent<Button>().onClick.AddListener(action);Text(label,r,Vector2.zero,28);
     }
     public void PauseGame(){if(!GameControls.Editing)Pause(true);}
+    void OnApplicationFocus(bool focused) { if (!focused && !NetSession.Active && !paused) Pause(true); }
     void Pause(bool value){if(panel==null)return;if(value&&!paused)previousScale=Time.timeScale;paused=value;panel.SetActive(value);Time.timeScale=value?0:previousScale;if(value)MobileInput.Clear();}
     void Update(){if(MobileInput.Active && menuButton!=null){float scale=canvas.GetComponent<Canvas>().scaleFactor;menuButton.anchoredPosition=new Vector2(-20-(Screen.width-Screen.safeArea.xMax)/scale,-20-(Screen.height-Screen.safeArea.yMax)/scale);}if(!GameControls.Editing && GameControls.Down(8))Pause(!paused);}
     void OnDisable(){if(canvas!=null)canvas.SetActive(false);if(paused)Time.timeScale=previousScale;paused=false;}

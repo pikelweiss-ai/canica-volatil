@@ -265,7 +265,7 @@ public class Shop : MonoBehaviour
         if (shop == null || index < 0 || index >= shop.slots.Length) return;
         bool already = shop.slots[index].sold; shop.slots[index].sold = true;
         shop.pendingSlot = -1;
-        if (NetCoop.Online && buyer == NetSession.Instance.LocalId && !NetCoop.IsHost) shop.Complete(index);
+        if (!already && NetCoop.Online && buyer == NetSession.Instance.LocalId && !NetCoop.IsHost) shop.Complete(index);
         else if (!already) ShopUI.Refresh();
     }
 
