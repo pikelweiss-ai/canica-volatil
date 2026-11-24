@@ -864,7 +864,7 @@ public partial class DungeonGenerator : MonoBehaviour
     void Update()
     {
         if (Time.timeScale == 0f || NetCoop.GroupPaused) return;
-        KeepLocalPlayerInsideCombat();
+        if (NetCoop.Online && !IsCustomMap) KeepLocalPlayerInsideCombat();
         if (!gameOver) { TickBossKey(); RunAmulets.Tick(); }
         // Online (amfitrio): els companys tambe obrin sales, encara que l'amfitrio haja caigut
         if (!gameOver && NetCoop.IsHost) TryStartRoomTogether();

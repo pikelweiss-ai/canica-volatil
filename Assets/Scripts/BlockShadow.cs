@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -8,6 +9,7 @@ public class BlockShadow : MonoBehaviour
     public Tilemap shadowTilemap;
     public RuleTile shadowTile;
     static Tile edgeShadow;
+    readonly Dictionary<Matrix4x4, Tile> customEdges = new();
 
     static Tile EdgeShadow()
     {
@@ -31,18 +33,39 @@ public class BlockShadow : MonoBehaviour
 
     void Start() => Rebuild();
 
+    void OnDestroy()
+    {
+        foreach (var tile in customEdges.Values) Destroy(tile);
+    }
+
     public void Rebuild()
     {
         if (wallsTilemap == null || shadowTilemap == null) return;
         shadowTilemap.ClearAllTiles();
         var edge = EdgeShadow();
+        bool customMap = DungeonGenerator.Instance != null && DungeonGenerator.Instance.IsCustomMap && shadowTile != null;
         foreach (Vector3Int pos in wallsTilemap.cellBounds.allPositionsWithin)
         {
             if (!wallsTilemap.HasTile(pos)) continue;
             Vector3Int below = pos + new Vector3Int(0, -1, 0);
             if (wallsTilemap.HasTile(below)) continue;
 
-            shadowTilemap.SetTile(below, edge);
+            if (!customMap)
+            {
+                shadowTilemap.SetTile(below, edge);
+                continue;
+            }
+
+            var orientation = wallsTilemap.GetTransformMatrix(pos);
+            if (!customEdges.TryGetValue(orientation, out var customEdge))
+            {
+                customEdge = ScriptableObject.CreateInstance<Tile>();
+                customEdge.sprite = shadowTile.m_DefaultSprite;
+                customEdge.transform = orientation;
+                customEdge.colliderType = Tile.ColliderType.None;
+                customEdges.Add(orientation, customEdge);
+            }
+            shadowTilemap.SetTile(below, customEdge);
         }
     }
 }
