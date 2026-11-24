@@ -36,7 +36,7 @@ public class RoomBrowserUI : MonoBehaviour
 
     public static void OpenCreateForMap(string mapName)
     {
-        if (!MapStore.Load(mapName, out _, out var error))
+        if (!MapStore.Load(mapName, out var map, out var error) || !MapStore.ValidateForPlay(map, out error))
         { NetToast.Show("No s'ha pogut obrir el mapa: " + error, 4f); return; }
         Open();
         open.SetTab(Tab.Internet);
@@ -45,7 +45,7 @@ public class RoomBrowserUI : MonoBehaviour
 
     public static void OpenCreateForMapData(MapData mapData, string displayName)
     {
-        if (!MapShare160.Encode(mapData, out _, out var error))
+        if (!MapStore.ValidateForPlay(mapData, out var error) || !MapShare160.Encode(mapData, out _, out error))
         { NetToast.Show("No es pot hostejar este mapa: " + error, 4f); return; }
         Open();
         open.SetTab(Tab.Internet);

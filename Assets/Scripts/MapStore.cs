@@ -38,6 +38,14 @@ public static class MapStore
         return true;
     }
 
+    public static bool ValidateForPlay(MapData map, out string error)
+    {
+        if (!Validate(map, out error)) return false;
+        if (map.spawns.Any(s => s.kind == "player")) return true;
+        error = "Falta el punt d'aparició del jugador. Afig-lo al Creador abans de jugar.";
+        return false;
+    }
+
     public static bool Save(MapData map, string fileName, out string error)
     {
         if (!TryEncodeFile(map, out var bytes, out error)) return false;

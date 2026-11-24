@@ -261,7 +261,7 @@ public class NetSession : MonoBehaviour
                 if (!MapStore.Load(s.customMapName, out s.customMapData, out mapError))
                 { done("No s'ha pogut carregar el mapa creat: " + mapError); return; }
             }
-            if (!MapStore.Validate(s.customMapData, out mapError))
+            if (!MapStore.ValidateForPlay(s.customMapData, out mapError))
             { done("El mapa creat no és vàlid: " + mapError); return; }
             if (!MapShare160.Encode(s.customMapData, out s.customMapCode, out mapError))
             { done("Este mapa no es pot enviar als companys: " + mapError); return; }
@@ -289,7 +289,8 @@ public class NetSession : MonoBehaviour
                 {
                     if (!ok)
                     {
-                        string why = tunnel.Error;
+                        string why = tunnel.Error ?? "Temps d'espera esgotat";
+                        Debug.LogWarning($"[Online] Alpha {Application.version}, protocol {NetProtocol.Version}: creació de sala fallida al túnel, port {NetCloud.TunnelControlPort}. {why}");
                         tunnel.Stop();
                         done("No es pot arribar a cap servei de connexió (túnels: " + string.Join(", ", NetCloud.TunnelHosts) + "). Prova XARXA LOCAL (LAN) o unir-te per IP.");
                         return;

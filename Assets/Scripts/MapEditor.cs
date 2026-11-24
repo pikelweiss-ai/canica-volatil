@@ -799,7 +799,7 @@ public sealed class MapEditor : MonoBehaviour
 
     void BeginPlaytest()
     {
-        if (!MapStore.Load(map.name, out _, out var error)) { status.text = error; return; }
+        if (!MapStore.Load(map.name, out var saved, out var error) || !MapStore.ValidateForPlay(saved, out error)) { status.text = error; return; }
         MapPlaytest.MapName = map.name;
         MapPlaytest.StartInDungeon = true;
         MapPlaytest.DeleteMapAfterConsume = false;

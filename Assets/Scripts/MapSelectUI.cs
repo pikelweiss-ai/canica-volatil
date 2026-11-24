@@ -246,6 +246,11 @@ public class MapSelectUI : MonoBehaviour
 
     void PlaySavedMap(string savedName)
     {
+        if (!MapStore.Load(savedName, out var map, out var error) || !MapStore.ValidateForPlay(map, out error))
+        {
+            NetToast.Show(error, 5f);
+            return;
+        }
         MapPlaytest.MapName = savedName;
         MapPlaytest.ReturnToEditor = false;
         MapPlaytest.DeleteMapAfterConsume = false; // és un mapa guardat de debò: NO s'esborra en jugar-lo

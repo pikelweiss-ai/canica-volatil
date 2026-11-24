@@ -53,7 +53,15 @@ public static class NetCloud
     }
     public static string[] TunnelHosts => configuredTunnelHosts ?? (configuredTunnelHosts = LoadTunnelHosts());
     public static string TunnelHost => TunnelHosts[0];
-    public const int TunnelControlPort = 7835;
+    public static readonly int TunnelControlPort = ReadTunnelControlPort();
+
+    static int ReadTunnelControlPort()
+    {
+        string configured = Arg("-canicaTunnelPort", "7835");
+        if (int.TryParse(configured, out int port) && port >= 1 && port <= 65535) return port;
+        Debug.LogWarning("[Online] Port de control del túnel no vàlid. S'usarà el 7835.");
+        return 7835;
+    }
     public static readonly string Directory = Arg("-canicaDirectory", "https://ntfy.sh").TrimEnd('/');
     // Les proves automàtiques usen un tema propi perquè les sales dels bots no surten a ningú
     static readonly string Tag = Arg("-canicaCloudTag", "");
@@ -255,7 +263,11 @@ public class BoreTunnel
                 foreach (var candidate in NetCloud.TunnelHosts)
                 {
                     try { control = Connect(candidate, NetCloud.TunnelControlPort, 4000); Host = candidate; break; }
-                    catch (Exception e) { last = e; }
+                    catch (Exception e)
+                    {
+                        last = e;
+                        Debug.LogWarning($"[Online] Connexió TCP al túnel {candidate}:{NetCloud.TunnelControlPort}: {e.GetType().Name}: {e.Message}");
+                    }
                 }
                 if (control == null) throw last ?? new IOException("cap servei de túnel disponible");
                 Rtt = (int)sw.ElapsedMilliseconds;
