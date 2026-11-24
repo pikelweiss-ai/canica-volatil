@@ -1350,6 +1350,7 @@ public partial class NetBot : MonoBehaviour
         if (FindObjectsByType<Projectile>(FindObjectsSortMode.None).Length != projectilesBefore || conditions[0].ShotsUsed != 300)
         { Fail("el Llancaflames buit no ha de disparar"); yield break; }
         attack.hotbarSlots[0] = null; conditions[0] = default; cooldowns[0] = 0f;
+        yield return new WaitForSeconds(.3f); // Deixa passar la recuperació compartida del Llançaflames.
         attack.AddWeapon(minigun, condition: new WeaponCondition(0, 59f));
         typeof(PlayerAttack).GetField("spinningWeapon", instance).SetValue(attack, minigun);
         typeof(PlayerAttack).GetField("spinCharge", instance).SetValue(attack, minigun.spinUpTime);
