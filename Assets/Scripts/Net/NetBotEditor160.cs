@@ -265,7 +265,7 @@ public partial class NetBot
             !saved.layers.ground.Any(c => c.x == 5 && c.y == 0 && c.blockId == "Terres/Formigo"))
         { Fail("no s'ha pogut preparar l'ombra: error=" + error + "; objectes=" + string.Join(",", saved.layers.objects.Select(c => c.blockId + "@" + c.x + "," + c.y + ",r" + c.rot)) + "; terra=" + string.Join(",", saved.layers.ground.Select(c => c.blockId + "@" + c.x + "," + c.y))); yield break; }
         buttons = FindObjectsByType<Button>(FindObjectsSortMode.None);
-        buttons.First(b => b.gameObject.name == "Boto PROVAR").onClick.Invoke();
+        buttons.First(b => b.gameObject.name == "Boto PROVAR SOL").onClick.Invoke();
         yield return WaitFor(() => Scene == "Dungeon", 8, "escena real de masmorra per a provar el mapa");
         if (failed) yield break;
         yield return WaitFor(() => FindFirstObjectByType<MapPlaytestRuntime>() != null, 5, "inicialització del mapa en el món real");
