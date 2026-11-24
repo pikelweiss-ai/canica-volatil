@@ -22,7 +22,7 @@ public class BlockShadow : MonoBehaviour
         {
             if (!wallsTilemap.HasTile(pos)) continue;
             Vector3Int below = pos + new Vector3Int(0, -1, 0);
-            if (!groundTilemap.HasTile(below) || wallsTilemap.HasTile(below)) continue;
+            if (wallsTilemap.HasTile(below)) continue;
 
             var sourceData = new TileData();
             shadowTile.GetTileData(below, shadowTilemap, ref sourceData);
