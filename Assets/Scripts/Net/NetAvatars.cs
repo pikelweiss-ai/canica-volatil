@@ -149,6 +149,7 @@ public class RemoteAvatar : MonoBehaviour
 
     void Update()
     {
+        if (NetCoop.GroupPaused) return;
         var p = transform.position;
         // Si ha saltat molt (portal, teletransport), apareix directament; si no, llisca suau
         if ((target - p).sqrMagnitude > 16f) transform.position = target;
@@ -182,7 +183,7 @@ public class RemoteAvatar : MonoBehaviour
         hand.sprite = weapon.icon;
         hand.flipY = dir.x < 0f;
         hand.sortingLayerID = body.sortingLayerID;
-        hand.sortingOrder = dir.y > 0.35f ? body.sortingOrder - 1 : body.sortingOrder + 1;
+        hand.sortingOrder = PlayerCosmetics.BodyOrder(transform.position.y) + (dir.y > 0.35f ? -1 : 2);
         hand.transform.position = transform.position + (Vector3)(dir * 0.45f + Vector2.down * 0.08f);
         hand.transform.rotation = Quaternion.Euler(0f, 0f, aim);
         float parent = Mathf.Max(0.01f, transform.lossyScale.x);

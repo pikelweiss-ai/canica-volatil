@@ -42,6 +42,15 @@ public class PlayerMovement : MonoBehaviour
     static PhysicsMaterial2D SmoothContact => smoothContact != null ? smoothContact :
         smoothContact = new PhysicsMaterial2D("Canica - moviment") { friction = 0f, bounciness = 0f };
 
+    public void ResetMotion(Vector2 position)
+    {
+        rb.position = position;
+        rb.linearVelocity = Vector2.zero;
+        movement = iceVelocity = Vector2.zero;
+        dashLeft = trappedTime = 0f;
+    }
+
+    float nextBlockedLog;
     void OnDisable()
     {
         movement = Vector2.zero;
@@ -55,6 +64,14 @@ public class PlayerMovement : MonoBehaviour
         currentSpeed = (onLiquid ? waterSpeed : normalSpeed) * RunAmulets.MoveMultiplier * (Time.time < boostUntil ? boostMultiplier : 1f);
 
         movement = GameControls.Move;
+        if (GameControls.Blocked && Input.anyKey && Time.unscaledTime >= nextBlockedLog &&
+            (Input.GetKey(GameControls.Key(0)) || Input.GetKey(GameControls.Key(1)) ||
+             Input.GetKey(GameControls.Key(2)) || Input.GetKey(GameControls.Key(3))))
+        {
+            nextBlockedLog = Time.unscaledTime + 5f;
+            Debug.Log($"Canica: moviment bloquejat, focus={Application.isFocused}, menu={GameControls.PauseMenuOpen}, " +
+                $"edicio={GameControls.Editing}, text={TypingGuard.Typing}, pausaGrup={NetCoop.GroupPaused}, escala={Time.timeScale}");
+        }
     }
 
     void FixedUpdate()

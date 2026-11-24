@@ -30,7 +30,11 @@ public class ItemPickup : MonoBehaviour
     // Crea l'item a 'from' i el fa saltar fins a 'to'
     public static ItemPickup Spawn(WeaponData weapon, Vector3 from, Vector3 to, bool droppedByPlayer = false, float cooldownRemaining = 0f, WeaponCondition condition = default)
     {
-        if (DungeonGenerator.Instance != null) to = DungeonGenerator.Instance.KeepDropClearOfPortals(to);
+        if (DungeonGenerator.Instance != null)
+        {
+            to = TileNav.DropDestination(from, to);
+            to = DungeonGenerator.Instance.KeepDropClearOfPortals(to);
+        }
         GameObject go = new GameObject("Item " + weapon.weaponName);
         go.transform.position = from;
         ItemPickup item = go.AddComponent<ItemPickup>();

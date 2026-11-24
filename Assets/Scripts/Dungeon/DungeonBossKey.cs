@@ -142,7 +142,12 @@ public partial class DungeonGenerator
         ChangeBossKeyOwner(KeyOnGround);
     }
 
-    bool NearKey(Vector2 position) => Vector2.Distance(position, BossKeyPosition) < .8f;
+    bool NearKey(Vector2 position)
+    {
+        var cell = ground.WorldToCell(position);
+        return (keyCombatRoom == null || (RoomAt(cell, 0) == keyCombatRoom && !keyCombatRoom.doorCells.Contains(cell))) &&
+            Vector2.Distance(position, BossKeyPosition) < .8f;
+    }
 
     bool NearBossLock(Vector2 position)
     {

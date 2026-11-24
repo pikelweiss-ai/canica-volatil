@@ -15,7 +15,11 @@ public class CoinDrop : MonoBehaviour
 
     public static CoinDrop Spawn(Vector3 pos, Vector3 to)
     {
-        if (DungeonGenerator.Instance != null) to = DungeonGenerator.Instance.KeepDropClearOfPortals(to);
+        if (DungeonGenerator.Instance != null)
+        {
+            to = TileNav.DropDestination(pos, to);
+            to = DungeonGenerator.Instance.KeepDropClearOfPortals(to);
+        }
         CoinDrop c = SpawnAt(pos, to);
         NetShared.Spawned(c, NetShared.Kind.Coin, "", pos, to); // Online: tots la veuen
         return c;

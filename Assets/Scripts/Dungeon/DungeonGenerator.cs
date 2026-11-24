@@ -863,6 +863,8 @@ public partial class DungeonGenerator : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0f || NetCoop.GroupPaused) return;
+        KeepLocalPlayerInsideCombat();
         if (!gameOver) { TickBossKey(); RunAmulets.Tick(); }
         // Online (amfitrio): els companys tambe obrin sales, encara que l'amfitrio haja caigut
         if (!gameOver && NetCoop.IsHost) TryStartRoomTogether();
@@ -890,11 +892,76 @@ public partial class DungeonGenerator : MonoBehaviour
     }
 
     Room waitingRoom;
+    Room lastLocalRoom;
+    Vector3 lastLocalInterior;
+    readonly Dictionary<int, Vector2> remoteInteriors = new();
+
+    public void EnforceRemoteCombatDoor(NetPlayer peer)
+    {
+        if (gameOver || peer.scene != NetSession.SceneToken() || peer.down) return;
+        Vector2 position = new Vector2(peer.x, peer.y);
+        var cell = ground.WorldToCell(position);
+        var room = RoomAt(cell, 0);
+        if (remoteInteriors.TryGetValue(peer.id, out var safe))
+        {
+            var priorRoom = RoomAt(ground.WorldToCell(safe), 0);
+            if (MustKeepInside(priorRoom, cell, room, position))
+            {
+                peer.x = safe.x;
+                peer.y = safe.y;
+                NetCoop.ReturnThroughDoor(peer.id, safe);
+                return;
+            }
+        }
+        if (room != null && !room.doorCells.Contains(cell) && !TileNav.IsBlocked(cell))
+            remoteInteriors[peer.id] = position;
+        else if (room == null) remoteInteriors.Remove(peer.id);
+    }
+
+    bool MustKeepInside(Room prior, Vector3Int cell, Room current, Vector2 position)
+    {
+        if (prior == null || prior.cleared || (current == prior && !prior.doorCells.Contains(cell)))
+            return false;
+        if (prior.active) return true;
+        if (prior.waitingEntrance < 0) return false;
+        var nearest = prior.doorCells[0];
+        foreach (var door in prior.doorCells)
+            if ((ground.GetCellCenterWorld(door) - (Vector3)position).sqrMagnitude <
+                (ground.GetCellCenterWorld(nearest) - (Vector3)position).sqrMagnitude) nearest = door;
+        return DoorSide(prior, nearest) != prior.waitingEntrance;
+    }
+
+    public void ReturnLocalThroughDoor(Vector2 position)
+    {
+        if (player == null || !player.gameObject.activeInHierarchy) return;
+        var safe = new Vector3(position.x, position.y, player.position.z);
+        player.GetComponent<PlayerMovement>()?.ResetMotion(safe);
+        player.position = safe;
+    }
+
+    void KeepLocalPlayerInsideCombat()
+    {
+        if (gameOver || player == null || !player.gameObject.activeInHierarchy) return;
+        var cell = ground.WorldToCell(player.position);
+        var room = RoomAt(cell, 0);
+        if (MustKeepInside(lastLocalRoom, cell, room, player.position))
+        {
+            ReturnLocalThroughDoor(lastLocalInterior);
+            return;
+        }
+        if (room != null && !room.doorCells.Contains(cell) && !TileNav.IsBlocked(cell))
+        {
+            lastLocalRoom = room;
+            lastLocalInterior = player.position;
+        }
+        else if (room == null) lastLocalRoom = null;
+    }
     readonly Dictionary<int, Vector3Int> previousPlayerCells = new Dictionary<int, Vector3Int>();
 
     // Online: nomes l'entrada queda oberta fins que hi son tots els jugadors vius.
     void TryStartRoomTogether()
     {
+        if (AnyRoomFighting) return;
         var cells = new List<Vector3Int>();
         var ids = new List<int>();
         var session = NetSession.Instance;
@@ -922,11 +989,8 @@ public partial class DungeonGenerator : MonoBehaviour
                     foreach (var door in candidate.doorCells)
                         if ((door - from).sqrMagnitude < (nearest - from).sqrMagnitude) nearest = door;
                     waitingRoom = candidate;
-                    if (candidate.type != RoomType.Emboscada)
-                    {
-                        SetWaitingDoors(candidate, DoorSide(candidate, nearest));
-                        NetCoop.RoomChanged(Rooms.IndexOf(candidate), 3 + candidate.waitingEntrance);
-                    }
+                    SetWaitingDoors(candidate, DoorSide(candidate, nearest));
+                    NetCoop.RoomChanged(Rooms.IndexOf(candidate), 3 + candidate.waitingEntrance);
                     break;
                 }
             if (waitingRoom == null || cells.Count < NetCoop.AliveCount) return;
@@ -1428,6 +1492,7 @@ public partial class DungeonGenerator : MonoBehaviour
     {
         RunState.Reset();
         RunState.Active = true;
+        if (NetCoop.Online) RunState.Seed = NetSession.Instance.Seed;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 

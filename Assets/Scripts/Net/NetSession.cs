@@ -873,7 +873,10 @@ public class NetSession : MonoBehaviour
         {
             case Msg.Ready: p.player.ready = r.ReadBoolean(); roomDirty = true; break;
             case Msg.Chat: HostChat(p.player.id, r.ReadString()); break;
-            case Msg.Pos: p.player.ReadPosition(r, Time.realtimeSinceStartupAsDouble); break;
+            case Msg.Pos:
+                p.player.ReadPosition(r, Time.realtimeSinceStartupAsDouble);
+                DungeonGenerator.Instance?.EnforceRemoteCombatDoor(p.player);
+                break;
             case Msg.Pong: { long t = r.ReadInt64(); p.player.ping = (int)Math.Max(0, (DateTime.UtcNow.Ticks - t) / TimeSpan.TicksPerMillisecond); break; }
             case Msg.Leave: AddSystem(p.player.name + " ha eixit de la sala.", true); RemovePeer(p, false); break;
             default: NetCoop.OnHost(p.player, type, r); break;
@@ -907,7 +910,7 @@ public class NetSession : MonoBehaviour
         if (p.player != null)
         {
             Players.Remove(p.player.id);
-            NetCoop.RefreshGroupPause();
+            NetCoop.PlayerLeft(p.player.id);
             if (announce) AddSystem(p.player.name + " ha eixit de la sala.", true);
             roomDirty = true;
         }

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -8,32 +7,42 @@ public class BlockShadow : MonoBehaviour
     public Tilemap groundTilemap;
     public Tilemap shadowTilemap;
     public RuleTile shadowTile;
-    readonly List<Tile> generatedShadowTiles = new List<Tile>();
+    static Tile edgeShadow;
+
+    static Tile EdgeShadow()
+    {
+        if (edgeShadow != null) return edgeShadow;
+        const int size = 16;
+        byte[] alpha = { 11, 24, 44, 70, 100, 130 };
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+        var pixels = new Color32[size * size];
+        for (int row = 0; row < alpha.Length; row++)
+            for (int x = 0; x < size; x++)
+                pixels[(size - alpha.Length + row) * size + x] = new Color32(0, 0, 0, alpha[row]);
+        texture.SetPixels32(pixels);
+        texture.Apply(false, true);
+        edgeShadow = ScriptableObject.CreateInstance<Tile>();
+        edgeShadow.sprite = Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * .5f, size,
+            0, SpriteMeshType.FullRect);
+        edgeShadow.colliderType = Tile.ColliderType.None;
+        return edgeShadow;
+    }
 
     void Start() => Rebuild();
 
     public void Rebuild()
     {
-        if (wallsTilemap == null || groundTilemap == null || shadowTilemap == null || shadowTile == null) return;
+        if (wallsTilemap == null || shadowTilemap == null) return;
         shadowTilemap.ClearAllTiles();
-        foreach (var tile in generatedShadowTiles) if (tile != null) Destroy(tile);
-        generatedShadowTiles.Clear();
+        var edge = EdgeShadow();
         foreach (Vector3Int pos in wallsTilemap.cellBounds.allPositionsWithin)
         {
             if (!wallsTilemap.HasTile(pos)) continue;
             Vector3Int below = pos + new Vector3Int(0, -1, 0);
             if (wallsTilemap.HasTile(below)) continue;
 
-            var sourceData = new TileData();
-            shadowTile.GetTileData(below, shadowTilemap, ref sourceData);
-            var rotatedShadow = ScriptableObject.CreateInstance<Tile>();
-            rotatedShadow.sprite = sourceData.sprite;
-            rotatedShadow.color = sourceData.color;
-            rotatedShadow.transform = wallsTilemap.GetTransformMatrix(pos);
-            rotatedShadow.colliderType = Tile.ColliderType.None;
-            rotatedShadow.flags = TileFlags.None;
-            shadowTilemap.SetTile(below, rotatedShadow);
-            generatedShadowTiles.Add(rotatedShadow);
+            shadowTilemap.SetTile(below, edge);
         }
     }
 }

@@ -377,18 +377,16 @@ public partial class PlayerAttack : MonoBehaviour
             foreach (var hit in Physics2D.CircleCastAll(pos, projectileRadius, dir, remaining))
             {
                 var c = hit.collider;
-                if (c == null || (c.isTrigger && c.GetComponentInParent<Breakable>() == null) || c.transform.IsChildOf(transform) ||
-                    c.GetComponentInParent<EnemyHealth>() != null || c.GetComponentInParent<PlayerHealth>() != null ||
-                    c.GetComponentInParent<RemoteAvatar>() != null) continue;
+                if (c == null || !Projectile.CanHit(c, transform) || c.GetComponentInParent<EnemyHealth>() != null) continue;
                 wall = hit; found = true; break;
             }
             if (!found) { points.Add(pos + dir * remaining); break; }
-            Vector2 hitCenter = pos + dir * wall.distance;
-            points.Add(hitCenter);
-            if (segment == bounceCount || !Projectile.TryReflect(dir, wall.normal, out var reflected)) break;
+            bool reflects = Projectile.TryBounce(pos, dir, wall, out var impact, out var next, out var reflected);
+            points.Add(impact);
+            if (segment == bounceCount || !reflects) break;
             remaining = remaining - wall.distance + w.range * w.bounceRangeBonus;
             dir = reflected;
-            pos = hitCenter + wall.normal * Projectile.BounceClearance;
+            pos = next;
         }
         aimBounce.enabled = showAimLine;
         aimBounce.positionCount = points.Count;
@@ -710,7 +708,7 @@ public partial class PlayerAttack : MonoBehaviour
         if (playerSprite != null)
         {
             handSprite.sortingLayerID = playerSprite.sortingLayerID;
-            handSprite.sortingOrder = aimDirection.y > 0.35f ? playerSprite.sortingOrder - 1 : playerSprite.sortingOrder + 1;
+            handSprite.sortingOrder = PlayerCosmetics.BodyOrder(transform.position.y) + (aimDirection.y > 0.35f ? -1 : 2);
         }
 
         recoil = Mathf.MoveTowards(recoil, 0f, Time.deltaTime * 0.6f);

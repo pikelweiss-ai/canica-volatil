@@ -40,6 +40,8 @@ public static class NetCoop
     static int Token => NetSession.SceneToken();
     static readonly HashSet<int> creativeAllowed = new();
     static readonly HashSet<int> pauseVotes = new();
+    static readonly Dictionary<int, (int mimic, float time)> deathInfo = new();
+    static int currentDamageMimic;
     public static bool GroupPaused { get; private set; }
     public static void VotePause(bool paused)
     {
@@ -55,9 +57,7 @@ public static class NetCoop
     public static void RefreshGroupPause()
     {
         if (!IsHost || S.Room.phase != RoomPhase.InGame) return;
-        bool allPaused = S.Players.Count > 0;
-        foreach (var player in S.Players.Values)
-            if (!pauseVotes.Contains(player.id)) { allPaused = false; break; }
+        bool allPaused = pauseVotes.Contains(S.LocalId) || (S.Players.Count > 0 && pauseVotes.Count == S.Players.Count);
         if (GroupPaused == allPaused) return;
         GroupPaused = allPaused;
         S.SendAll(NetProtocol.Frame(Msg.PauseState, w => { w.Write(Token); w.Write(allPaused); }));
@@ -89,6 +89,7 @@ public static class NetCoop
         creativeAllowed.Clear();
         pauseVotes.Clear();
         GroupPaused = false;
+        deathInfo.Clear();
         if (IsHost) downed.Clear();
         // El client avisa que ja ha carregat: l'amfitrio li torna a enviar l'estat de l'escena
         if (IsClient) NetSession.Instance.StartCoroutine(SendReadyLater());
@@ -300,13 +301,22 @@ public static class NetCoop
     }
 
     // Dany directe (embestides, boss...): al jugador local o, si es un company, l'enviem al seu PC
-    public static void DamagePlayer(Transform target, int damage)
+    public static void DamagePlayer(Transform target, int damage, int mimic = 0)
     {
-        if (target == null) return;
+        if (target == null || GroupPaused) return;
         var ph = target.GetComponent<PlayerHealth>();
-        if (ph != null) { ph.TakeDamage(damage); return; }
+        if (ph != null) { ApplyPlayerDamage(ph, damage, mimic); return; }
         var av = target.GetComponent<RemoteAvatar>();
-        if (av != null && IsHost) S.SendTo(av.playerId, NetProtocol.Frame(Msg.Hurt, w => w.Write(damage)));
+        if (av != null && IsHost)
+            S.SendTo(av.playerId, NetProtocol.Frame(Msg.Hurt, w => { w.Write(damage); w.Write(mimic); }));
+    }
+
+    static void ApplyPlayerDamage(PlayerHealth player, int damage, int mimic)
+    {
+        int previous = currentDamageMimic;
+        currentDamageMimic = mimic;
+        try { player.TakeDamage(damage); }
+        finally { currentDamageMimic = previous; }
     }
 
     // v1.4.0: empenta (Banshee). Al jugador local li fa un dash curt; als companys nomes els arriba el dany (sense missatge nou)
@@ -327,7 +337,7 @@ public static class NetCoop
             if (!av.Down && Vector2.Distance(av.transform.position, pos) <= radius + 0.3f)
             {
                 int id = av.playerId;
-                S.SendTo(id, NetProtocol.Frame(Msg.Hurt, w => w.Write(playerDamage)));
+                S.SendTo(id, NetProtocol.Frame(Msg.Hurt, w => { w.Write(playerDamage); w.Write(0); }));
             }
     }
 
@@ -362,7 +372,7 @@ public static class NetCoop
         if (!IsHost) return;
         roomStates[index] = (state, arenaWave);
         S.SendAll(RoomStateFrame(Token, index, state, arenaWave));
-        if (state == 2 && downed.Count > 0) ReviveEveryone();
+        if (state == 2) ReviveEligiblePlayers(true);
     }
 
     static byte[] AmuletFrame(int id) =>
@@ -500,8 +510,8 @@ public static class NetCoop
         local.GetComponent<HealInventory>()?.DropAllOnDeath();
         Spectate.Begin(local.transform);
         NetToast.Show("Has caigut! Les armes i cures han quedat al terra. Tornaràs quan netegen la sala o al pis següent.", 5f);
-        if (IsHost) { downed.Add(S.LocalId); CheckAllDown(); }
-        else S.SendToHost(NetProtocol.Frame(Msg.PlayerDown));
+        if (IsHost) MarkPlayerDown(S.LocalId, currentDamageMimic);
+        else S.SendToHost(NetProtocol.Frame(Msg.PlayerDown, w => { w.Write(Token); w.Write(currentDamageMimic); }));
         return true;
     }
 
@@ -529,15 +539,52 @@ public static class NetCoop
     {
         if (!IsHost) { DungeonGenerator.Instance?.RestartRun(); return; }
         downed.Clear();
-        S.SendAll(NetProtocol.Frame(Msg.RestartRun));
+        S.Seed = MakeRunSeed();
+        S.SendAll(NetProtocol.Frame(Msg.RestartRun, w => w.Write(S.Seed)));
         DungeonGenerator.Instance?.RestartRun();
     }
 
-    static void ReviveEveryone()
+    static int MakeRunSeed()
     {
-        downed.Clear();
-        S.SendAll(NetProtocol.Frame(Msg.ReviveAll));
-        ReviveLocal();
+        int seed;
+        do { seed = UnityEngine.Random.Range(1, int.MaxValue - 100000); } while (seed == S.Seed);
+        return seed;
+    }
+
+    public static void PlayerLeft(int id)
+    {
+        downed.Remove(id);
+        deathInfo.Remove(id);
+        pauseVotes.Remove(id);
+        RefreshGroupPause();
+        if (IsHost && downed.Count > 0 && DungeonGenerator.Instance != null) CheckAllDown();
+    }
+
+    static void MarkPlayerDown(int id, int mimic)
+    {
+        if (DungeonGenerator.Instance == null || !downed.Add(id)) return;
+        deathInfo[id] = (mimic, Time.time);
+        CheckAllDown();
+    }
+
+    static void ReviveEligiblePlayers(bool roomCleared)
+    {
+        if (downed.Count == 0) return;
+        var dungeon = DungeonGenerator.Instance;
+        foreach (int id in new List<int>(downed))
+        {
+            if (!deathInfo.TryGetValue(id, out var death)) continue;
+            if (death.mimic != 0)
+            {
+                if (enemies.ContainsKey(death.mimic)) continue;
+            }
+            else if (!roomCleared && (dungeon == null || dungeon.AnyRoomFighting || Time.time - death.time < 4f))
+                continue;
+            downed.Remove(id);
+            deathInfo.Remove(id);
+            if (id == S.LocalId) ReviveLocal();
+            else S.SendTo(id, NetProtocol.Frame(Msg.ReviveAll));
+        }
     }
 
     static void ReviveLocal()
@@ -690,6 +737,9 @@ public static class NetCoop
     public static void OnHost(NetPlayer from, Msg type, BinaryReader r)
     {
         if (from == null) return;
+        if (GroupPaused && type is Msg.CreativeRequest or Msg.TurretPlaceReq or Msg.MineSpawnReq or
+            Msg.MineRemoveReq or Msg.EnemyHitReq or Msg.HealReq or Msg.AmuletAction or Msg.ShopReq or
+            Msg.ChestReq or Msg.ShotFx or Msg.SwingFx or Msg.PunchFx or Msg.PortalReq) return;
         switch (type)
         {
             case Msg.PauseVote:
@@ -830,8 +880,7 @@ public static class NetCoop
                 break;
             }
             case Msg.PlayerDown:
-                downed.Add(from.id);
-                if (DungeonGenerator.Instance != null) CheckAllDown();
+                if (r.ReadInt32() == Token) MarkPlayerDown(from.id, r.ReadInt32());
                 break;
             default: NetShared.OnHost(from, type, r); break;
             case Msg.PortalReq:
@@ -901,11 +950,29 @@ public static class NetCoop
         Object.Destroy(beam.gameObject, 0.15f);
     }
 
+    public static void ReturnThroughDoor(int id, Vector2 position)
+    {
+        if (IsHost)
+            S.SendTo(id, NetProtocol.Frame(Msg.DoorReturn, w =>
+            {
+                w.Write(Token);
+                w.Write(position.x);
+                w.Write(position.y);
+            }));
+    }
+
     public static void OnClient(Msg type, BinaryReader r)
     {
         var gen = DungeonGenerator.Instance;
         switch (type)
         {
+            case Msg.DoorReturn:
+            {
+                int token = r.ReadInt32();
+                var position = new Vector2(r.ReadSingle(), r.ReadSingle());
+                if (token == Token) gen?.ReturnLocalThroughDoor(position);
+                break;
+            }
             case Msg.PauseState:
             {
                 int token = r.ReadInt32();
@@ -1089,9 +1156,9 @@ public static class NetCoop
             }
             case Msg.Hurt:
             {
-                int dmg = r.ReadInt32();
+                int dmg = r.ReadInt32(), mimic = r.ReadInt32();
                 var ph = Object.FindFirstObjectByType<PlayerHealth>();
-                if (ph != null) ph.TakeDamage(dmg);
+                if (ph != null) ApplyPlayerDamage(ph, dmg, mimic);
                 HurtsReceived++;
                 break;
             }
@@ -1103,7 +1170,10 @@ public static class NetCoop
                 break;
             }
             case Msg.GameOverAll: if (gen != null) gen.NetGameOver(); break;
-            case Msg.RestartRun: if (gen != null) gen.RestartRun(); break;
+            case Msg.RestartRun:
+                S.Seed = r.ReadInt32();
+                if (gen != null) gen.RestartRun();
+                break;
             case Msg.ReviveAll: ReviveLocal(); break;
             case Msg.BulletFx:
             {
@@ -1166,17 +1236,9 @@ public static class NetCoop
         TickCoop();
     }
 
-    static float downSince = -1;
     static void TickCoop()
     {
-        // Amfitrio: si algu ha caigut fora de combat (TNT, punxes...), torna als 4 segons
-        if (IsHost && downed.Count > 0)
-        {
-            var g = DungeonGenerator.Instance;
-            if (downSince < 0) downSince = Time.unscaledTime;
-            if (g != null && !g.AnyRoomFighting && Time.unscaledTime - downSince > 4f) ReviveEveryone();
-        }
-        else downSince = -1;
+        if (IsHost && !GroupPaused) ReviveEligiblePlayers(false);
 
         if (!Online) return;
         if (IsClient && pendingSpawns.Count > 0)

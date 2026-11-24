@@ -10,7 +10,7 @@ public static class GameControls
     public const int ShowPartyAmulets = 20;
     public static bool Editing;
     public static bool PauseMenuOpen { get; set; }
-    public static bool Blocked => Editing || PauseMenuOpen || TypingGuard.CapturedInput;
+    public static bool Blocked => Editing || PauseMenuOpen || TypingGuard.CapturedInput || NetCoop.GroupPaused;
     public static bool ChatMouse
     {
         get => PlayerPrefs.GetInt("Controls_ChatMouse", 1) != 0;

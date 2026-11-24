@@ -6,6 +6,7 @@ using TMPro;
 // Menu de partida comu a Dungeon i al camp de proves.
 public class GameplayMenu : MonoBehaviour
 {
+    GameObject globalPauseNotice;
     GameObject canvas,panel;TMP_FontAsset font;float previousScale;bool paused;RectTransform menuButton;
     void Start()
     {
@@ -25,6 +26,13 @@ public class GameplayMenu : MonoBehaviour
         Button("Ajustos",50,SettingsUI.Open);
         Button("Controls",-50,ControlsUI.Open);
         Button("Eixir al menú principal",-150,()=>{Pause(false);if(RunStats.Counting)RunStats.CommitRecords(NetCoop.Online);if(NetSession.Active)NetSession.Instance.Leave(null);RunState.Reset();SceneManager.LoadScene("MainMenu");});
+        var notice = Box("Avís de pausa", canvas.transform, new Vector2(620, 72), new Color(.04f,.09f,.14f,.95f));
+        notice.anchorMin = notice.anchorMax = new Vector2(.5f, 1f);
+        notice.anchoredPosition = new Vector2(0f, -90f);
+        notice.GetComponent<Image>().raycastTarget = false;
+        globalPauseNotice = notice.gameObject;
+        Text("L’AMFITRIÓ HA PAUSAT LA PARTIDA", notice, Vector2.zero, 27);
+        globalPauseNotice.SetActive(false);
         panel.SetActive(false);
     }
     RectTransform Box(string name,Transform parent,Vector2 size,Color color)
@@ -42,7 +50,7 @@ public class GameplayMenu : MonoBehaviour
         var r=Box(label,panel.transform,new Vector2(850,72),new Color(0.12f,0.28f,0.36f));r.anchoredPosition=new Vector2(0,y);r.gameObject.AddComponent<Button>().onClick.AddListener(action);Text(label,r,Vector2.zero,28);
     }
     public void PauseGame(){if(!GameControls.Editing)Pause(true);}
-    void OnApplicationFocus(bool focused) { if (!focused && !paused) Pause(true); }
+    void OnApplicationFocus(bool focused) { if (!focused && !paused && !NetCoop.Online) Pause(true); }
     bool scaleHeld;
     void Pause(bool value)
     {
@@ -72,10 +80,12 @@ public class GameplayMenu : MonoBehaviour
                 -20 - (Screen.height - Screen.safeArea.yMax) / scale);
         }
         if (NetCoop.Online) ApplyPauseScale();
+        if (globalPauseNotice != null)
+            globalPauseNotice.SetActive(NetCoop.GroupPaused && !paused);
         if (GameControls.Editing) return;
-        bool closeKey = paused && !TypingGuard.CapturedInput &&
+        bool pauseKey = !TypingGuard.CapturedInput &&
             (Input.GetKeyDown(GameControls.Key(8)) || Input.GetKeyDown(GameControls.Key(8, 1)));
-        if (closeKey || GameControls.Down(8)) Pause(!paused);
+        if (pauseKey || GameControls.Down(8)) Pause(!paused);
     }
     void OnDisable()
     {

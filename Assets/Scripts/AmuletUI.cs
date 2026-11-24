@@ -12,6 +12,8 @@ public class AmuletUI : MonoBehaviour
     readonly TextMeshProUGUI[] marks = new TextMeshProUGUI[RunAmulets.Slots];
     readonly TextMeshProUGUI[] timers = new TextMeshProUGUI[RunAmulets.Slots];
     TextMeshProUGUI tooltip;
+    readonly System.Collections.Generic.List<(TextMeshProUGUI text, float overflow)> descriptions = new();
+    float descriptionStart;
     GameObject modal, party;
     RectTransform modalBody;
     Amulet[] displayedOffer;
@@ -87,6 +89,16 @@ public class AmuletUI : MonoBehaviour
 
     void Update()
     {
+        float elapsed = Time.unscaledTime - descriptionStart;
+        foreach (var entry in descriptions)
+        {
+            float travel = entry.overflow / 24f;
+            float phase = Mathf.Repeat(elapsed, 2f * travel + 2f);
+            float offset = phase <= 1f + travel
+                ? Mathf.Clamp((phase - 1f) * 24f, 0f, entry.overflow)
+                : Mathf.Clamp((2f + 2f * travel - phase) * 24f, 0f, entry.overflow);
+            entry.text.rectTransform.anchoredPosition = new Vector2(0f, offset);
+        }
         for (int i = 0; i < RunAmulets.Slots; i++)
         {
             var id = RunAmulets.Local.Equipped[i];
@@ -202,8 +214,7 @@ public class AmuletUI : MonoBehaviour
             if (info?.Icon != null) UIKit.Picture(face, info.Icon, new Vector2(0, 72), new Vector2(64, 64));
             UIKit.Text(face, info?.name ?? "Ranura buida", new Vector2(0, 19), new Vector2(268, 44), 24,
                 TextAlignmentOptions.Center, UIKit.Gold);
-            UIKit.Text(face, info?.description ?? "", new Vector2(0, -39), new Vector2(257, 64), 21,
-                TextAlignmentOptions.Center, UIKit.TextColor);
+            ScrollDescription(face, info?.description ?? "");
             UIKit.Button(face, replaceOffer < 0 ? "TRIAR" : "SUBSTITUIR", new Vector2(0, -101), new Vector2(200, 46), () =>
             {
                 if (replaceOffer >= 0) { RunAmulets.Request(RunAmulets.Action.Choose, replaceOffer, choice); return; }
@@ -217,9 +228,25 @@ public class AmuletUI : MonoBehaviour
                 () => { replaceOffer = -1; ShowOffer(); }, UIKit.Style.Normal, 20);
     }
 
+    void ScrollDescription(RectTransform card, string content)
+    {
+        var viewport = UIKit.Box(card, new Vector2(0, -39), new Vector2(257, 70), Color.clear, "Descripcio");
+        viewport.GetComponent<Image>().raycastTarget = false;
+        viewport.gameObject.AddComponent<RectMask2D>();
+        var text = UIKit.Text(viewport, content, Vector2.zero, new Vector2(257, 70), 21,
+            TextAlignmentOptions.Top, UIKit.TextColor);
+        float height = Mathf.Max(70f, text.GetPreferredValues(content, 257f, 0f).y + 2f);
+        text.rectTransform.anchorMin = text.rectTransform.anchorMax = new Vector2(.5f, 1f);
+        text.rectTransform.pivot = new Vector2(.5f, 1f);
+        text.rectTransform.sizeDelta = new Vector2(257f, height);
+        descriptions.Add((text, height - 70f));
+    }
+
     void StartModal(string title, Vector2 size)
     {
         if (modal != null) Destroy(modal);
+        descriptions.Clear();
+        descriptionStart = Time.unscaledTime;
         modal = UIKit.Canvas(title, 93);
         UIKit.Box(modal.transform, Vector2.zero, new Vector2(4000, 3000), new Color(0, 0, 0, .65f), "Fons");
         modalBody = UIKit.Box(modal.transform, Vector2.zero, size, UIKit.Panel, title);
@@ -232,6 +259,7 @@ public class AmuletUI : MonoBehaviour
     {
         if (modal != null) Destroy(modal);
         modal = null;
+        descriptions.Clear();
         confirmDiscard = -1;
         if (ownsInput) { GameControls.Editing = false; ownsInput = false; }
     }

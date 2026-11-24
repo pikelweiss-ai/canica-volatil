@@ -102,6 +102,8 @@ public class PlayerCosmetics : MonoBehaviour
         trail.endColor = end;
     }
 
+    public static int BodyOrder(float y) => Mathf.Clamp(Mathf.RoundToInt(-y * 8f), -30000, 30000);
+
     void Update()
     {
         if (trail != null && rainbow)
@@ -110,7 +112,7 @@ public class PlayerCosmetics : MonoBehaviour
         // Mentre el jugador parpelleja (invulnerable), el barret també
         if (body != null)
         {
-            body.sortingOrder = Mathf.Clamp(Mathf.RoundToInt(-transform.position.y * 8f), -30000, 30000);
+            body.sortingOrder = BodyOrder(transform.position.y);
             if (hat != null)
             {
                 hat.sortingOrder = body.sortingOrder + 1;

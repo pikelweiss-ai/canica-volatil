@@ -24,7 +24,8 @@ public class EnemyV140 : MonoBehaviour
     public int Actions { get; private set; }
     public int Interruptions { get; private set; }
     public bool Charging => charging;
-    public bool ShieldIntact => (kind == Kind.Shield && shieldHits < 3) || kind == Kind.Scorpion || (kind == Kind.AshMage && orbsLeft > 0); // Mag de Cendra: l escut son les orbes
+    bool ScorpionRecovering => kind == Kind.Scorpion && !charging && timer > 0f;
+    public bool ShieldIntact => (kind == Kind.Shield && shieldHits < 3) || (kind == Kind.Scorpion && !ScorpionRecovering) || (kind == Kind.AshMage && orbsLeft > 0); // Mag de Cendra: l escut son les orbes
     public bool IsMicroboss => kind >= Kind.GoldenBeetle;
     public bool Invulnerable => (kind == Kind.Mole && molePhase != 2) || (kind == Kind.GoldenBeetle && phase == 1) || (kind == Kind.FloatingEye && phase == 0);
     public byte VisualState => (byte)((awake ? 1 : 0) | (Invulnerable ? 2 : 0) | (ShieldIntact ? 4 : 0) |
@@ -52,7 +53,7 @@ public class EnemyV140 : MonoBehaviour
             shadow = Fx.MakeSprite("Ombra del talp", transform.position, Fx.Disc, new Color(.05f, .03f, .02f, .65f), "Player", 1);
             shadow.transform.SetParent(transform, true);
         }
-        if (kind == Kind.Healer || kind == Kind.Sniper || kind == Kind.Scorpion || kind == Kind.FloatingEye || kind == Kind.GiantFrog)
+        if (kind == Kind.Healer || kind == Kind.Sniper || (kind == Kind.Scorpion && !ScorpionRecovering) || kind == Kind.FloatingEye || kind == Kind.GiantFrog)
         {
             var go = new GameObject("Feix"); go.transform.SetParent(transform, false);
             beam = go.AddComponent<LineRenderer>(); beam.material = new Material(Shader.Find("Sprites/Default"));
@@ -71,7 +72,7 @@ public class EnemyV140 : MonoBehaviour
     {
         if (health.IsNetProxy) return;
         ai.Alert();
-        ai.mode = kind == Kind.Shield || kind == Kind.Salamander || kind == Kind.Slug || kind == Kind.Scorpion || kind == Kind.SnowWolf
+        ai.mode = kind == Kind.Shield || kind == Kind.Salamander || kind == Kind.Slug || (kind == Kind.Scorpion && !ScorpionRecovering) || kind == Kind.SnowWolf
             || kind == Kind.GoldenBeetle || kind == Kind.GiantFrog
             ? EnemyPathfindingAI.Mode.Chase : EnemyPathfindingAI.Mode.KeepDistance;
         ai.preferredDistance = kind == Kind.Healer ? 5f : kind == Kind.FloatingEye || kind == Kind.AshMage ? 5f : 6f;
@@ -196,7 +197,7 @@ public class EnemyV140 : MonoBehaviour
     {
         Actions++; MobSounds.Play("mimic_mossegada", transform.position);
         Fx.Burst(transform.position, new Color(1f, .6f, .25f), 8, 2f);
-        if (Vector2.Distance(target.position, transform.position) <= 1.8f) NetCoop.DamagePlayer(target, 3);
+        if (Vector2.Distance(target.position, transform.position) <= 1.8f) NetCoop.DamagePlayer(target, 3, health.netId);
     }
 
     public bool BlockHit(Vector2 direction, bool melee, bool projectile)
@@ -206,7 +207,7 @@ public class EnemyV140 : MonoBehaviour
         // Escorpí (v1.4.1): l'escut del davant para bales I colps; cal voltar-lo i colpejar-lo per darrere o pels costats
         if (kind == Kind.Scorpion)
         {
-            if (direction.sqrMagnitude > .001f && Vector2.Dot(direction.normalized, facing) < -.15f)
+            if (!ScorpionRecovering && direction.sqrMagnitude > .001f && Vector2.Dot(direction.normalized, facing) < -.15f)
             { MobSounds.Play("escut_resso", transform.position, .3f); return true; }
             return false;
         }
@@ -498,7 +499,7 @@ public class EnemyV140 : MonoBehaviour
         if (charging)
         {
             if (timer > 0) return;
-            charging = false; timer = 2.5f; ai.speedMultiplier = 1f; Actions++;
+            charging = false; timer = 5f; ai.speedMultiplier = 1f; Actions++;
             MobSounds.Play("escorpi_cua", transform.position, .45f);
             Vector2 from = transform.position;
             foreach (var person in Targets())

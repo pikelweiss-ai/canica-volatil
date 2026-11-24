@@ -60,7 +60,7 @@ public class Projectile : MonoBehaviour
     static readonly System.Collections.Generic.List<RaycastHit2D> hits = new();
     static readonly ContactFilter2D AllContacts = new ContactFilter2D().NoFilter();
 
-    static bool CanHit(Collider2D hit, Transform shooter)
+    public static bool CanHit(Collider2D hit, Transform shooter)
     {
         if (shooter != null && hit.transform.IsChildOf(shooter)) return false;
         if (NetCoop.Online && (hit.GetComponentInParent<PlayerHealth>() != null || hit.GetComponentInParent<RemoteAvatar>() != null))
@@ -89,14 +89,24 @@ public class Projectile : MonoBehaviour
 
     public const float BounceClearance = .015f;
 
-    bool Bounce(RaycastHit2D contact)
+    public static bool TryBounce(Vector2 origin, Vector2 incoming, RaycastHit2D contact,
+        out Vector2 impact, out Vector2 next, out Vector2 reflected)
     {
-        if (wallBouncesLeft <= 0 || !TryReflect(direction, contact.normal, out var reflected)) return false;
+        impact = origin + incoming * contact.distance;
+        next = impact;
+        if (!TryReflect(incoming, contact.normal, out reflected)) return false;
+        next += contact.normal * BounceClearance;
+        return true;
+    }
+
+    bool Bounce(Vector2 origin, RaycastHit2D contact)
+    {
+        if (wallBouncesLeft <= 0 || !TryBounce(origin, direction, contact, out _, out var next, out var reflected)) return false;
         wallBouncesLeft--;
         bouncesDone++;
         maxDistance += weapon.range * weapon.bounceRangeBonus;
         travelled += contact.distance;
-        transform.position += (Vector3)(contact.normal * BounceClearance);
+        transform.position = next;
         direction = reflected;
         return true;
     }
@@ -166,7 +176,7 @@ public class Projectile : MonoBehaviour
             if (breakable != null)
             {
                 if (!cosmetic) breakable.Hit(ImpactDamage());
-                if (weapon.wallBounces > 0 && Bounce(contact)) return;
+                if (weapon.wallBounces > 0 && Bounce(start, contact)) return;
                 if (weapon.returns) { StartReturn(); return; }
                 End();
                 return;
@@ -176,7 +186,7 @@ public class Projectile : MonoBehaviour
             if (!hit.isTrigger)
             {
                 if (weapon.returns) { StartReturn(); return; }
-                if (Bounce(contact)) return;
+                if (Bounce(start, contact)) return;
                 End();
                 return;
             }
