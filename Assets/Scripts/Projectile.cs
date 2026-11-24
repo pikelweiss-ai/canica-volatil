@@ -122,7 +122,11 @@ public class Projectile : MonoBehaviour
         }
 
         // Teledirigit: gira poc a poc cap a l'enemic més pròxim de davant
-        if (weapon.homing > 0f)
+        if (weapon.name == "Vareta")
+        {
+            AdjustWandAtCorner();
+        }
+        else if (weapon.homing > 0f)
         {
             EnemyHealth target = NearestEnemy();
             if (target != null)
@@ -222,6 +226,55 @@ public class Projectile : MonoBehaviour
         RunStats.HitBy = null;
     }
 
+    void AdjustWandAtCorner()
+    {
+        if (adjustedAtCorner || maxDistance - travelled < .15f) return;
+        Vector2 position = transform.position;
+        float check = Mathf.Min(.65f, maxDistance - travelled);
+        Physics2D.CircleCast(position, radius, direction, AllContacts, hits, check);
+        bool wallAhead = false;
+        foreach (var hit in hits)
+        {
+            var collider = hit.collider;
+            if (!CanHit(collider, owner)) continue;
+            if (collider.isTrigger || collider.GetComponentInParent<EnemyHealth>() != null ||
+                collider.GetComponentInParent<Breakable>() != null) return;
+            wallAhead = true;
+            break;
+        }
+        if (!wallAhead) return;
+
+        float maxReach = Mathf.Min(2f, maxDistance - travelled);
+        float bestAngle = 24f;
+        Vector2 best = Vector2.zero;
+        foreach (var hit in Physics2D.OverlapCircleAll(position, maxReach))
+        {
+            var enemy = hit.GetComponentInParent<EnemyHealth>();
+            if (enemy == null || enemy.IsDead || !enemy.CanBeTargeted) continue;
+            Vector2 offset = (Vector2)hit.bounds.center - position;
+            float length = offset.magnitude;
+            float angle = Vector2.Angle(direction, offset);
+            if (length <= .05f || length > maxReach || angle >= bestAngle) continue;
+            Vector2 candidate = offset / length;
+            Physics2D.CircleCast(position, radius, candidate, AllContacts, hits, length);
+            foreach (var contact in hits)
+            {
+                if (!CanHit(contact.collider, owner)) continue;
+                if (contact.collider.GetComponentInParent<EnemyHealth>() == enemy)
+                {
+                    best = candidate;
+                    bestAngle = angle;
+                }
+                break;
+            }
+        }
+
+        if (best == Vector2.zero) return;
+        adjustedAtCorner = true;
+        direction = best;
+        transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+    }
+
     EnemyHealth NearestEnemy()
     {
         EnemyHealth best = null;
@@ -239,6 +292,7 @@ public class Projectile : MonoBehaviour
 
     private bool returning;
     private float travelled;
+    bool adjustedAtCorner;
 
     // El projectil s'acaba: so d'impacte (si l'arma en té) i desapareix
     void End()

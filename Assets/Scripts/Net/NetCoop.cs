@@ -39,6 +39,29 @@ public static class NetCoop
 
     static int Token => NetSession.SceneToken();
     static readonly HashSet<int> creativeAllowed = new();
+    static readonly HashSet<int> pauseVotes = new();
+    public static bool GroupPaused { get; private set; }
+    public static void VotePause(bool paused)
+    {
+        if (!Online) return;
+        if (IsHost) SetPauseVote(S.LocalId, paused);
+        else S.SendToHost(NetProtocol.Frame(Msg.PauseVote, w => { w.Write(Token); w.Write(paused); }));
+    }
+    static void SetPauseVote(int id, bool paused)
+    {
+        if (paused) pauseVotes.Add(id); else pauseVotes.Remove(id);
+        RefreshGroupPause();
+    }
+    public static void RefreshGroupPause()
+    {
+        if (!IsHost || S.Room.phase != RoomPhase.InGame) return;
+        bool allPaused = S.Players.Count > 0;
+        foreach (var player in S.Players.Values)
+            if (!pauseVotes.Contains(player.id)) { allPaused = false; break; }
+        if (GroupPaused == allPaused) return;
+        GroupPaused = allPaused;
+        S.SendAll(NetProtocol.Frame(Msg.PauseState, w => { w.Write(Token); w.Write(allPaused); }));
+    }
     public static bool CanUseCreative(int id) => creativeAllowed.Contains(id);
 
     public static void ToggleCreative(int id)
@@ -64,6 +87,8 @@ public static class NetCoop
         extraChests.Clear(); portalCell = null; pendingSpawns.Clear(); downedLocal = null;
         NetShared.Reset();
         creativeAllowed.Clear();
+        pauseVotes.Clear();
+        GroupPaused = false;
         if (IsHost) downed.Clear();
         // El client avisa que ja ha carregat: l'amfitrio li torna a enviar l'estat de l'escena
         if (IsClient) NetSession.Instance.StartCoroutine(SendReadyLater());
@@ -667,6 +692,13 @@ public static class NetCoop
         if (from == null) return;
         switch (type)
         {
+            case Msg.PauseVote:
+            {
+                int token = r.ReadInt32();
+                bool paused = r.ReadBoolean();
+                if (token == Token && from.scene == Token) SetPauseVote(from.id, paused);
+                break;
+            }
             case Msg.CreativeRequest:
             {
                 int token = r.ReadInt32();
@@ -874,6 +906,13 @@ public static class NetCoop
         var gen = DungeonGenerator.Instance;
         switch (type)
         {
+            case Msg.PauseState:
+            {
+                int token = r.ReadInt32();
+                bool paused = r.ReadBoolean();
+                if (token == Token) GroupPaused = paused;
+                break;
+            }
             case Msg.CreativePermission:
             {
                 int token = r.ReadInt32();

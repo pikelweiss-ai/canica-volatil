@@ -907,6 +907,7 @@ public class NetSession : MonoBehaviour
         if (p.player != null)
         {
             Players.Remove(p.player.id);
+            NetCoop.RefreshGroupPause();
             if (announce) AddSystem(p.player.name + " ha eixit de la sala.", true);
             roomDirty = true;
         }

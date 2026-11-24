@@ -205,6 +205,7 @@ public enum Msg : byte
     MineSpawnReq = 107, MineRemoveReq = 108, MineSpawnFx = 109, MineRemoveFx = 110, ClearEnemyBullets = 111,
     TurretPlaceReq = 112, TurretPlaceFx = 113,
     CreativePermission = 114, CreativeRequest = 115,
+    PauseVote = 116, PauseState = 117,
 }
 
 public enum RoomMode : byte { Dungeon = 0, FreeMap = 1, CustomMap = 2 }

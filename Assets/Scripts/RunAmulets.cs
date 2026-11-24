@@ -59,6 +59,7 @@ public static class RunAmulets
         public readonly Amulet[] Equipped = new Amulet[Slots];
         public Amulet[] Offer = Array.Empty<Amulet>();
         public int LastOfferFloor;
+        internal Amulet[] PreviousOffer = Array.Empty<Amulet>();
         public bool PhoenixUsed;
         public float GlassReady, StarReady;
         internal int Hits, Kills, Coins;
@@ -144,6 +145,8 @@ public static class RunAmulets
             kit.LastOfferFloor = RunState.Floor;
             var rng = new System.Random(unchecked(RunState.Seed * 17 + RunState.Floor * 7919 + id));
             var pool = Catalog.Where(info => !kit.Has(info.id) && (int)info.rarity <= (int)MaxRarity(RunState.Floor)).ToList();
+            if (pool.Count(info => Array.IndexOf(kit.PreviousOffer, info.id) < 0) >= Slots)
+                pool.RemoveAll(info => Array.IndexOf(kit.PreviousOffer, info.id) >= 0);
             var offer = new List<Amulet>();
             while (offer.Count < Slots && pool.Count > 0)
             {
@@ -155,6 +158,7 @@ public static class RunAmulets
                 pool.RemoveAt(index);
             }
             kit.Offer = offer.ToArray();
+            kit.PreviousOffer = kit.Offer;
             UpdateState(id);
         }
     }
