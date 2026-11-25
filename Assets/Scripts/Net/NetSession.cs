@@ -76,7 +76,7 @@ public class NetSession : MonoBehaviour
     {
         get => ServerOverride ?? (NetProtocol.LoopbackOnly
             ? "127.0.0.1:" + NetProtocol.RelayPort
-            : PlayerPrefs.GetString("Net_Server", ""));
+            : RelayRoutes.CommandLine ?? PlayerPrefs.GetString("Net_Server", RelayRoutes.Bundled));
         set { if (ServerOverride != null || NetProtocol.LoopbackOnly) { ServerOverride = (value ?? "").Trim(); return; } PlayerPrefs.SetString("Net_Server", (value ?? "").Trim()); PlayerPrefs.Save(); }
     }
     public static string PlayerName
@@ -167,7 +167,7 @@ public class NetSession : MonoBehaviour
         var self = Ensure();
         if (NetCloud.InUse) { self.StartCoroutine(CloudList(done)); return; } // sense servidor propi: directori públic
         string server = ServerAddress;
-        if (!NetProtocol.TryParseEndpoint(server, NetProtocol.RelayPort, out var host, out var port))
+        if (!RelayRoutes.TryParse(server, out var host, out var port))
         {
             done(new List<RoomInfo>(), "Encara no has configurat cap servidor de sales.");
             return;
@@ -179,7 +179,7 @@ public class NetSession : MonoBehaviour
             try
             {
                 var sw = System.Diagnostics.Stopwatch.StartNew();
-                link = TcpLink.Connect(host, port, 3000);
+                link = RelayRoutes.Connect(server, "directori");
                 link.Send(NetProtocol.Frame(Msg.RelayList));
                 var frame = Wait(link, 3000);
                 int ping = (int)sw.ElapsedMilliseconds / 2;
@@ -194,8 +194,12 @@ public class NetSession : MonoBehaviour
                     list.Add(info);
                 }
             }
-            catch (Exception e) { error = "No es pot connectar amb el servidor " + server + " (" + e.Message + ")"; }
-            finally { link?.Close(); }
+            catch (Exception e) { error = "Directori: " + e.Message; }
+            finally
+            {
+                if (link != null) RelayRoutes.Log("directori", link.Describe, error ?? $"{list.Count} sales");
+                link?.Close();
+            }
             RunOnMain(() => done(list, error));
         }) { IsBackground = true }.Start();
     }
@@ -300,7 +304,8 @@ public class NetSession : MonoBehaviour
             }) { IsBackground = true }.Start();
             return;
         }
-        if (!NetProtocol.TryParseEndpoint(ServerAddress, NetProtocol.RelayPort, out var host, out var port))
+        string server = ServerAddress;
+        if (!RelayRoutes.TryParse(server, out _, out _))
         {
             done("Per a crear sales d'Internet cal configurar el servidor de sales.");
             return;
@@ -310,7 +315,7 @@ public class NetSession : MonoBehaviour
             TcpLink link = null; string error = null; string code = null;
             try
             {
-                link = TcpLink.Connect(host, port, 4000);
+                link = RelayRoutes.Connect(server, "publicacio");
                 link.Send(NetProtocol.Frame(Msg.RelayHost, w => info.Write(w)));
                 var frame = Wait(link, 4000);
                 if (frame == null) throw new IOException("el servidor no respon");
@@ -320,6 +325,7 @@ public class NetSession : MonoBehaviour
                 else error = "Resposta inesperada del servidor.";
             }
             catch (Exception e) { error = "No s'ha pogut registrar la sala al servidor (" + e.Message + ")."; }
+            if (link != null) RelayRoutes.Log("publicacio", link.Describe, error ?? "sala registrada");
             if (error != null) link?.Close();
             RunOnMain(() =>
             {
@@ -416,6 +422,7 @@ public class NetSession : MonoBehaviour
         if (Active) self.Leave(null);
         self.pendingJoin = done; self.pendingCode = target.code; self.pendingPassword = password ?? "";
         int gen = ++self.joinGen;
+        string server = target.viaRelay ? ServerAddress : null;
         new Thread(() =>
         {
             INetLink link = null; string error = null;
@@ -423,15 +430,15 @@ public class NetSession : MonoBehaviour
             {
                 if (target.viaRelay)
                 {
-                    if (!NetProtocol.TryParseEndpoint(ServerAddress, NetProtocol.RelayPort, out var h, out var p)) throw new IOException("servidor de sales no configurat");
-                    var tcp = TcpLink.Connect(h, p, 4000);
+                    var tcp = RelayRoutes.Connect(server, "entrada");
+                    link = tcp;
                     tcp.Send(NetProtocol.Frame(Msg.RelayJoin, w => w.Write(target.code)));
                     var frame = Wait(tcp, 4000);
                     if (frame == null) { tcp.Close(); throw new IOException("el servidor no respon"); }
                     var r = NetProtocol.Reader(frame, out var type);
                     if (type == Msg.RelayFail) { error = r.ReadString(); tcp.Close(); }
                     else if (type != Msg.RelayJoinOk) { error = "Resposta inesperada del servidor."; tcp.Close(); }
-                    else link = tcp;
+                    RelayRoutes.Log("entrada", tcp.Describe, error == null ? "relay connectat amb l’amfitrió" : "entrada rebutjada pel relay");
                 }
                 else if (!string.IsNullOrEmpty(target.directAddress))
                 {
@@ -448,7 +455,7 @@ public class NetSession : MonoBehaviour
             RunOnMain(() =>
             {
                 if (gen != self.joinGen) { link?.Close(); return; } // cancel·lat
-                if (error != null) { self.FinishJoin(new JoinResult { error = error }); return; }
+                if (error != null) { link?.Close(); self.FinishJoin(new JoinResult { error = error }); return; }
                 self.BeginClient(link, target);
             });
         }) { IsBackground = true }.Start();
@@ -476,7 +483,7 @@ public class NetSession : MonoBehaviour
             {
                 if (gen != instance.joinGen) return; // cancel·lat
                 if (found.Count > 0) { Join(found[0], password, done); return; }
-                if (NetProtocol.TryParseEndpoint(ServerAddress, NetProtocol.RelayPort, out _, out _)) { Join(new RoomInfo { code = code, viaRelay = true }, password, done); return; }
+                if (RelayRoutes.TryParse(ServerAddress, out _, out _)) { Join(new RoomInfo { code = code, viaRelay = true }, password, done); return; }
                 // Sense servidor propi: busquem el codi al directori d'Internet
                 instance.StartCoroutine(CloudFind(code, (room, error) =>
                 {
@@ -701,6 +708,8 @@ public class NetSession : MonoBehaviour
             while (relay.Incoming.TryDequeue(out var frame)) HandleRelay(frame, now);
             if (!relay.Connected)
             {
+                RelayRoutes.Log("desconnexio", relay.Describe, relay.CloseReason ?? "connexio tancada");
+                relay.Close();
                 relay = null;
                 foreach (var rp in relayPeers.Values) rp.open = false;
                 relayPeers.Clear();

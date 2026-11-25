@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "ws": "8.23.0"
+  },
+  "name": "canica-relay-gateway",
+  "version": "1.0.0",
+  "private": true
+}

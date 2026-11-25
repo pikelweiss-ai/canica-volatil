@@ -143,7 +143,7 @@ public class RelayServer
                 var room = new Room { info = info, host = link, created = Now };
                 rooms[code] = room; hostOf[link] = room;
                 link.Send(NetProtocol.Frame(Msg.RelayHostOk, w => w.Write(code)));
-                Log("Sala nova " + code + " \"" + info.name + "\" (" + rooms.Count + " sales)");
+                Log("Sala registrada (" + rooms.Count + " sales)");
                 return false;
             }
             case Msg.RelayJoin:
@@ -151,7 +151,7 @@ public class RelayServer
                 string code = NetProtocol.NormalizeCode(r.ReadString());
                 if (!rooms.TryGetValue(code, out var room))
                 {
-                    link.Send(NetProtocol.Frame(Msg.RelayFail, w => w.Write("No hi ha cap sala amb el codi " + code + ".")));
+                    link.Send(NetProtocol.Frame(Msg.RelayFail, w => w.Write("No hi ha cap sala amb eixe codi.")));
                     p.listing = true;
                     return true;
                 }
@@ -209,7 +209,7 @@ public class RelayServer
         }
         room.peers.Clear();
         hostOf.Remove(room.host); rooms.Remove(room.info.code); room.host.Close();
-        Log("Sala tancada " + room.info.code + " (" + rooms.Count + " sales)");
+        Log("Sala tancada (" + rooms.Count + " sales)");
     }
 
     // ---------- Arrancada sense finestra ----------

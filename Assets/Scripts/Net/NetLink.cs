@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.IO;
 using System.Net.Sockets;
+using System.Net.WebSockets;
 using System.Threading;
 
 // Un canal de missatges cap a un altre jugador.
@@ -19,7 +20,7 @@ public interface INetLink
 public class TcpLink : INetLink
 {
     readonly TcpClient client;
-    readonly NetworkStream stream;
+    readonly Stream stream;
     readonly object sendLock = new object();
     readonly Thread reader;
     volatile bool open = true;
@@ -38,18 +39,50 @@ public class TcpLink : INetLink
         reader.Start();
     }
 
+    TcpLink(ClientWebSocket socket, string destination)
+    {
+        stream = new RelayWebSocketStream(socket);
+        Describe = destination;
+        reader = new Thread(ReadLoop) { IsBackground = true, Name = "Canica Relay" };
+        reader.Start();
+    }
+
+    public static TcpLink ConnectWebSocket(Uri endpoint, int timeoutMs)
+    {
+        var socket = new ClientWebSocket();
+        try
+        {
+            using (var timeout = new CancellationTokenSource(timeoutMs))
+                socket.ConnectAsync(endpoint, timeout.Token).GetAwaiter().GetResult();
+            return new TcpLink(socket, endpoint.GetLeftPart(UriPartial.Authority));
+        }
+        catch
+        {
+            socket.Dispose();
+            throw;
+        }
+    }
+
     // Connecta amb un temps maxim; llança excepcio si no pot.
     public static TcpLink Connect(string host, int port, int timeoutMs = 4000)
     {
         var c = new TcpClient();
-        var ar = c.BeginConnect(host, port, null, null);
-        if (!ar.AsyncWaitHandle.WaitOne(timeoutMs))
+        try
         {
-            try { c.Close(); } catch { }
-            throw new TimeoutException("No respon " + host + ":" + port);
+            var ar = c.BeginConnect(host, port, null, null);
+            using (var wait = ar.AsyncWaitHandle)
+            {
+                if (!wait.WaitOne(timeoutMs))
+                    throw new TimeoutException("No respon " + host + ":" + port);
+                c.EndConnect(ar);
+            }
+            return new TcpLink(c);
         }
-        c.EndConnect(ar);
-        return new TcpLink(c);
+        catch
+        {
+            c.Close();
+            throw;
+        }
     }
 
     void ReadLoop()
@@ -78,7 +111,7 @@ public class TcpLink : INetLink
     {
         open = false;
         try { stream.Close(); } catch { }
-        try { client.Close(); } catch { }
+        try { client?.Close(); } catch { }
     }
 }
 
