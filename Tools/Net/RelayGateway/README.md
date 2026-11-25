@@ -22,3 +22,11 @@ Substitueix el domini i posa el 8443 sols si el servidor l'ofereix. El joc prova
 3. Si una prova falla, guarda `Canica-Online.log` dels dos equips i anota l'hora i l'etapa visible. Les línies `[Relay]` indiquen hora UTC, versió, protocol, destí, durada de connexió i resultat del directori, publicació o entrada. Evita compartir altres línies del log que incloguen informació de la partida.
 
 La prova local pot usar `ws://127.0.0.1:8080/canica`. Les connexions remotes usen WSS.
+
+## Prova temporal sense domini propi
+
+Des d'un PC autoritzat amb Node.js i Cloudflared, arranca el servidor Canica i el pont com en els dos primers passos de la instal·lació. Després, executa `cloudflared tunnel --url http://127.0.0.1:8080 --protocol http2` en un altre terminal.
+
+Quan Cloudflared mostre l'adreça `https://…trycloudflare.com`, usa `wss://…trycloudflare.com/canica` amb `-canicaRelay` en els dos clients. Si la primera connexió falla just després de crear l'adreça, espera uns segons i torna a provar. Els tres processos han de continuar en marxa mentre jugueu. Amb Ctrl+C al terminal de Cloudflared, l'adreça deixa de servir. Usa una sala de prova i comparteix l'adreça amb qui haja d'entrar.
+
+Més informació a la [documentació de Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).
