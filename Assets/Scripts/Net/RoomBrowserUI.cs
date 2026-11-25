@@ -122,10 +122,10 @@ public class RoomBrowserUI : MonoBehaviour
         footerHint = UIKit.Text(root, "", new Vector2(-225, -345), new Vector2(1110, 40), 18, TextAlignmentOptions.MidlineLeft, UIKit.Dim);
         serverRow = UIKit.Empty(root, "Servidor");
         UIKit.Text(serverRow, "SERVIDOR PROPI (opcional)", new Vector2(-660, -395), new Vector2(240, 40), 15, TextAlignmentOptions.MidlineLeft, UIKit.Dim);
-        serverInput = UIKit.Input(serverRow, new Vector2(-355, -395), new Vector2(380, 46), "buit = automàtic (recomanat)", 64, false, 20);
+        serverInput = UIKit.Input(serverRow, new Vector2(-355, -395), new Vector2(380, 46), "wss://domini/canica", 512, false, 20);
         serverInput.text = NetSession.ServerAddress;
         UIKit.Button(serverRow, "DESA", new Vector2(-90, -395), new Vector2(120, 46), SaveServer, UIKit.Style.Normal, 18);
-        UIKit.Text(serverRow, "Deixa-ho buit i el joc troba les sales sol. Només per a servidors propis (CanicaVolatil -batchmode -nographics -canicaServer 7780).", new Vector2(250, -395), new Vector2(560, 44), 14, TextAlignmentOptions.MidlineLeft, UIKit.Dim);
+        UIKit.Text(serverRow, "Servidor propi: wss://domini/canica (443). Separa les rutes alternatives amb comes. En blanc: directori automàtic.", new Vector2(250, -395), new Vector2(560, 44), 14, TextAlignmentOptions.MidlineLeft, UIKit.Dim);
 
         // Columna dreta: codi, crear, detall
         UIKit.Text(root, "UNIR-SE AMB CODI", new Vector2(580, 290), new Vector2(380, 34), 22, TextAlignmentOptions.MidlineLeft, UIKit.TextColor);
