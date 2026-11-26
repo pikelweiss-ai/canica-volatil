@@ -127,6 +127,10 @@ public class NetSession : MonoBehaviour
     float nextCloud, lastCloud;
     string cloudSig;
     int cloudGen;
+    // V3: sala LAN visible entre aules (directori del centre)
+    string centreTopic, centreSig;
+    bool centreBusy, centreResolving;
+    float nextCentre, lastCentre;
 
     static NetSession Ensure()
     {
@@ -163,14 +167,29 @@ public class NetSession : MonoBehaviour
     // =====================================================================
     public static void ListLan(Action<List<RoomInfo>> done)
     {
-        Ensure();
-        if (NetCloud.NoLan) { done(new List<RoomInfo>()); return; }
-        new Thread(() =>
+        var self = Ensure();
+        if (NetCloud.NoLan && !NetCloud.CentreEnabled) { done(new List<RoomInfo>()); return; }
+        self.StartCoroutine(LanList(done));
+    }
+
+    // V3: sales de la xarxa local (UDP) + sales d'altres aules del centre (directori ntfy per IP pública)
+    static IEnumerator LanList(Action<List<RoomInfo>> done)
+    {
+        List<RoomInfo> udp = null;
+        if (NetCloud.NoLan) udp = new List<RoomInfo>();
+        else new Thread(() =>
         {
             List<RoomInfo> rooms;
             try { rooms = LanDiscovery.Query(null, 700); } catch { rooms = new List<RoomInfo>(); }
-            RunOnMain(() => done(rooms));
+            RunOnMain(() => udp = rooms);
         }) { IsBackground = true }.Start();
+        var centre = new List<RoomInfo>();
+        if (NetCloud.CentreEnabled) yield return NetCloud.FetchCentre(list => centre = list);
+        while (udp == null) yield return null;
+        var merged = new List<RoomInfo>(udp);
+        foreach (var room in centre)
+            if (merged.Find(x => x.code == room.code) == null) merged.Add(room);
+        done(merged);
     }
 
     public static void ListInternet(Action<List<RoomInfo>, string> done)
@@ -557,10 +576,24 @@ public class NetSession : MonoBehaviour
         {
             List<RoomInfo> found;
             try { found = NetCloud.NoLan ? new List<RoomInfo>() : LanDiscovery.Query(code, 600); } catch { found = new List<RoomInfo>(); }
-            RunOnMain(() =>
+            bool centreTried = false;
+            Action proceed = null;
+            proceed = () =>
             {
                 if (gen != instance.joinGen) return; // cancel·lat
                 if (found.Count > 0) { Join(found[0], password, done); return; }
+                // V3: sala pública d'una altra aula del centre (directori ntfy per IP pública)
+                if (NetCloud.CentreEnabled && !centreTried)
+                {
+                    centreTried = true;
+                    instance.StartCoroutine(NetCloud.FetchCentre(list =>
+                    {
+                        if (gen != instance.joinGen) return;
+                        var other = list.Find(r => r.code == code);
+                        if (other != null) Join(other, password, done); else proceed();
+                    }));
+                    return;
+                }
                 var method = NetMethods.Current;
                 if (method == NetMethod.Direct)
                 {
@@ -590,7 +623,8 @@ public class NetSession : MonoBehaviour
                     return;
                 }
                 FindInTunnel(null);
-            });
+            };
+            RunOnMain(proceed);
         }) { IsBackground = true }.Start();
     }
 
@@ -731,6 +765,9 @@ public class NetSession : MonoBehaviour
             }
             cloudTunnel.Stop(); cloudTunnel = null;
         }
+        if (centreSig != null && role == Role.Host && Room != null && !string.IsNullOrEmpty(Room.code) && !string.IsNullOrEmpty(centreTopic))
+            StartCoroutine(NetCloud.Publish(centreTopic, NetCloud.CentreAnnounce(Clone(Room), gamePort, true))); // desapareix de la llista al moment
+        centreSig = null; centreBusy = false; nextCentre = 0;
         cloudClient = false; CloudStatus = null; cloudSig = null;
         listening = false;
         try { listener?.Stop(); } catch { }
@@ -882,10 +919,27 @@ public class NetSession : MonoBehaviour
             relay?.Send(NetProtocol.Frame(Msg.RelayUpdate, w => copy.Write(w)));
         }
         if (cloudTunnel != null) CloudHostTick(now);
+        else if (listener != null && relay == null) CentreHostTick(now);
     }
 
     // Anuncia la sala al directori: cada 20 s per a seguir a la llista, i abans si canvia alguna cosa
     // (jugadors, fase, port nou del túnel). Mai més d'un anunci cada 4 s, per respectar el servei gratuït.
+    // V3: anuncia la sala LAN pública al directori del centre perquè la vegen altres aules (cada 20 s o quan canvia)
+    void CentreHostTick(float now)
+    {
+        if (!NetCloud.CentreEnabled || !Room.isPublic || directRoom) return;
+        if (centreTopic == null)
+        {
+            if (!centreResolving) { centreResolving = true; StartCoroutine(NetCloud.ResolveCentreTopic(t => { centreTopic = t ?? ""; centreResolving = false; })); }
+            return;
+        }
+        if (centreTopic.Length == 0 || centreBusy) return;
+        string sig = Room.players + "|" + (int)Room.mode + "|" + (int)Room.phase + "|" + Room.maxPlayers + "|" + Room.name + "|" + Room.hasPassword;
+        if (now < nextCentre && !(sig != centreSig && now - lastCentre >= 4f)) return;
+        centreSig = sig; lastCentre = now; nextCentre = now + 20f; centreBusy = true;
+        StartCoroutine(NetCloud.Publish(centreTopic, NetCloud.CentreAnnounce(Clone(Room), gamePort, false), ok => { centreBusy = false; if (!ok) { nextCentre = Time.realtimeSinceStartup + 8f; centreSig = null; } }));
+    }
+
     void CloudHostTick(float now)
     {
         int port = cloudTunnel.PublicPort;

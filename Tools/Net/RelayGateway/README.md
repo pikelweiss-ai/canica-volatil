@@ -33,6 +33,14 @@ Seguretat: el tema és públic. El joc només accepta adreces `wss://<nom>.trycl
 
 Limitacions: el PC ha d'estar encés amb l'script en marxa; cloudflared necessita eixida TCP 7844 (a Batoi està bloquejada, així que **el relay s'ha d'alçar a casa**, però des de Batoi sí que es **juga** pel 443); l'adreça canvia cada vegada que s'arranca.
 
+## Sales LAN visibles entre aules (centre)
+
+La descoberta LAN és UDP de difusió i no creua subxarxes (aules diferents). Des de la V3, una sala **LAN pública** s'anuncia també al directori ntfy.sh amb la seua IP privada i port, en un tema derivat de la **IP pública d'eixida del centre** (es consulta per IPv4 a `1.1.1.1/cdn-cgi/trace`; si no, `api.ipify.org`). Els PCs que isquen per la mateixa IP pública les veuen a la pestanya **XARXA LOCAL · LAN** (i entren també pel codi). Les privades no s'anuncien: s'hi entra per IP:port.
+
+- Només cal que **les aules es puguen veure per TCP** (comprova-ho amb `Diagnostic-xarxa.sh escolta` / `prova <IP>`). Si Batoi aïlla les aules, la sala apareixerà a la llista però no s'hi podrà entrar.
+- Seguretat: només s'accepten IPs privades (10/8, 172.16/12, 192.168/16) i els ports 7777-7787, així que un anunci fals no pot enviar ningú a un altre lloc. Qui conega la IP pública del centre podria calcular el tema; per això només valen adreces privades.
+- Es pot desactivar amb `-canicaNoCentre`.
+
 ## Comprovar la xarxa abans de jugar (Batoi)
 
 Sense obrir el joc, des de Linux:

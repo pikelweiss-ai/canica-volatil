@@ -93,6 +93,7 @@ public static class NetCloud
         public string code, name, host, ep, directEp;
         public int mode, phase, players, max, rtt;
         public bool pw, pub, closed, direct;
+        public bool lan;        // V3: sala LAN anunciada al directori del centre (ep = IP privada:port)
     }
 
     [Serializable] class NtfyLine { public string @event; public long time; public string message; }
@@ -133,7 +134,7 @@ public static class NetCloud
         }
     }
 
-    public static List<RoomInfo> Parse(string text)
+    public static List<RoomInfo> Parse(string text, Func<Announce, RoomInfo> convert = null)
     {
         var latest = new Dictionary<string, (long time, Announce a)>();
         long newest = 0;
@@ -155,7 +156,7 @@ public static class NetCloud
         {
             var a = kv.a;
             if (a.closed || newest - kv.time > 50) continue;            // tancada o sense anunciar-se
-            var room = ToRoom(a);
+            var room = convert != null ? convert(a) : ToRoom(a);
             if (room != null) rooms.Add(room);
         }
         return rooms;
@@ -182,6 +183,90 @@ public static class NetCloud
             hasPassword = a.pw, isPublic = a.pub, version = a.v,
             address = host ?? directHost, port = host != null ? port : directPort, directAddress = directHost, directPort = directPort, viaCloud = true, pingMs = a.rtt
         };
+    }
+
+    // =================================================================
+    //  V3: SALES LAN VISIBLES ENTRE AULES (directori del centre)
+    // =================================================================
+    // La descoberta LAN és UDP de difusió i no creua subxarxes. Les sales LAN públiques s'anuncien també a ntfy,
+    // en un tema derivat de la IP PÚBLICA d'eixida (la del centre), amb la seua IP privada i port. Qui isca per la
+    // mateixa IP pública les veu a XARXA LOCAL. Només s'accepten IPs privades i ports 7777-7787.
+    public static bool CentreEnabled => !NetProtocol.LoopbackOnly && Array.IndexOf(Environment.GetCommandLineArgs(), "-canicaNoCentre") < 0 &&
+        (!IsBot || Array.IndexOf(Environment.GetCommandLineArgs(), "-botCentre") >= 0);
+    static string centreTopic; static float centreTopicAt = -999f;
+    static List<RoomInfo> centreCache = new List<RoomInfo>(); static float centreCacheAt = -999f;
+
+    public static IEnumerator ResolveCentreTopic(Action<string> done)
+    {
+        if (centreTopic != null && Time.realtimeSinceStartup - centreTopicAt < 600f) { done(centreTopic); yield break; }
+        string ip = Arg("-canicaPublicIp", "");
+        if (ip.Length == 0)
+        {
+            foreach (string url in new[] { "https://1.1.1.1/cdn-cgi/trace", "https://api.ipify.org" })
+            {
+                using (var request = UnityWebRequest.Get(url))
+                {
+                    request.timeout = 5;
+                    yield return request.SendWebRequest();
+                    if (request.result != UnityWebRequest.Result.Success) continue;
+                    string text = request.downloadHandler.text.Trim();
+                    var match = System.Text.RegularExpressions.Regex.Match(text, @"(?m)^ip=(S+)");
+                    string candidate = match.Success ? match.Groups[1].Value : text;
+                    if (IPAddress.TryParse(candidate, out var parsed) && parsed.AddressFamily == AddressFamily.InterNetwork) { ip = candidate; break; }
+                }
+            }
+        }
+        string topic = "";
+        if (ip.Length > 0)
+            using (var sha = SHA256.Create())
+                topic = Prefix + "-centre-" + BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes("canica-centre:" + ip)), 0, 10).Replace("-", "").ToLowerInvariant();
+        Debug.Log("[Online] directori del centre: " + (topic.Length > 0 ? "disponible" : "sense IP pública (no es pot usar)"));
+        centreTopic = topic; centreTopicAt = Time.realtimeSinceStartup;
+        done(topic);
+    }
+
+    public static Announce CentreAnnounce(RoomInfo room, int port, bool closed)
+    {
+        var a = FromRoom(room, 0, -1, closed);
+        a.lan = true; a.direct = false; a.directEp = null;
+        a.ep = NetProtocol.LocalIPv4() + ":" + port;
+        return a;
+    }
+
+    static RoomInfo ToCentreRoom(Announce a)
+    {
+        if (!a.lan || string.IsNullOrEmpty(a.ep) || !NetProtocol.TryParseEndpoint(a.ep, NetProtocol.GamePort, out string host, out int port)) return null;
+        if (!PublicIPv4.IsPrivateLan(host) || port < NetProtocol.GamePort || port > NetProtocol.GamePort + 10) return null;
+        string code = NetProtocol.NormalizeCode(a.code);
+        if (code.Length != 6) return null;
+        return new RoomInfo
+        {
+            code = code, name = NetSession.CleanName(a.name, 24), hostName = NetSession.CleanName(a.host),
+            mode = a.mode == 1 ? RoomMode.FreeMap : Dungeon(a), phase = (RoomPhase)Mathf.Clamp(a.phase, 0, 2),
+            players = Mathf.Clamp(a.players, 1, NetProtocol.MaxPlayers), maxPlayers = Mathf.Clamp(a.max, 2, NetProtocol.MaxPlayers),
+            hasPassword = a.pw, isPublic = true, version = a.v, address = host, port = port, pingMs = -1
+        };
+    }
+    static RoomMode Dungeon(Announce a) => a.mode == 2 ? RoomMode.CustomMap : RoomMode.Dungeon;
+
+    // Sales del centre (cache de 9 s perquè la llista LAN s'actualitza cada 3 s)
+    public static IEnumerator FetchCentre(Action<List<RoomInfo>> done)
+    {
+        if (Time.realtimeSinceStartup - centreCacheAt < 9f) { done(new List<RoomInfo>(centreCache)); yield break; }
+        string topic = null;
+        yield return ResolveCentreTopic(t => topic = t);
+        var rooms = new List<RoomInfo>();
+        if (!string.IsNullOrEmpty(topic))
+        {
+            using (var request = UnityWebRequest.Get(Directory + "/" + topic + "/json?poll=1&since=75s"))
+            {
+                request.timeout = 6;
+                yield return request.SendWebRequest();
+                if (request.result == UnityWebRequest.Result.Success) rooms = Parse(request.downloadHandler.text, ToCentreRoom);
+            }
+        }
+        centreCache = rooms; centreCacheAt = Time.realtimeSinceStartup;
+        done(new List<RoomInfo>(rooms));
     }
 
     // Temps d'anada i tornada fins al túnel (per a estimar el ping de les sales)

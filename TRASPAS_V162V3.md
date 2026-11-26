@@ -16,6 +16,10 @@ Punt de partida: la guia del vault «Canica Volàtil - V2 vespra 26-11 (Windows)
 | Adreces d'exemple (`domini`, `domini-real`, `XXXX.trycloudflare.com`…) rebutjades | `RelayRoutes.IsPlaceholder` |
 | LLEGIR corregit: sense `-nographics` a Linux, requisits, 7844 bloquejat a Batoi | `Tools/Net/RelayGateway/README.md` (es copia com a `LLEGIR.md`) |
 | Empaquetat sense Node, amb el pont a part i SHA-256 | `Tools/Release/package-v3.sh` |
+| Descobriment automàtic del relay (`RelayDiscovery`): `Iniciar-relay.bat` publica `wss://*.trycloudflare.com/canica` a ntfy (tema `canica-volatil-v3-relay`) i el joc el troba sol | `RelayRoutes.cs`, `NetSession.cs`, `Tools/Net/RelayGateway/start-relay.ps1` |
+| Sales LAN visibles entre aules: anunci `lan` al directori del centre (tema derivat de la IP pública), llista LAN = UDP + centre, entrada pel codi | `NetCloud.cs` (`CentreEnabled`, `FetchCentre`, `CentreAnnounce`), `NetSession.cs` (`CentreHostTick`, `LanList`), `PublicIPv4.IsPrivateLan` |
+| Diagnòstic de xarxa i prova entre aules (`escolta`/`prova`) | `Tools/Net/Diagnostic-xarxa.sh` |
+| Proves noves: validador del relay, directori del centre | `NetBotRelay162.cs` (`relaydisc162`), `Tools/Net/test-centre.ps1` |
 | AK-47 −5 % cadència (0,12 → 0,1263 s) | `Assets/Weapons/AK47.asset` |
 | Gota de verí visible («Enverinat!», números i parpelleig verds) | `Assets/Scripts/EnemyHealth.cs` |
 | Proves: rellotge en l'atac real; Escorpí exposat ≥3 s i colpejable de front | `NetBotAmulets150.cs`, `NetBotV141.cs` |

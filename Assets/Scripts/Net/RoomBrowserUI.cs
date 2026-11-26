@@ -276,7 +276,7 @@ public class RoomBrowserUI : MonoBehaviour
         UIKit.Clear(listContent);
         var rooms = Visible();
         footerHint.text = tab == Tab.Lan
-            ? "Sales de la teua xarxa (wifi o cable). Les privades no surten: entra amb el seu codi."
+            ? "Sales de la teua xarxa i d'altres aules del centre (mateixa IP pública). Les privades no surten: entra amb el codi o la IP."
             : "Mètode " + NetMethods.Label(NetMethods.Current) + ": " + NetMethods.Help(NetMethods.Current);
 
         if (rooms.Count == 0)
