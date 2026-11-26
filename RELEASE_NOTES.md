@@ -10,7 +10,9 @@ Protocol online **29**, el mateix que la V2: la V3 pot jugar amb la V2. Branca `
 - **Gota de verí visible.** El verí de l'amulet ja feia mal (3 de mal en 3 s), però no es veia: ara mostra «Enverinat!», números verds i un parpelleig verd a cada dosi.
 - **Rellotge de sorra.** La fórmula ja funcionava; s'ha afegit una prova que comprova el −12 % en la recuperació real de l'atac.
 - **Escorpí.** Ja té el nerf a la branca: després de la cua, 5 s sense escut (l'escut s'amaga) i es pot colpejar de front. Nova prova del bot: rep bales de front i continua exposat als 3 s.
-- **Límits.** No s'ha validat cap relay remot ni la connexió a Batoi; el mètode DIRECTE no s'ha provat amb un router real.
+- **Proves (26/11, Windows, mateix PC):** compilació Windows i Linux sense errors, manifests iguals (`1.6.2-alpha-v3`, protocol 29, `sourceSha256` 9f125ab2…). Bot `amulets150` PASS (inclòs el rellotge en l'atac real: 1,00 → 0,88 s) i `v141` PASS (Escorpí exposat ≥3 s). `test-online.ps1`: 1a passada 5/6 (Sense IP llista va fallar dins la masmorra cooperativa pel túnel públic: bala del company i moneda de la caixa; la llista sí que va trobar la sala), 2a passada **6/6**.
+- **Paquets:** `Builds/V162V3-output` amb `SHA256SUMS.txt` (commit `51a7c82`). Linux: `Jugar.sh` i executable a 755.
+- **Límits.** Els bots només fan servir el mètode AUTOMÀTIC; TÚNEL, RELAY i DIRECTE triats a mà no s'han provat amb bots ni a mà. No s'ha validat cap relay remot ni la connexió a Batoi; DIRECTE no s'ha provat amb un router real; el verí visible no s'ha mirat en pantalla.
 
 # Alpha v1.6.0 · publicada
 
