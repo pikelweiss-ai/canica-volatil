@@ -68,6 +68,22 @@ public partial class NetBot
         if (!Check(dummy.currentHealth == before - 7, "Pedra afiladora: +1 al tercer impacte")) yield break;
         if (!Equip(Amulet.Hourglass) ||
             !Check(Mathf.Approximately(RunAmulets.Cooldown(1f), .88f) && Mathf.Approximately(RunAmulets.Cooldown(.081f), .08f), "Rellotge: −12 % amb mínim")) yield break;
+        {
+            // V3: el rellotge també s'ha d'aplicar a la recuperació real de l'atac del jugador, no només a la fórmula
+            var attack = player.GetComponent<PlayerAttack>();
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var recovery = typeof(PlayerAttack).GetMethod("SetAttackRecovery", flags);
+            var slots = (float[])typeof(PlayerAttack).GetField("slotCooldown", flags).GetValue(attack);
+            int slot = (int)typeof(PlayerAttack).GetField("selectedSlot", flags).GetValue(attack);
+            recovery.Invoke(attack, new object[] { 1f });
+            float withHourglass = slots[slot];
+            Clear();
+            recovery.Invoke(attack, new object[] { 1f });
+            float without = slots[slot];
+            slots[slot] = 0f;
+            if (!Equip(Amulet.Hourglass) ||
+                !Check(Mathf.Abs(withHourglass - .88f) < .02f && Mathf.Abs(without - 1f) < .02f, $"Rellotge en l'atac real: {without:0.00} s -> {withHourglass:0.00} s")) yield break;
+        }
         if (!Equip(Amulet.Horseshoe) || !Check(Mathf.Approximately(RunAmulets.MoveMultiplier, 1.1f), "Ferradura: +10 %")) yield break;
         if (!Equip(Amulet.Magnet) || !Check(RunAmulets.MagnetRange(2.2f) == 4f, "Imant: quatre caselles")) yield break;
         if (!Equip(Amulet.StoneHeart) || !Check(hp.maxHealth == baseHp + 1, "Cor de pedra: un cor més")) yield break;

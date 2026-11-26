@@ -88,7 +88,13 @@ public class LobbyRoomUI : MonoBehaviour
 
     void CopyAddress()
     {
-        if (s.IsCloudRoom) { CopyCode(); return; } // a Internet no cal cap IP: n'hi ha prou amb el codi
+        if (s.IsCloudRoom || s.IsRelayRoom) { CopyCode(); return; } // a Internet no cal cap IP: n'hi ha prou amb el codi
+        if (s.IsDirectRoom && s.PublicDirectEndpoint != null)
+        {
+            GUIUtility.systemCopyBuffer = s.PublicDirectEndpoint;
+            NetToast.Show("Adreça " + s.PublicDirectEndpoint + " copiada. Els amics l'escriuen a UNIR-SE AMB CODI.", 3f);
+            return;
+        }
         string addr = s.DirectAddress;
         if (string.IsNullOrEmpty(addr)) return;
         GUIUtility.systemCopyBuffer = addr;
@@ -146,13 +152,31 @@ public class LobbyRoomUI : MonoBehaviour
         roomSub.text = RoomModes.Label(room.mode) + (room.isPublic ? " · PÚBLICA" : " · PRIVADA") + (room.hasPassword ? " · CONTRASENYA" : "") + netLine;
         codeText.text = room.code;
         bool cloud = NetSession.IsHost && s.IsCloudRoom;
-        addressRow.gameObject.SetActive(direct != null || cloud);
+        bool relayRoom = NetSession.IsHost && s.IsRelayRoom;
+        bool directRoom = s.IsDirectRoom;
+        addressRow.gameObject.SetActive(direct != null || cloud || relayRoom);
         if (cloud)
         {
             bool ok = s.CloudStatus != null && s.CloudStatus.StartsWith("A Internet");
-            addressText.text = (ok ? "<color=#5CC772>EN LÍNIA</color>  " : "<color=#EBB347>CONNECTANT</color>  ") + NetSession.Safe(s.CloudStatus ?? "") +
+            // V3: el mètode usat («túnel», i «+ directe» si UPnP ha obert el port)
+            string via = "túnel" + (s.PublicDirectEndpoint != null ? " + directe" : "");
+            addressText.text = (ok ? "<color=#5CC772>EN LÍNIA · " + via + "</color>  " : "<color=#EBB347>CONNECTANT · " + via + "</color>  ") + NetSession.Safe(s.CloudStatus ?? "") +
                 "  <size=85%><color=#8AA4A8>· sense IP ni ports</color></size>";
             if (copyAddressButton != null) copyAddressButton.SetLabel("COPIAR CODI");
+        }
+        else if (relayRoom)
+        {
+            addressText.text = "<color=#5CC772>EN LÍNIA · relay</color>  " + (room.isPublic ? "surt a la llista del relay" : "privada, només amb el codi") +
+                "  <size=85%><color=#8AA4A8>· sense IP ni ports</color></size>";
+            if (copyAddressButton != null) copyAddressButton.SetLabel("COPIAR CODI");
+        }
+        else if (directRoom)
+        {
+            string ep = s.PublicDirectEndpoint;
+            addressText.text = ep != null
+                ? "<color=#5CC772>EN LÍNIA · directe</color>  <color=#EBB347>" + ep + "</color>  <size=85%><color=#8AA4A8>· passa-la als amics</color></size>"
+                : "<color=#EBB347>DIRECTE</color>  " + NetSession.Safe(s.UpnpStatus ?? "Buscant el router...") + "  <size=85%><color=#8AA4A8>· LAN: " + direct + "</color></size>";
+            if (copyAddressButton != null) copyAddressButton.SetLabel("COPIAR IP");
         }
         else if (direct != null)
             addressText.text = "IP DIRECTA  <color=#EBB347>" + direct + "</color>  <size=85%><color=#8AA4A8>· de fora: IP pública, port TCP " + s.DirectPort + " obert</color></size>";

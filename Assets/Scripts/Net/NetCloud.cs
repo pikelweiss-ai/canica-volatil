@@ -70,7 +70,8 @@ public static class NetCloud
     public static readonly bool IsBot = Array.IndexOf(Environment.GetCommandLineArgs(), "-canicaBot") >= 0;
 
     // Es fa servir quan no hi ha cap servidor de sales propi configurat
-    public static bool InUse => string.IsNullOrEmpty(NetSession.ServerAddress);
+    // V3: el túnel + directori públic es fa servir quan el mètode triat no passa pel relay
+    public static bool InUse => !NetMethods.TriesRelay;
 
     static string Prefix => "canica-volatil-v" + NetProtocol.Version + (Tag.Length > 0 ? "-" + Tag : "");
     public static string PublicTopic => Prefix + "-sales";

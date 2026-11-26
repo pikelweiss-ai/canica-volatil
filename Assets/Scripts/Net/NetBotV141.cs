@@ -68,7 +68,14 @@ public partial class NetBot
         Place(origin + new Vector2(1.5f, 0f));
         for (float t = 0; t < 6f && scorpion.Actions == 0; t += .1f) { Heal(); yield return new WaitForSeconds(.1f); }
         if (scorpion.Actions == 0) { Fail("l'Escorpí no colpeja amb la cua"); yield break; }
-        Destroy(scorpionGo); Heal(); Ok("Escorpí: escut frontal i cua amb avís");
+        // V3 (petició de Ferran, mínim 3 s): després de la cua queda exposat i les bales de front fan mal
+        if ((scorpion.VisualState & 4) != 0) { Fail("l'Escorpí manté l'escut just després de la cua"); yield break; }
+        hpBefore = scorpionHealth.currentHealth;
+        scorpionHealth.TakeProjectileHit(1, -(Vector2)scorpion.Facing * 2f, ProjectileEffect.None);
+        if (scorpionHealth.currentHealth >= hpBefore) { Fail("l'Escorpí para bales de front durant la recuperació"); yield break; }
+        for (float t = 0; t < 3f; t += .1f) { Heal(); yield return new WaitForSeconds(.1f); }
+        if ((scorpion.VisualState & 4) != 0) { Fail("l'Escorpí recupera l'escut abans de 3 s"); yield break; }
+        Destroy(scorpionGo); Heal(); Ok("Escorpí: escut frontal, cua amb avís i ≥3 s exposat");
 
         // ---- Llops de neu: en manada, el líder udola i carreguen
         Place(origin + new Vector2(-3f, 0f));

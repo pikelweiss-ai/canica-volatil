@@ -194,11 +194,18 @@ public class EnemyHealth : MonoBehaviour
         spriteRenderer.color = originalColor;
     }
 
+    static readonly Color PoisonColor = new Color(.45f, 1f, .35f);
+
     public void PoisonFromAmulet(int attacker)
     {
         amuletPoisonUntil = Time.time + 3f;
         amuletAttacker = attacker;
-        if (amuletPoison == null) amuletPoison = StartCoroutine(AmuletPoison());
+        // V3: abans el verí restava vida sense cap senyal i semblava que l'amulet no feia res
+        if (amuletPoison == null)
+        {
+            Fx.Text(transform.position + Vector3.up * .6f, "Enverinat!", PoisonColor);
+            amuletPoison = StartCoroutine(AmuletPoison());
+        }
     }
 
     System.Collections.IEnumerator AmuletPoison()
@@ -207,9 +214,18 @@ public class EnemyHealth : MonoBehaviour
         {
             yield return new WaitForSeconds(1f);
             if (isDead) yield break;
+            Fx.DamageNumber(transform.position, 1, PoisonColor);
+            if (spriteRenderer != null) { StopCoroutine(nameof(PoisonFlash)); StartCoroutine(nameof(PoisonFlash)); }
             TakeDamage(1);
         } while (Time.time + .08f < amuletPoisonUntil);
         amuletPoison = null;
+    }
+
+    System.Collections.IEnumerator PoisonFlash()
+    {
+        spriteRenderer.color = PoisonColor;
+        yield return new WaitForSeconds(.18f);
+        if (spriteRenderer != null) spriteRenderer.color = originalColor;
     }
 
     public void TakeDamage(int damage)

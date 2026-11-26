@@ -3,8 +3,91 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
+// V3: com es connecta una sala d'Internet. Es tria al navegador de sales i es desa a PlayerPrefs.
+// Auto: relay (443) si n'hi ha cap configurat i, si falla, túnel Bore + directori (amb UPnP directe si el router ho permet).
+// Tunnel: sempre Bore + directori, encara que hi haja relay desat.
+// Relay: només el relay WSS/TCP configurat.
+// Direct: sense intermediaris: UPnP obri el port al router i es comparteix IP pública:port (no surt a cap llista).
+public enum NetMethod { Auto, Tunnel, Relay, Direct }
+
+public static class NetMethods
+{
+    public const string PrefKey = "Net_Method";
+    public static NetMethod? Override; // bots i proves
+
+    public static NetMethod Current
+    {
+        get
+        {
+            if (Override.HasValue) return Override.Value;
+            var args = Environment.GetCommandLineArgs();
+            int index = Array.IndexOf(args, "-canicaMethod");
+            if (index >= 0 && index + 1 < args.Length && TryParse(args[index + 1], out var fromArgs)) return fromArgs;
+            return TryParse(PlayerPrefs.GetString(PrefKey, "auto"), out var saved) ? saved : NetMethod.Auto;
+        }
+        set
+        {
+            if (Override.HasValue) { Override = value; return; }
+            PlayerPrefs.SetString(PrefKey, value.ToString().ToLowerInvariant());
+            PlayerPrefs.Save();
+        }
+    }
+
+    public static bool TryParse(string text, out NetMethod method)
+    {
+        switch ((text ?? "").Trim().ToLowerInvariant())
+        {
+            case "auto": case "automatic": method = NetMethod.Auto; return true;
+            case "tunnel": case "tunel": case "bore": method = NetMethod.Tunnel; return true;
+            case "relay": method = NetMethod.Relay; return true;
+            case "direct": case "directe": case "upnp": method = NetMethod.Direct; return true;
+        }
+        method = NetMethod.Auto;
+        return false;
+    }
+
+    public static string Label(NetMethod m) => m switch
+    {
+        NetMethod.Tunnel => "TÚNEL (BORE)",
+        NetMethod.Relay => "RELAY",
+        NetMethod.Direct => "DIRECTE",
+        _ => "AUTOMÀTIC",
+    };
+
+    public static string Help(NetMethod m) => m switch
+    {
+        NetMethod.Tunnel => "Túnel bore.pub + llista ntfy.sh. Funciona a casa; a Batoi està bloquejat.",
+        NetMethod.Relay => HasRelay ? "Només el relay desat (WSS pel 443)." : "Cal desar l'adreça del relay (wss://.../canica) a SERVIDOR.",
+        NetMethod.Direct => "Sense intermediaris: UPnP obri el port del router. Comparteix IP:port; no surt a la llista.",
+        _ => HasRelay ? "Primer el relay (443); si falla, el túnel Bore." : "Túnel Bore (no hi ha relay desat). Si el router ho permet, connexió directa.",
+    };
+
+    public static bool HasRelay => RelayRoutes.TryParse(NetSession.ServerAddress, out _, out _);
+    // Passa pel relay abans que pel túnel?
+    public static bool TriesRelay => Current == NetMethod.Relay || (Current == NetMethod.Auto && HasRelay);
+    // Pot caure al túnel/directori públic?
+    public static bool TriesTunnel => Current == NetMethod.Tunnel || Current == NetMethod.Auto;
+}
+
 public static class RelayRoutes
 {
+    // Adreces d'exemple de les guies que no s'han de provar (V3: un intent amb «wss://domini-real» va fallar per DNS a Batoi)
+    static readonly string[] Placeholders = { "domini", "domini-real", "domini-del-relay", "xxxx.trycloudflare.com", "example.com", "exemple.com" };
+
+    public static bool IsPlaceholder(string address, out string host)
+    {
+        host = null;
+        foreach (string entry in (address ?? "").Split(','))
+        {
+            string value = entry.Trim();
+            if (value.Length == 0) continue;
+            string h = Uri.TryCreate(value, UriKind.Absolute, out var uri) ? uri.Host : value.Split(':')[0];
+            h = h.ToLowerInvariant();
+            if (Placeholders.Contains(h) || h.StartsWith("domini")) { host = h; return true; }
+        }
+        return false;
+    }
+
     public static string CommandLine
     {
         get
@@ -42,6 +125,8 @@ public static class RelayRoutes
     // Alternative URLs must reach the same relay and directory.
     public static TcpLink Connect(string address, string operation)
     {
+        if (IsPlaceholder(address, out var example))
+            throw new IOException("«" + example + "» és una adreça d'exemple de la guia: posa l'adreça real del relay.");
         if (!TryParse(address, out var host, out var port))
             throw new IOException("Adreca de relay no valida.");
         var entries = address.Split(',');

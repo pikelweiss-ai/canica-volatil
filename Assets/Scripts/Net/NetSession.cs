@@ -58,6 +58,12 @@ public class NetSession : MonoBehaviour
     // Adreça real (IP local:port TCP obert) per a la connexió directa. Només a l'amfitrió i si el port s'ha obert.
     public string DirectAddress => role == Role.Host && listener != null ? NetProtocol.LocalIPv4() + ":" + gamePort : null;
     public int DirectPort => role == Role.Host && listener != null ? gamePort : 0;
+    // V3: mètode amb què s'ha obert o s'ha entrat a la sala («relay», «túnel», «directe», «LAN»)
+    public string MethodTag { get; private set; } = "";
+    public bool IsDirectRoom => role == Role.Host && directRoom;
+    public bool IsRelayRoom => role == Role.Host ? relay != null : role == Role.Client && Room != null && Room.viaRelay;
+    public string PublicDirectEndpoint => directPublicEndpoint;
+    public string UpnpStatus => upnpStatus;
     // Sala d'Internet sense IP (túnel + directori). null si no ho és.
     public bool IsCloudRoom => role == Role.Host ? cloudTunnel != null : role == Role.Client && cloudClient;
     public string CloudStatus { get; private set; }
@@ -112,6 +118,7 @@ public class NetSession : MonoBehaviour
     UPnPMapper upnpMapper;
     volatile string directPublicEndpoint;
     string upnpStatus;
+    bool directRoom;
     bool cloudClient, cloudPublishing, cloudOk;
     float nextCloud, lastCloud;
     string cloudSig;
@@ -165,13 +172,35 @@ public class NetSession : MonoBehaviour
     public static void ListInternet(Action<List<RoomInfo>, string> done)
     {
         var self = Ensure();
-        if (NetCloud.InUse) { self.StartCoroutine(CloudList(done)); return; } // sense servidor propi: directori públic
-        string server = ServerAddress;
-        if (!RelayRoutes.TryParse(server, out var host, out var port))
+        var method = NetMethods.Current;
+        if (method == NetMethod.Direct)
         {
-            done(new List<RoomInfo>(), "Encara no has configurat cap servidor de sales.");
+            done(new List<RoomInfo>(), "Mètode DIRECTE: estes sales no surten a cap llista. Entra amb IP pública:port a UNIR-SE AMB CODI, o canvia el mètode.");
             return;
         }
+        if (!NetMethods.TriesRelay) { self.StartCoroutine(CloudList(done)); return; } // túnel: directori públic
+        string server = ServerAddress;
+        if (!RelayRoutes.TryParse(server, out _, out _))
+        {
+            done(new List<RoomInfo>(), "Mètode RELAY: encara no has desat cap adreça de relay (wss://.../canica).");
+            return;
+        }
+        ListRelay(server, (list, error) =>
+        {
+            if (method != NetMethod.Auto) { done(list, error); return; }
+            // Automàtic: també les sales del túnel, per a veure les dels amics que no tenen relay
+            self.StartCoroutine(CloudList((cloud, cloudError) =>
+            {
+                var all = new List<RoomInfo>(list);
+                foreach (var r in cloud) if (all.Find(x => x.code == r.code) == null) all.Add(r);
+                done(all, error != null && cloudError != null ? error + "\nTúnel: " + cloudError : null);
+            }));
+        });
+    }
+
+    static void ListRelay(string server, Action<List<RoomInfo>, string> done)
+    {
+        RelayRoutes.TryParse(server, out var host, out var port);
         new Thread(() =>
         {
             var list = new List<RoomInfo>(); string error = null;
@@ -194,7 +223,7 @@ public class NetSession : MonoBehaviour
                     list.Add(info);
                 }
             }
-            catch (Exception e) { error = "Directori: " + e.Message; }
+            catch (Exception e) { error = "Relay · etapa directori: " + e.Message; }
             finally
             {
                 if (link != null) RelayRoutes.Log("directori", link.Describe, error ?? $"{list.Count} sales");
@@ -279,9 +308,38 @@ public class NetSession : MonoBehaviour
             self.StartHost(s, info, null, done);
             return;
         }
-        if (NetCloud.InUse)
+        var method = NetMethods.Current;
+        if (method == NetMethod.Direct)
         {
-            // Internet sense IP: obrim el túnel i, quan tinga port públic, creem la sala com sempre
+            // Directe: sala oberta al port del joc + UPnP al router. Sense directori ni intermediaris.
+            info.code = NetProtocol.NewCode(self.rng);
+            self.StartHost(s, info, null, done, null, true);
+            return;
+        }
+        if (NetMethods.TriesRelay)
+        {
+            string server = ServerAddress;
+            if (!RelayRoutes.TryParse(server, out _, out _))
+            {
+                done("Mètode RELAY: desa abans l'adreça del relay (wss://.../canica) a la pestanya INTERNET.");
+                return;
+            }
+            self.HostRelay(s, info, server, done, relayError =>
+            {
+                if (method != NetMethod.Auto) { done(relayError); return; }
+                RelayRoutes.Log("publicacio", "automatic", "relay fallit; provem el túnel");
+                HostTunnel(s, info, tunnelError => done(tunnelError == null ? null : "Relay: " + relayError + "\nTúnel: " + tunnelError));
+            });
+            return;
+        }
+        HostTunnel(s, info, done);
+    }
+
+    // Internet sense IP: obrim el túnel i, quan tinga port públic, creem la sala com sempre
+    static void HostTunnel(HostSettings s, RoomInfo info, Action<string> done)
+    {
+        var self = Ensure();
+        {
             info.code = NetProtocol.NewCode(self.rng);
             BoreTunnel tunnel = null;
             tunnel = new BoreTunnel(c => self.accepted.Enqueue(c));
@@ -296,20 +354,18 @@ public class NetSession : MonoBehaviour
                         string why = tunnel.Error ?? "Temps d'espera esgotat";
                         Debug.LogWarning($"[Online] Alpha {Application.version}, protocol {NetProtocol.Version}: creació de sala fallida al túnel, port {NetCloud.TunnelControlPort}. {why}");
                         tunnel.Stop();
-                        done("No es pot arribar a cap servei de connexió (túnels: " + string.Join(", ", NetCloud.TunnelHosts) + "). Prova XARXA LOCAL (LAN) o unir-te per IP.");
+                        done("Túnel · etapa connexió: no es pot arribar a " + string.Join(", ", NetCloud.TunnelHosts) + ":" + NetCloud.TunnelControlPort + ". Prova XARXA LOCAL (LAN), el mètode RELAY o unir-te per IP.");
                         return;
                     }
                     self.StartHost(s, info, null, done, tunnel);
                 });
             }) { IsBackground = true }.Start();
-            return;
         }
-        string server = ServerAddress;
-        if (!RelayRoutes.TryParse(server, out _, out _))
-        {
-            done("Per a crear sales d'Internet cal configurar el servidor de sales.");
-            return;
-        }
+    }
+
+    void HostRelay(HostSettings s, RoomInfo info, string server, Action<string> done, Action<string> fail)
+    {
+        var self = this;
         new Thread(() =>
         {
             TcpLink link = null; string error = null; string code = null;
@@ -324,21 +380,22 @@ public class NetSession : MonoBehaviour
                 else if (type == Msg.RelayFail) error = r.ReadString();
                 else error = "Resposta inesperada del servidor.";
             }
-            catch (Exception e) { error = "No s'ha pogut registrar la sala al servidor (" + e.Message + ")."; }
+            catch (Exception e) { error = (link == null ? "Relay · etapa connexió: " : "Relay · etapa publicació: ") + e.Message; }
             if (link != null) RelayRoutes.Log("publicacio", link.Describe, error ?? "sala registrada");
             if (error != null) link?.Close();
             RunOnMain(() =>
             {
-                if (error != null) { done(error); return; }
+                if (error != null) { fail(error); return; }
                 info.code = code;
                 self.StartHost(s, info, link, done);
             });
         }) { IsBackground = true }.Start();
     }
 
-    void StartHost(HostSettings s, RoomInfo info, TcpLink relayLink, Action<string> done, BoreTunnel tunnel = null)
+    void StartHost(HostSettings s, RoomInfo info, TcpLink relayLink, Action<string> done, BoreTunnel tunnel = null, bool direct = false)
     {
         ResetState();
+        directRoom = direct;
         customMapName = s.customMapName; customMapCode = s.customMapCode; customMapData = s.customMapData;
         cloudTunnel = tunnel; cloudSig = null; cloudOk = false; cloudPublishing = false; nextCloud = 0; lastCloud = -99;
         // Port TCP per a la LAN / IP directa
@@ -353,8 +410,9 @@ public class NetSession : MonoBehaviour
             listening = true;
             acceptThread = new Thread(AcceptLoop) { IsBackground = true, Name = "Host accept" };
             acceptThread.Start();
-            if (tunnel != null && !NetCloud.IsBot)
+            if ((tunnel != null || direct) && !NetCloud.IsBot)
             {
+                if (direct) upnpStatus = "Buscant el router (UPnP)...";
                 new Thread(() =>
                 {
                     string why;
@@ -365,6 +423,7 @@ public class NetSession : MonoBehaviour
                         upnpMapper = mapping;
                         directPublicEndpoint = mapping?.Endpoint;
                         upnpStatus = mapping == null ? "Connexió directa no disponible: " + why : "Connexió directa preparada";
+                        Debug.Log($"[Online] {GameVersion.Package} protocol={NetProtocol.Version} etapa=upnp port={gamePort} - {(mapping == null ? why : "port obert al router")}");
                         cloudSig = null;
                         nextCloud = 0;
                     });
@@ -381,13 +440,23 @@ public class NetSession : MonoBehaviour
         responder = new LanDiscovery.Responder { gamePort = gamePort };
         responder.Update(Clone(info));
         if (listener != null && !NetCloud.NoLan) responder.Start();
-        NetworkLabel = cloudTunnel != null ? "INTERNET · sala pública, sense IP" : relay != null ? "INTERNET · servidor " + ServerAddress : "XARXA LOCAL · " + NetProtocol.LocalIPv4() + ":" + gamePort;
+        MethodTag = cloudTunnel != null ? "túnel" : relay != null ? "relay" : direct ? "directe" : "LAN";
+        NetworkLabel = cloudTunnel != null ? "INTERNET · túnel " + cloudTunnel.Host + ", sense IP" : relay != null ? "INTERNET · relay " + RelayHostOnly(ServerAddress) : direct ? "INTERNET · directe (UPnP)" : "XARXA LOCAL · " + NetProtocol.LocalIPv4() + ":" + gamePort;
+        Debug.Log($"[Online] {GameVersion.Package} protocol={NetProtocol.Version} sala creada · mètode={MethodTag} (triat: {NetMethods.Label(NetMethods.Current)})");
         CloudStatus = cloudTunnel != null ? "Publicant la sala a Internet..." : null;
         AddSystem(cloudTunnel != null
             ? "Sala oberta a Internet. Els teus amics la veuran a INTERNET · PÚBLIQUES o hi entraran amb el codi " + info.code + ". Si UPnP funciona, primer provaran connexió directa; si no, usaran el túnel."
+            : direct ? "Sala directa (sense intermediaris). Quan el router obri el port, passa als teus amics la IP pública i el port de la fila de baix; ho escriuen a UNIR-SE AMB CODI."
             : "Has creat la sala. Comparteix el codi " + info.code + " amb els teus amics.");
         done(null);
         SceneManager.LoadScene("Lobby");
+    }
+
+    // Només el host del relay (sense camins ni rutes alternatives) per a etiquetes i logs
+    static string RelayHostOnly(string address)
+    {
+        string first = (address ?? "").Split(',')[0].Trim();
+        return Uri.TryCreate(first, UriKind.Absolute, out var uri) ? uri.Host : first;
     }
 
     void AcceptLoop()
@@ -425,13 +494,15 @@ public class NetSession : MonoBehaviour
         string server = target.viaRelay ? ServerAddress : null;
         new Thread(() =>
         {
-            INetLink link = null; string error = null;
+            INetLink link = null; string error = null; string used = target.viaRelay ? "relay" : target.viaCloud ? "túnel" : "LAN";
+            string stage = target.viaRelay ? "Relay · etapa connexió" : "Connexió";
             try
             {
                 if (target.viaRelay)
                 {
                     var tcp = RelayRoutes.Connect(server, "entrada");
                     link = tcp;
+                    stage = "Relay · etapa entrada a la sala";
                     tcp.Send(NetProtocol.Frame(Msg.RelayJoin, w => w.Write(target.code)));
                     var frame = Wait(tcp, 4000);
                     if (frame == null) { tcp.Close(); throw new IOException("el servidor no respon"); }
@@ -440,9 +511,9 @@ public class NetSession : MonoBehaviour
                     else if (type != Msg.RelayJoinOk) { error = "Resposta inesperada del servidor."; tcp.Close(); }
                     RelayRoutes.Log("entrada", tcp.Describe, error == null ? "relay connectat amb l’amfitrió" : "entrada rebutjada pel relay");
                 }
-                else if (!string.IsNullOrEmpty(target.directAddress))
+                else if (!string.IsNullOrEmpty(target.directAddress) && !(target.viaCloud && NetMethods.Current == NetMethod.Tunnel))
                 {
-                    try { link = TcpLink.Connect(target.directAddress, target.directPort, 4000); }
+                    try { link = TcpLink.Connect(target.directAddress, target.directPort, 4000); used = "directe"; }
                     catch
                     {
                         if (target.viaCloud && !string.IsNullOrEmpty(target.address)) link = TcpLink.Connect(target.address, target.port, 4000);
@@ -451,12 +522,12 @@ public class NetSession : MonoBehaviour
                 }
                 else link = TcpLink.Connect(target.address, target.port, target.viaCloud ? 4000 : 4000);
             }
-            catch (Exception e) { error = "No s'ha pogut connectar amb la sala (" + e.Message + ")."; }
+            catch (Exception e) { error = stage + ": no s'ha pogut connectar amb la sala (" + e.Message + ")."; }
             RunOnMain(() =>
             {
                 if (gen != self.joinGen) { link?.Close(); return; } // cancel·lat
                 if (error != null) { link?.Close(); self.FinishJoin(new JoinResult { error = error }); return; }
-                self.BeginClient(link, target);
+                self.BeginClient(link, target, used);
             });
         }) { IsBackground = true }.Start();
     }
@@ -483,19 +554,40 @@ public class NetSession : MonoBehaviour
             {
                 if (gen != instance.joinGen) return; // cancel·lat
                 if (found.Count > 0) { Join(found[0], password, done); return; }
-                if (RelayRoutes.TryParse(ServerAddress, out _, out _)) { Join(new RoomInfo { code = code, viaRelay = true }, password, done); return; }
-                // Sense servidor propi: busquem el codi al directori d'Internet
-                instance.StartCoroutine(CloudFind(code, (room, error) =>
+                var method = NetMethods.Current;
+                if (method == NetMethod.Direct)
                 {
-                    if (gen != instance.joinGen) return;
-                    if (room != null) { Join(room, password, done); return; }
-                    done(new JoinResult { error = error ?? "No hi ha cap sala amb el codi " + code + " ni a la teua xarxa ni a Internet. Comprova el codi (o que la sala continue oberta)." });
-                }));
+                    done(new JoinResult { error = "No hi ha cap sala " + code + " a la teua xarxa. Amb el mètode DIRECTE, escriu la IP pública i el port de l'amfitrió (p. ex. 85.10.20.30:7777)." });
+                    return;
+                }
+                void FindInTunnel(string relayError)
+                {
+                    instance.StartCoroutine(CloudFind(code, (room, error) =>
+                    {
+                        if (gen != instance.joinGen) return;
+                        if (room != null) { Join(room, password, done); return; }
+                        string none = error ?? "No hi ha cap sala amb el codi " + code + " ni a la teua xarxa ni a Internet. Comprova el codi (o que la sala continue oberta).";
+                        done(new JoinResult { error = relayError != null ? "Relay: " + relayError + "\nTúnel: " + none : none });
+                    }));
+                }
+                if (NetMethods.TriesRelay)
+                {
+                    if (!RelayRoutes.TryParse(ServerAddress, out _, out _)) { done(new JoinResult { error = "Mètode RELAY: desa abans l'adreça del relay (wss://.../canica)." }); return; }
+                    Join(new RoomInfo { code = code, viaRelay = true }, password, r =>
+                    {
+                        // Automàtic: si el relay no té la sala o no respon, la busquem al directori del túnel
+                        if (r.ok || r.needPassword || method != NetMethod.Auto) { done(r); return; }
+                        gen = instance.joinGen; // CancelJoin buida pendingJoin: si arriba ací, no s'ha cancel·lat
+                        FindInTunnel(r.error);
+                    });
+                    return;
+                }
+                FindInTunnel(null);
             });
         }) { IsBackground = true }.Start();
     }
 
-    void BeginClient(INetLink link, RoomInfo target)
+    void BeginClient(INetLink link, RoomInfo target, string used = null)
     {
         ResetState();
         hostLink = link;
@@ -504,7 +596,9 @@ public class NetSession : MonoBehaviour
         lastTarget = target;
         lastFromHost = Time.realtimeSinceStartup;
         cloudClient = target.viaCloud;
-        NetworkLabel = target.viaCloud ? "INTERNET · sala pública" : target.viaRelay ? "INTERNET · servidor " + ServerAddress : "XARXA LOCAL · " + target.address + ":" + target.port;
+        MethodTag = used ?? (target.viaRelay ? "relay" : target.viaCloud ? "túnel" : "LAN");
+        Debug.Log($"[Online] {GameVersion.Package} protocol={NetProtocol.Version} entrant a la sala · mètode={MethodTag}");
+        NetworkLabel = target.viaCloud ? "INTERNET · sala pública (" + MethodTag + ")" : target.viaRelay ? "INTERNET · relay " + RelayHostOnly(ServerAddress) : "XARXA LOCAL · " + target.address + ":" + target.port;
         var me = MakeLocalPlayer(0, false);
         string hash = NetProtocol.HashPassword(target.code ?? "", pendingPassword);
         link.Send(NetProtocol.Frame(Msg.Hello, w =>
@@ -619,7 +713,7 @@ public class NetSession : MonoBehaviour
         MapPlaytest.ClearNetworkMap();
         customMapName = customMapCode = null; customMapData = null;
         RunStats.DontSave = false;
-        upnpMapper?.Close(); upnpMapper = null; directPublicEndpoint = null; upnpStatus = null;
+        upnpMapper?.Close(); upnpMapper = null; directPublicEndpoint = null; upnpStatus = null; directRoom = false; MethodTag = "";
         if (cloudTunnel != null)
         {
             // Avisa el directori que la sala tanca (així desapareix de la llista al moment)

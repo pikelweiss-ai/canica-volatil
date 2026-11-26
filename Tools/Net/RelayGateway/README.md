@@ -1,32 +1,71 @@
-# Canica Volàtil 1.6.2 V2
+# Canica Volàtil 1.6.2 V3
 
-La V2 manté el protocol de joc 29. El relay gestiona el directori públic, l'entrada per codi i els missatges de partida. El host manté la simulació. La LAN i el mode per IP continuen disponibles.
+La V3 manté el **protocol de joc 29** (compatible amb la V2). Novetat: al navegador de sales, el botó **MÈTODE** (i la fila MÈTODE de **CREAR SALA**) tria com es connecten les sales d'Internet. La LAN i l'entrada per IP continuen igual.
+
+| Mètode | Què fa | Necessita |
+|---|---|---|
+| **AUTOMÀTIC** (per defecte) | Si hi ha un relay desat, el prova primer (WSS pel 443); si falla, usa el túnel Bore. Sense relay desat, va directament al túnel i, si el router ho permet, ofereix també connexió directa (UPnP). | Res |
+| **TÚNEL (BORE)** | Sempre `bore.pub:7835` + llista a `ntfy.sh`. És el que ja funcionava entre cases. | Eixida TCP a `bore.pub` (a Batoi està bloquejat) |
+| **RELAY** | Només el relay desat al camp SERVIDOR (`wss://…/canica`). | Un relay en marxa (vegeu més avall) |
+| **DIRECTE** | Sense cap intermediari: UPnP obri el port del joc al router i el lobby mostra **IP pública:port**. No surt a cap llista; els amics l'escriuen a UNIR-SE AMB CODI. | Router amb UPnP i sense CGNAT (a Batoi no n'hi ha) |
+
+El lobby diu amb quin mètode està la sala: «EN LÍNIA · túnel», «EN LÍNIA · relay», «EN LÍNIA · directe». Si falla, el missatge diu l'etapa: **connexió**, **directori**, **publicació** o **entrada a la sala**.
+
+També es pot forçar des de la línia d'ordres: `-canicaMethod auto|tunnel|relay|direct`.
+
+## Requisits
+
+- **Per a jugar:** res més que el joc.
+- **Per a alçar un relay de prova:** Node.js LTS (Linux Mint no el porta: `sudo apt install nodejs npm`, o la versió LTS de nodejs.org) i, per a la prova sense domini, `cloudflared`.
+- **Atenció:** `cloudflared` necessita eixida TCP **7844** cap a Cloudflare. A Batoi està **bloquejada**: el relay temporal no es pot alçar des d'allí. Sí que es pot **usar** des de Batoi com a client (WSS pel 443).
+- El pont (`gateway.mjs`, `package.json`, `package-lock.json`) **no va dins del paquet del joc**: es distribueix a part com a `CanicaRelayGateway-1.6.2-v3.zip`.
 
 ## Instal·lació del relay
 
-1. En un servidor autoritzat, inicia el binari Linux amb `-batchmode -nographics -canicaLoopback -canicaServer 7780`.
-2. Des de `Tools/Net/RelayGateway`, executa `npm ci` i després `node gateway.mjs`. El pont escolta en `127.0.0.1:8080`.
-3. Publica `/canica` a través d'un proxy HTTPS amb suport WebSocket i certificat vàlid. Per exemple, en Caddy, en el bloc del domini, `reverse_proxy /canica 127.0.0.1:8080`. Exposa TCP 443 i qualsevol port d'alternativa autoritzat, amb TLS. Totes les rutes han d'apuntar al mateix relay perquè compartisquen directori i codis.
-4. Configura la URL `wss://domini/canica` (443 per defecte). Per a integrar-la en la build, crea `Assets/Resources/CanicaRelayRoutes.txt` amb les URL separades per comes i posa primer el 443. El jugador també pot passar `-canicaRelay` amb les mateixes URL o posar-les al camp de servidor avançat. Una preferència desada té precedència sobre el valor de la build. Borra eixa preferència si vols passar a la configuració de la build.
+1. Servidor de sales del joc, des de la carpeta del joc:
+   - **Linux / Mint** (verificat a Mint; **sense** `-nographics`, que fa petar Unity a Linux):
+     ```bash
+     bash Jugar.sh -batchmode -canicaLoopback -canicaServer 7780 -logFile "$PWD/relay-server.log"
+     ```
+   - **Windows:**
+     ```powershell
+     .\CanicaAlphaReview.exe -batchmode -nographics -canicaLoopback -canicaServer 7780 -logFile "$PWD\relay-server.log"
+     ```
+   Escolta a `127.0.0.1:7780`.
+2. Pont WebSocket, des de la carpeta del `CanicaRelayGateway`: `npm ci` i després `node gateway.mjs`. Escolta a `127.0.0.1:8080`.
+3. Publica `/canica` amb un proxy HTTPS amb WebSocket i certificat vàlid (p. ex. Caddy: `reverse_proxy /canica 127.0.0.1:8080`). Totes les rutes alternatives han d'apuntar al mateix relay.
+4. Al joc: pestanya **INTERNET**, camp **SERVIDOR** → l'adreça real `wss://EL-TEU-DOMINI/canica` → **DESA**, i MÈTODE en AUTOMÀTIC o RELAY. O bé `-canicaRelay`. Per a integrar-la en una build: `Assets/Resources/CanicaRelayRoutes.txt` (URL separades per comes, el 443 primer). Una preferència desada té precedència sobre la build.
 
-## Provar a Mint
+> Les adreces d'exemple de les guies (`domini`, `domini-real`, `DOMINI-DEL-RELAY`, `XXXX.trycloudflare.com`) **no funcionen**: el joc ara les rebutja i avisa. Copia sempre l'adreça real que et done el servidor o `cloudflared`.
+
+## Prova temporal sense domini propi (des de casa, no des de Batoi)
+
+Tres processos oberts alhora:
+
+1. Servidor de sales (pas 1 de dalt).
+2. `node gateway.mjs` (pas 2).
+3. `cloudflared tunnel --url http://127.0.0.1:8080 --protocol http2`
+
+Quan `cloudflared` mostre `https://ALGO.trycloudflare.com`, els dos clients usen `wss://ALGO.trycloudflare.com/canica`:
 
 ```bash
-bash Jugar.sh -canicaRelay 'wss://domini/canica,wss://domini:8443/canica' -logFile "$PWD/Canica-Online.log"
+bash Jugar.sh -canicaRelay 'wss://ALGO.trycloudflare.com/canica' -logFile "$PWD/Canica-Online.log"
 ```
 
-Substitueix el domini i posa el 8443 sols si el servidor l'ofereix. El joc prova fins a sis rutes configurades, amb quatre segons per establir cada connexió. La ruta de sempre (Bore i ntfy) continua disponible amb el camp buit i sense endpoint configurat. El TCP cru es pot usar amb el camp avançat i el format host:port.
+L'adreça canvia cada vegada que s'arranca `cloudflared`. Si la primera connexió falla just després de crear-la, espera uns segons. No compartisques l'adreça fora de qui prova.
 
-1. Crea una sala pública i busca-la des d'un segon equip a Internet. Entra i inicia la partida.
-2. Tanca la sala i refresca la llista. Crea una sala privada i entra pel codi.
-3. Si una prova falla, guarda `Canica-Online.log` dels dos equips i anota l'hora i l'etapa visible. Les línies `[Relay]` indiquen hora UTC, versió, protocol, destí, durada de connexió i resultat del directori, publicació o entrada. Evita compartir altres línies del log que incloguen informació de la partida.
+Abans d'obrir el joc a Batoi, comprova que el domini no està bloquejat:
 
-La prova local pot usar `ws://127.0.0.1:8080/canica`. Les connexions remotes usen WSS.
+```bash
+getent ahostsv4 ALGO.trycloudflare.com
+curl -4 -sS -o /dev/null -w '%{http_code}\n' https://ALGO.trycloudflare.com/
+```
 
-## Prova temporal sense domini propi
+## Què comprovar
 
-Des d'un PC autoritzat amb Node.js i Cloudflared, arranca el servidor Canica i el pont com en els dos primers passos de la instal·lació. Després, executa `cloudflared tunnel --url http://127.0.0.1:8080 --protocol http2` en un altre terminal.
-
-Quan Cloudflared mostre l'adreça `https://…trycloudflare.com`, usa `wss://…trycloudflare.com/canica` amb `-canicaRelay` en els dos clients. Si la primera connexió falla just després de crear l'adreça, espera uns segons i torna a provar. Els tres processos han de continuar en marxa mentre jugueu. Amb Ctrl+C al terminal de Cloudflared, l'adreça deixa de servir. Usa una sala de prova i comparteix l'adreça amb qui haja d'entrar.
+1. Sala pública trobada a la llista des d'un altre equip → entrar → iniciar partida.
+2. Tancar la sala i refrescar (ha de desaparéixer). Sala privada per codi.
+3. Una connexió Windows–Linux i la regressió LAN.
+4. Si falla: hora, etapa visible i `Canica-Online.log` dels dos costats. Només cal passar les línies `[Relay]` i `[Online]` (hora UTC, versió, protocol, mètode, destí, durada i resultat); no contenen codis privats ni contrasenyes.
 
 Més informació a la [documentació de Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).

@@ -1,3 +1,17 @@
+# Alpha v1.6.2 V3 · candidata (26/11/2026)
+
+Protocol online **29**, el mateix que la V2: la V3 pot jugar amb la V2. Branca `alpha/v1.6.2-v3`.
+
+- **Selector de MÈTODE per a l'online.** Al navegador de sales (pestanya INTERNET) i a CREAR SALA: **AUTOMÀTIC** (relay pel 443 si n'hi ha cap desat; si falla, túnel Bore; i connexió directa per UPnP si el router ho permet), **TÚNEL (BORE)**, **RELAY** i **DIRECTE** (UPnP, es comparteix IP pública:port). Es desa al PC i es pot forçar amb `-canicaMethod auto|tunnel|relay|direct`.
+- **El lobby diu el mètode** («EN LÍNIA · túnel», «· relay», «· directe») i els errors diuen l'etapa (connexió, directori, publicació, entrada a la sala). Logs `[Online]`/`[Relay]` amb versió, protocol i mètode, sense codis privats.
+- **Adreces d'exemple rebutjades.** `wss://domini-real/...` i semblants ja no es desen ni s'intenten: el joc avisa que són d'exemple.
+- **LLEGIR.md corregit.** A Linux el servidor de sales s'arranca **sense** `-nographics`; secció de requisits (Node.js, cloudflared i el port 7844, bloquejat a Batoi). El pont del relay es distribueix a part (`CanicaRelayGateway-1.6.2-alpha-v3.tar.gz`).
+- **AK-47 un 5 % més lenta.** De 0,12 s a 0,1263 s entre trets (8,33 → 7,92 trets/s).
+- **Gota de verí visible.** El verí de l'amulet ja feia mal (3 de mal en 3 s), però no es veia: ara mostra «Enverinat!», números verds i un parpelleig verd a cada dosi.
+- **Rellotge de sorra.** La fórmula ja funcionava; s'ha afegit una prova que comprova el −12 % en la recuperació real de l'atac.
+- **Escorpí.** Ja té el nerf a la branca: després de la cua, 5 s sense escut (l'escut s'amaga) i es pot colpejar de front. Nova prova del bot: rep bales de front i continua exposat als 3 s.
+- **Límits.** No s'ha validat cap relay remot ni la connexió a Batoi; el mètode DIRECTE no s'ha provat amb un router real.
+
 # Alpha v1.6.0 · publicada
 
 Protocol online **24**. **Windows disponible**; **Linux i Android s'afegiran a esta mateixa release** quan estiguen compilats.
