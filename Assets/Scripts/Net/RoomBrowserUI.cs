@@ -15,7 +15,7 @@ public class RoomBrowserUI : MonoBehaviour
     Tab tab = Tab.Internet; // v1.2.1: s obri a INTERNET (abans a XARXA LOCAL i la gent creava sales "publiques" només per a la LAN)
     UIKit.UIButton tabInternet, tabLan, hideFull, hideLocked, joinSelected, methodButton;
     TMP_InputField search, codeInput, nameInput, serverInput;
-    TextMeshProUGUI status, detailTitle, detailBody, footerHint, methodHelp;
+    TextMeshProUGUI status, detailTitle, detailBody, footerHint;
     int netGen;
     RectTransform listContent, modalRoot, serverRow;
     ScrollRect scroll;
@@ -128,7 +128,6 @@ public class RoomBrowserUI : MonoBehaviour
         UIKit.Button(serverRow, "DESA", new Vector2(-90, -395), new Vector2(120, 46), SaveServer, UIKit.Style.Normal, 18);
         // V3: selector de mètode (Automàtic / Túnel / Relay / Directe). Val per a crear i per a unir-se.
         methodButton = UIKit.Button(serverRow, "", new Vector2(150, -395), new Vector2(330, 46), CycleMethod, UIKit.Style.Normal, 17);
-        methodHelp = UIKit.Text(serverRow, "", new Vector2(495, -395), new Vector2(330, 48), 13, TextAlignmentOptions.MidlineLeft, UIKit.Dim);
         PaintMethod();
 
         // Columna dreta: codi, crear, detall
@@ -204,9 +203,9 @@ public class RoomBrowserUI : MonoBehaviour
     {
         if (methodButton == null) return;
         var m = NetMethods.Current;
-        methodButton.SetLabel("MÈTODE · " + NetMethods.Label(m) + "  ▶");
+        methodButton.SetLabel("MÈTODE: " + NetMethods.Label(m) + "  >");
         methodButton.SetStyle(m == NetMethod.Auto ? UIKit.Style.Normal : UIKit.Style.Primary);
-        methodHelp.text = NetMethods.Help(m);
+
     }
 
     void Refresh()
@@ -278,7 +277,7 @@ public class RoomBrowserUI : MonoBehaviour
         var rooms = Visible();
         footerHint.text = tab == Tab.Lan
             ? "Sales de la teua xarxa (wifi o cable). Les privades no surten: entra amb el seu codi."
-            : "Mètode " + NetMethods.Label(NetMethods.Current) + ": " + NetMethods.Help(NetMethods.Current) + " Les privades: amb el codi.";
+            : "Mètode " + NetMethods.Label(NetMethods.Current) + ": " + NetMethods.Help(NetMethods.Current);
 
         if (rooms.Count == 0)
         {
@@ -449,24 +448,24 @@ public class RoomBrowserUI : MonoBehaviour
         var panel = Modal(820, 770);
         UIKit.Text(panel, "CREAR SALA", new Vector2(0, 335), new Vector2(700, 56), 38, TextAlignmentOptions.Center, UIKit.Gold);
 
-        float labelX = -250, y = 255;
+        float labelX = -250, y = 265;
         TextMeshProUGUI Label(string t, float yy) => UIKit.Text(panel, t, new Vector2(labelX, yy), new Vector2(240, 40), 19, TextAlignmentOptions.MidlineLeft, UIKit.Muted);
 
         Label("NOM DE LA SALA", y);
         var nameField = UIKit.Input(panel, new Vector2(110, y), new Vector2(480, 52), "Nom de la sala", 24, false, 23);
         nameField.text = NetSession.CleanName(s.name, 24);
 
-        y -= 80; Label("MAPA DE PARTIDA", y);
+        y -= 75; Label("MAPA DE PARTIDA", y);
         mapChoiceLabel = UIKit.Text(panel, "", new Vector2(150, y), new Vector2(400, 46), 19, TextAlignmentOptions.Center, UIKit.TextColor);
         mapChoiceLabel.textWrappingMode = TextWrappingModes.NoWrap;
-        UIKit.Button(panel, "◀", new Vector2(-80, y), new Vector2(52, 46), () =>
+        UIKit.Button(panel, "<", new Vector2(-80, y), new Vector2(52, 46), () =>
         { selectedMap = (selectedMap + mapChoices.Count - 1) % mapChoices.Count; ApplyMapChoice(); }, UIKit.Style.Normal, 20);
-        UIKit.Button(panel, "▶", new Vector2(380, y), new Vector2(52, 46), () =>
+        UIKit.Button(panel, ">", new Vector2(380, y), new Vector2(52, 46), () =>
         { selectedMap = (selectedMap + 1) % mapChoices.Count; ApplyMapChoice(); }, UIKit.Style.Normal, 20);
         modeHelp = UIKit.Text(panel, "", new Vector2(110, y - 42), new Vector2(620, 28), 15, TextAlignmentOptions.MidlineLeft, UIKit.Dim);
         ApplyMapChoice();
 
-        y -= 110; Label("JUGADORS MÀXIMS", y);
+        y -= 100; Label("JUGADORS MÀXIMS", y);
         TextMeshProUGUI countText = null;
         UIKit.Button(panel, "-", new Vector2(-90, y), new Vector2(60, 52), () => { s.maxPlayers = Mathf.Max(2, s.maxPlayers - 1); countText.text = s.maxPlayers.ToString(); }, UIKit.Style.Normal, 30);
         UIKit.Box(panel, new Vector2(-5, y), new Vector2(90, 52), new Color(.025f, .05f, .075f));
@@ -474,7 +473,7 @@ public class RoomBrowserUI : MonoBehaviour
         UIKit.Button(panel, "+", new Vector2(80, y), new Vector2(60, 52), () => { s.maxPlayers = Mathf.Min(NetProtocol.MaxPlayers, s.maxPlayers + 1); countText.text = s.maxPlayers.ToString(); }, UIKit.Style.Normal, 30);
         UIKit.Text(panel, "de 2 a " + NetProtocol.MaxPlayers, new Vector2(250, y), new Vector2(200, 40), 16, TextAlignmentOptions.MidlineLeft, UIKit.Dim);
 
-        y -= 80; Label("VISIBILITAT", y);
+        y -= 75; Label("VISIBILITAT", y);
         UIKit.UIButton visA = null, visB = null; TextMeshProUGUI visHelp = null;
         System.Action paintVis = () =>
         {
@@ -486,10 +485,10 @@ public class RoomBrowserUI : MonoBehaviour
         visB = UIKit.Button(panel, "PRIVADA", new Vector2(235, y), new Vector2(235, 52), () => { s.isPublic = false; paintVis(); }, UIKit.Style.Normal, 21);
         visHelp = UIKit.Text(panel, "", new Vector2(110, y - 42), new Vector2(480, 28), 15, TextAlignmentOptions.MidlineLeft, UIKit.Dim);
 
-        y -= 105; Label("CONTRASENYA", y);
+        y -= 90; Label("CONTRASENYA", y);
         var passField = UIKit.Input(panel, new Vector2(110, y), new Vector2(480, 52), "Opcional · sense contrasenya", 32, true, 23);
 
-        y -= 80; Label("XARXA", y);
+        y -= 75; Label("XARXA", y);
         UIKit.UIButton netA = null, netB = null; TextMeshProUGUI netHelp = null;
         GameObject methodRow = null; TextMeshProUGUI methodLabel = null, methodHelpCreate = null;
         bool serverOk = true; // sense servidor propi, Internet va pel túnel automàtic
@@ -512,7 +511,7 @@ public class RoomBrowserUI : MonoBehaviour
         netHelp = UIKit.Text(panel, "", new Vector2(110, y - 42), new Vector2(480, 28), 15, TextAlignmentOptions.MidlineLeft, UIKit.Dim);
 
         // V3: mètode de connexió per a sales d'Internet (el mateix que el botó MÈTODE de la pestanya INTERNET)
-        y -= 95;
+        y -= 82;
         methodRow = UIKit.Empty(panel, "Metode").gameObject;
         var methodRect = (RectTransform)methodRow.transform;
         UIKit.Text(methodRect, "MÈTODE", new Vector2(labelX, y), new Vector2(240, 40), 19, TextAlignmentOptions.MidlineLeft, UIKit.Muted);
@@ -523,8 +522,8 @@ public class RoomBrowserUI : MonoBehaviour
             PaintMethod();
             paintNet();
         }
-        UIKit.Button(methodRect, "◀", new Vector2(-100, y), new Vector2(52, 46), () => StepMethod(-1), UIKit.Style.Normal, 20);
-        UIKit.Button(methodRect, "▶", new Vector2(320, y), new Vector2(52, 46), () => StepMethod(1), UIKit.Style.Normal, 20);
+        UIKit.Button(methodRect, "<", new Vector2(-100, y), new Vector2(52, 46), () => StepMethod(-1), UIKit.Style.Normal, 20);
+        UIKit.Button(methodRect, ">", new Vector2(320, y), new Vector2(52, 46), () => StepMethod(1), UIKit.Style.Normal, 20);
         methodHelpCreate = UIKit.Text(methodRect, "", new Vector2(110, y - 40), new Vector2(620, 28), 15, TextAlignmentOptions.MidlineLeft, UIKit.Dim);
 
         paintVis(); paintNet();

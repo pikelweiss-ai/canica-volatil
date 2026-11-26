@@ -60,8 +60,8 @@ public static class NetMethods
     {
         NetMethod.Tunnel => "Túnel bore.pub + llista ntfy.sh. Funciona a casa; a Batoi està bloquejat.",
         NetMethod.Relay => HasRelay ? "Només el relay (WSS pel 443)." : "Cap relay en marxa ara mateix (ni trobat ni desat a SERVIDOR).",
-        NetMethod.Direct => "Sense intermediaris: UPnP obri el port del router. Comparteix IP:port; no surt a la llista.",
-        _ => HasRelay ? "Relay trobat: es prova primer; si falla, el túnel Bore." : "Busca un relay en marxa; si no n'hi ha, túnel Bore (i directe si el router ho permet).",
+        NetMethod.Direct => "Sense intermediaris: UPnP obri el port. Comparteix IP:port; no surt a llista.",
+        _ => HasRelay ? "Relay trobat: es prova primer; si falla, el túnel Bore." : "Busca un relay en marxa; si no, túnel Bore (+ directe amb UPnP).",
     };
 
     public static bool HasRelay => RelayRoutes.TryParse(NetSession.ServerAddress, out _, out _);

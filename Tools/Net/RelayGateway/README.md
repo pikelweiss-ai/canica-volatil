@@ -33,6 +33,16 @@ Seguretat: el tema és públic. El joc només accepta adreces `wss://<nom>.trycl
 
 Limitacions: el PC ha d'estar encés amb l'script en marxa; cloudflared necessita eixida TCP 7844 (a Batoi està bloquejada, així que **el relay s'ha d'alçar a casa**, però des de Batoi sí que es **juga** pel 443); l'adreça canvia cada vegada que s'arranca.
 
+## Comprovar la xarxa abans de jugar (Batoi)
+
+Sense obrir el joc, des de Linux:
+
+```bash
+bash Diagnostic-xarxa.sh
+```
+
+En uns 10 segons diu si el DNS, ntfy.sh, trycloudflare.com i el relay en marxa arriben des d'eixa xarxa, i acaba amb un **VEREDICTE**. Guarda l'informe a `Diagnostic-xarxa.txt`. Si el relay no està en marxa ho diu (no és un error de la xarxa).
+
 ## Instal·lació del relay (manual o amb domini propi)
 
 1. Servidor de sales del joc, des de la carpeta del joc:

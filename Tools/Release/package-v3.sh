@@ -33,6 +33,7 @@ if [ -d "$out/Linux" ]; then
   dir="$stage/$name"; copy_build "$out/Linux" "$dir"
   printf '#!/usr/bin/env bash\ncd -- "$(dirname -- "$0")" || exit 1\nchmod u+x ./CanicaAlphaReview.x86_64 || exit 1\nexec ./CanicaAlphaReview.x86_64 "$@"\n' > "$dir/Jugar.sh"
   cp "$worktree/Tools/Net/RelayGateway/README.md" "$dir/LLEGIR.md"
+  cp "$worktree/Tools/Net/Diagnostic-xarxa.sh" "$dir/Diagnostic-xarxa.sh"
   printf '%s\n' "$commit" > "$dir/SOURCE_COMMIT.txt"
   tarfile="$out/$name.tar"
   # Primer tot amb 644/755 (X = només carpetes), després els dos executables amb 755
@@ -64,7 +65,7 @@ fi
 # ---- Pont del relay (a part, no va dins del joc)
 gname="CanicaRelayGateway-$version"
 gdir="$stage/$gname"; mkdir -p "$gdir"
-for f in gateway.mjs package.json package-lock.json start-relay.ps1 Iniciar-relay.bat; do cp "$worktree/Tools/Net/RelayGateway/$f" "$gdir/"; done
+for f in gateway.mjs package.json package-lock.json start-relay.ps1 Iniciar-relay.bat ../Diagnostic-xarxa.sh; do cp "$worktree/Tools/Net/RelayGateway/$f" "$gdir/"; done
 cp "$worktree/Tools/Net/RelayGateway/README.md" "$gdir/LLEGIR.md"
 printf '%s\n' "$commit" > "$gdir/SOURCE_COMMIT.txt"
 (cd "$stage" && tar --format=ustar --owner=0 --group=0 --mode='u=rwX,go=rX' -czf "$out/$gname.tar.gz" "$gname")
