@@ -4,7 +4,7 @@ La V3 manté el **protocol de joc 29** (compatible amb la V2). Novetat: al naveg
 
 | Mètode | Què fa | Necessita |
 |---|---|---|
-| **AUTOMÀTIC** (per defecte) | Si hi ha un relay desat, el prova primer (WSS pel 443); si falla, usa el túnel Bore. Sense relay desat, va directament al túnel i, si el router ho permet, ofereix també connexió directa (UPnP). | Res |
+| **AUTOMÀTIC** (per defecte) | Busca un relay en marxa (el desat, o el que `Iniciar-relay.bat` publica a ntfy) i el prova primer (WSS pel 443); si no n'hi ha o falla, usa el túnel Bore. Si el router ho permet, ofereix també connexió directa (UPnP). | Res |
 | **TÚNEL (BORE)** | Sempre `bore.pub:7835` + llista a `ntfy.sh`. És el que ja funcionava entre cases. | Eixida TCP a `bore.pub` (a Batoi està bloquejat) |
 | **RELAY** | Només el relay desat al camp SERVIDOR (`wss://…/canica`). | Un relay en marxa (vegeu més avall) |
 | **DIRECTE** | Sense cap intermediari: UPnP obri el port del joc al router i el lobby mostra **IP pública:port**. No surt a cap llista; els amics l'escriuen a UNIR-SE AMB CODI. | Router amb UPnP i sense CGNAT (a Batoi no n'hi ha) |
@@ -20,7 +20,20 @@ També es pot forçar des de la línia d'ordres: `-canicaMethod auto|tunnel|rela
 - **Atenció:** `cloudflared` necessita eixida TCP **7844** cap a Cloudflare. A Batoi està **bloquejada**: el relay temporal no es pot alçar des d'allí. Sí que es pot **usar** des de Batoi com a client (WSS pel 443).
 - El pont (`gateway.mjs`, `package.json`, `package-lock.json`) **no va dins del paquet del joc**: es distribueix a part com a `CanicaRelayGateway-1.6.2-v3.zip`.
 
-## Instal·lació del relay
+## Relay d'un clic (sense servidor propi, sense escriure adreces)
+
+És la forma pensada per a Ferran: **el seu PC fa de relay** mentre juguen.
+
+1. Una sola vegada, al PC de casa: `winget install OpenJS.NodeJS.LTS` i `winget install Cloudflare.cloudflared`.
+2. Descomprimeix aquest paquet del relay **al costat** de la carpeta del joc de Windows (`CanicaVolatil-…-Windows-x64`).
+3. Doble clic a **`Iniciar-relay.bat`**. Alça el servidor de sales, el pont i un túnel temporal de Cloudflare, comprova que l'adreça respon i la **publica a ntfy.sh** (tema `canica-volatil-v3-relay`) cada minut. Deixa la finestra oberta mentre es juga; Ctrl+C la tanca i avisa que el relay s'ha tancat.
+4. **Els jocs el troben sols.** En mode AUTOMÀTIC (o RELAY) el joc llig eixe tema quan crees una sala, mires la llista o entres per codi, i no cal escriure cap adreça. Si no n'hi ha cap en marxa, cau al túnel Bore.
+
+Seguretat: el tema és públic. El joc només accepta adreces `wss://<nom>.trycloudflare.com/canica` (port 443, sense paràmetres); qualsevol altra cosa s'ignora. Algú podria publicar-hi una adreça seua de trycloudflare i fer passar la partida per un relay aliè; per això això és per a jugar amb amics, no per a dades sensibles. Un relay amb domini propi (adreça desada a SERVIDOR o a `CanicaRelayRoutes.txt`) té prioritat i no usa el tema.
+
+Limitacions: el PC ha d'estar encés amb l'script en marxa; cloudflared necessita eixida TCP 7844 (a Batoi està bloquejada, així que **el relay s'ha d'alçar a casa**, però des de Batoi sí que es **juga** pel 443); l'adreça canvia cada vegada que s'arranca.
+
+## Instal·lació del relay (manual o amb domini propi)
 
 1. Servidor de sales del joc, des de la carpeta del joc:
    - **Linux / Mint** (verificat a Mint; **sense** `-nographics`, que fa petar Unity a Linux):

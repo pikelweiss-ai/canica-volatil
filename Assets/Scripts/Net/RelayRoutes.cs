@@ -1,6 +1,8 @@
 using System;
 using System.IO;
+using System.Collections;
 using System.Linq;
+using UnityEngine.Networking;
 using UnityEngine;
 
 // V3: com es connecta una sala d'Internet. Es tria al navegador de sales i es desa a PlayerPrefs.
@@ -57,9 +59,9 @@ public static class NetMethods
     public static string Help(NetMethod m) => m switch
     {
         NetMethod.Tunnel => "Túnel bore.pub + llista ntfy.sh. Funciona a casa; a Batoi està bloquejat.",
-        NetMethod.Relay => HasRelay ? "Només el relay desat (WSS pel 443)." : "Cal desar l'adreça del relay (wss://.../canica) a SERVIDOR.",
+        NetMethod.Relay => HasRelay ? "Només el relay (WSS pel 443)." : "Cap relay en marxa ara mateix (ni trobat ni desat a SERVIDOR).",
         NetMethod.Direct => "Sense intermediaris: UPnP obri el port del router. Comparteix IP:port; no surt a la llista.",
-        _ => HasRelay ? "Primer el relay (443); si falla, el túnel Bore." : "Túnel Bore (no hi ha relay desat). Si el router ho permet, connexió directa.",
+        _ => HasRelay ? "Relay trobat: es prova primer; si falla, el túnel Bore." : "Busca un relay en marxa; si no n'hi ha, túnel Bore (i directe si el router ho permet).",
     };
 
     public static bool HasRelay => RelayRoutes.TryParse(NetSession.ServerAddress, out _, out _);
@@ -67,6 +69,82 @@ public static class NetMethods
     public static bool TriesRelay => Current == NetMethod.Relay || (Current == NetMethod.Auto && HasRelay);
     // Pot caure al túnel/directori públic?
     public static bool TriesTunnel => Current == NetMethod.Tunnel || Current == NetMethod.Auto;
+}
+
+// V3: troba sol el relay que algú té en marxa (Tools/Net/RelayGateway/start-relay.ps1). El script publica l'adreça
+// del túnel temporal en un tema de ntfy.sh cada minut; el joc la llig quan necessita un relay i no n'hi ha cap de desat.
+// Només s'accepten adreces wss://<alguna cosa>.trycloudflare.com/canica; qualsevol altra cosa s'ignora.
+public static class RelayDiscovery
+{
+    public const string DefaultTopic = "canica-volatil-v3-relay";
+    [Serializable] class Line { public string @event; public long time; public string message; }
+    [Serializable] class Message { public string relay; public bool closed; }
+
+    public static string Topic
+    {
+        get
+        {
+            var args = Environment.GetCommandLineArgs();
+            int index = Array.IndexOf(args, "-canicaRelayTopic");
+            string value = index >= 0 && index + 1 < args.Length ? args[index + 1].Trim() : "";
+            return value.Length >= 8 && value.All(c => char.IsLetterOrDigit(c) || c == '-' || c == '_') ? value : DefaultTopic;
+        }
+    }
+
+    public static string Found { get; private set; } = "";
+    static float lastTry = -999f;
+
+    // Cal buscar: mètode que usa relay, cap adreça desada ni de la build, i no s'ha mirat fa menys de 20 s
+    public static bool Needed =>
+        (NetMethods.Current == NetMethod.Auto || NetMethods.Current == NetMethod.Relay) &&
+        !NetSession.HasExplicitServer && Time.realtimeSinceStartup - lastTry > 20f;
+
+    public static bool IsValid(string url)
+    {
+        if (string.IsNullOrEmpty(url) || url.Length > 120 || !Uri.TryCreate(url, UriKind.Absolute, out var uri)) return false;
+        string host = uri.Host;
+        return uri.Scheme == "wss" && uri.IsDefaultPort && uri.UserInfo.Length == 0 && uri.Query.Length == 0 && uri.Fragment.Length == 0 &&
+            uri.AbsolutePath == "/canica" && host.EndsWith(".trycloudflare.com", StringComparison.Ordinal) &&
+            host.Length > ".trycloudflare.com".Length && host.All(c => (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '.');
+    }
+
+    // Text de ntfy (un JSON per línia): es queda el missatge més nou. Tancat o invàlid = cap relay.
+    public static string Parse(string text)
+    {
+        long newest = long.MinValue; string relay = "";
+        foreach (string raw in (text ?? "").Split('\n'))
+        {
+            string line = raw.Trim();
+            if (line.Length == 0) continue;
+            try
+            {
+                var entry = JsonUtility.FromJson<Line>(line);
+                if (entry == null || entry.@event != "message" || entry.time < newest || string.IsNullOrEmpty(entry.message)) continue;
+                var message = JsonUtility.FromJson<Message>(entry.message);
+                newest = entry.time;
+                relay = message != null && !message.closed && IsValid(message.relay) ? message.relay : "";
+            }
+            catch (Exception) { }
+        }
+        return relay;
+    }
+
+    public static IEnumerator Run(Action done)
+    {
+        lastTry = Time.realtimeSinceStartup;
+        using (var request = UnityWebRequest.Get(NetCloud.Directory + "/" + Topic + "/json?poll=1&since=3m"))
+        {
+            request.timeout = 6;
+            yield return request.SendWebRequest();
+            if (request.result == UnityWebRequest.Result.Success)
+            {
+                Found = Parse(request.downloadHandler.text);
+                RelayRoutes.Log("descobriment", NetCloud.Directory, Found.Length > 0 ? "relay en marxa: " + new Uri(Found).Host : "cap relay en marxa");
+            }
+            else RelayRoutes.Log("descobriment", NetCloud.Directory, "no es pot llegir: " + request.error);
+        }
+        done();
+    }
 }
 
 public static class RelayRoutes

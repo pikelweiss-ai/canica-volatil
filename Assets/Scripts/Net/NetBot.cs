@@ -47,7 +47,9 @@ public partial class NetBot : MonoBehaviour
         bot.maxPlayers = int.Parse(Arg("-botMax", "4"));
         bot.botName = Arg("-botName", role == "host" ? "BotAmfitrio" : "BotJugador");
         NetSession.NameOverride = bot.botName;
-        NetSession.ServerOverride = Arg("-botServer", "");
+        // -botDiscover: el bot busca el relay sol (RelayDiscovery), sense adreça posada a mà
+        if (Array.IndexOf(a, "-botDiscover") >= 0) { NetSession.ServerOverride = null; NetSession.IgnoreSavedServer = true; }
+        else NetSession.ServerOverride = Arg("-botServer", "");
         Application.runInBackground = true;
         Application.targetFrameRate = 60;
         AudioListener.volume = 0;
@@ -55,7 +57,7 @@ public partial class NetBot : MonoBehaviour
 
     void Start()
     {
-        StartCoroutine(role == "ipclass161" ? IpClass161() : role == "share160" ? Share160() : role == "tile160" ? Tile160() : role == "editor160" ? Editor160() : role == "perf160" ? Perf160() : role == "mapdata160" ? MapData160() : role == "catalog160" ? Catalog160() : role == "almanac150" ? Almanac150() : role == "store150" ? Store150() : role == "amulets150" ? Amulets150() : role == "keys150" ? Keys150() : role == "bosses150" ? Bosses150() : role == "phase0" ? Phase0() : role == "audio140" ? Audio140() : role == "scenery" ? Scenery141() : role == "v141" ? V141() : role == "dungeon140" ? Dungeon140() : role == "solo" ? SoloCombat() : role == "menushot" ? MenuShots() : role == "weaponshots" ? WeaponShots() : role == "trails" ? TrailGallery() : role == "host" ? Host() : Join());
+        StartCoroutine(role == "relaydisc162" ? RelayDisc162() : role == "ipclass161" ? IpClass161() : role == "share160" ? Share160() : role == "tile160" ? Tile160() : role == "editor160" ? Editor160() : role == "perf160" ? Perf160() : role == "mapdata160" ? MapData160() : role == "catalog160" ? Catalog160() : role == "almanac150" ? Almanac150() : role == "store150" ? Store150() : role == "amulets150" ? Amulets150() : role == "keys150" ? Keys150() : role == "bosses150" ? Bosses150() : role == "phase0" ? Phase0() : role == "audio140" ? Audio140() : role == "scenery" ? Scenery141() : role == "v141" ? V141() : role == "dungeon140" ? Dungeon140() : role == "solo" ? SoloCombat() : role == "menushot" ? MenuShots() : role == "weaponshots" ? WeaponShots() : role == "trails" ? TrailGallery() : role == "host" ? Host() : Join());
         StartCoroutine(Watchdog());
     }
 

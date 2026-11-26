@@ -123,8 +123,8 @@ public class RoomBrowserUI : MonoBehaviour
         footerHint = UIKit.Text(root, "", new Vector2(-225, -345), new Vector2(1110, 40), 18, TextAlignmentOptions.MidlineLeft, UIKit.Dim);
         serverRow = UIKit.Empty(root, "Servidor");
         UIKit.Text(serverRow, "SERVIDOR PROPI (opcional)", new Vector2(-660, -395), new Vector2(240, 40), 15, TextAlignmentOptions.MidlineLeft, UIKit.Dim);
-        serverInput = UIKit.Input(serverRow, new Vector2(-355, -395), new Vector2(380, 46), "wss://domini/canica", 512, false, 20);
-        serverInput.text = NetSession.ServerAddress;
+        serverInput = UIKit.Input(serverRow, new Vector2(-355, -395), new Vector2(380, 46), "buit = automàtic", 512, false, 20);
+        serverInput.text = NetSession.ExplicitServer;
         UIKit.Button(serverRow, "DESA", new Vector2(-90, -395), new Vector2(120, 46), SaveServer, UIKit.Style.Normal, 18);
         // V3: selector de mètode (Automàtic / Túnel / Relay / Directe). Val per a crear i per a unir-se.
         methodButton = UIKit.Button(serverRow, "", new Vector2(150, -395), new Vector2(330, 46), CycleMethod, UIKit.Style.Normal, 17);
@@ -182,8 +182,8 @@ public class RoomBrowserUI : MonoBehaviour
             return;
         }
         NetSession.ServerAddress = serverInput.text;
-        serverInput.text = NetSession.ServerAddress;
-        NetToast.Show(string.IsNullOrEmpty(NetSession.ServerAddress) ? "Servidor de sales esborrat." : "Servidor de sales desat: " + NetSession.ServerAddress);
+        serverInput.text = NetSession.ExplicitServer;
+        NetToast.Show(string.IsNullOrEmpty(NetSession.ExplicitServer) ? "Servidor esborrat: el relay es buscarà sol." : "Servidor de sales desat: " + NetSession.ExplicitServer);
         netRooms.Clear(); netError = null;
         PaintMethod();
         Refresh();

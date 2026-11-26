@@ -78,11 +78,15 @@ public class NetSession : MonoBehaviour
 
     // Els bots de prova no toquen les preferencies reals del jugador
     public static string ServerOverride, NameOverride;
+    public static bool IgnoreSavedServer; // bots de prova: no llegeixen les preferències reals
+    // Adreça posada a mà (línia d'ordres, preferència o build). Buida = el relay es descobreix sol (RelayDiscovery).
+    public static string ExplicitServer => IgnoreSavedServer ? (RelayRoutes.CommandLine ?? "") : RelayRoutes.CommandLine ?? PlayerPrefs.GetString("Net_Server", RelayRoutes.Bundled);
+    public static bool HasExplicitServer => ServerOverride != null || NetProtocol.LoopbackOnly || !string.IsNullOrWhiteSpace(ExplicitServer);
     public static string ServerAddress
     {
         get => ServerOverride ?? (NetProtocol.LoopbackOnly
             ? "127.0.0.1:" + NetProtocol.RelayPort
-            : RelayRoutes.CommandLine ?? PlayerPrefs.GetString("Net_Server", RelayRoutes.Bundled));
+            : !string.IsNullOrWhiteSpace(ExplicitServer) ? ExplicitServer : RelayDiscovery.Found);
         set { if (ServerOverride != null || NetProtocol.LoopbackOnly) { ServerOverride = (value ?? "").Trim(); return; } PlayerPrefs.SetString("Net_Server", (value ?? "").Trim()); PlayerPrefs.Save(); }
     }
     public static string PlayerName
@@ -172,6 +176,7 @@ public class NetSession : MonoBehaviour
     public static void ListInternet(Action<List<RoomInfo>, string> done)
     {
         var self = Ensure();
+        if (RelayDiscovery.Needed) { self.StartCoroutine(RelayDiscovery.Run(() => ListInternet(done))); return; }
         var method = NetMethods.Current;
         if (method == NetMethod.Direct)
         {
@@ -182,7 +187,7 @@ public class NetSession : MonoBehaviour
         string server = ServerAddress;
         if (!RelayRoutes.TryParse(server, out _, out _))
         {
-            done(new List<RoomInfo>(), "Mètode RELAY: encara no has desat cap adreça de relay (wss://.../canica).");
+            done(new List<RoomInfo>(), "Mètode RELAY: no hi ha cap relay en marxa (ni trobat ni desat a SERVIDOR).");
             return;
         }
         ListRelay(server, (list, error) =>
@@ -283,6 +288,7 @@ public class NetSession : MonoBehaviour
     public static void HostRoom(HostSettings s, Action<string> done)
     {
         var self = Ensure();
+        if (s.internet && RelayDiscovery.Needed) { self.StartCoroutine(RelayDiscovery.Run(() => HostRoom(s, done))); return; }
         if (Active) self.Leave(null);
         s.name = CleanName(string.IsNullOrWhiteSpace(s.name) ? "Sala de " + PlayerName : s.name, 24);
         if (s.mode == RoomMode.CustomMap)
@@ -321,7 +327,7 @@ public class NetSession : MonoBehaviour
             string server = ServerAddress;
             if (!RelayRoutes.TryParse(server, out _, out _))
             {
-                done("Mètode RELAY: desa abans l'adreça del relay (wss://.../canica) a la pestanya INTERNET.");
+                done("Mètode RELAY: no hi ha cap relay en marxa (ni trobat ni desat a SERVIDOR).");
                 return;
             }
             self.HostRelay(s, info, server, done, relayError =>
@@ -535,8 +541,9 @@ public class NetSession : MonoBehaviour
     // Codi de 6 lletres (LAN o Internet) o adreça IP:port
     public static void JoinByCode(string input, string password, Action<JoinResult> done)
     {
-        Ensure();
+        var runner = Ensure();
         input = (input ?? "").Trim();
+        if (RelayDiscovery.Needed && !NetProtocol.LooksLikeAddress(input)) { runner.StartCoroutine(RelayDiscovery.Run(() => JoinByCode(input, password, done))); return; }
         if (NetProtocol.LooksLikeAddress(input))
         {
             if (!NetProtocol.TryParseEndpoint(input, NetProtocol.GamePort, out var h, out var p)) { done(new JoinResult { error = "L'adreça no és vàlida. Exemple: 192.168.1.20:7777" }); return; }
@@ -572,7 +579,7 @@ public class NetSession : MonoBehaviour
                 }
                 if (NetMethods.TriesRelay)
                 {
-                    if (!RelayRoutes.TryParse(ServerAddress, out _, out _)) { done(new JoinResult { error = "Mètode RELAY: desa abans l'adreça del relay (wss://.../canica)." }); return; }
+                    if (!RelayRoutes.TryParse(ServerAddress, out _, out _)) { done(new JoinResult { error = "Mètode RELAY: no hi ha cap relay en marxa (ni trobat ni desat a SERVIDOR)." }); return; }
                     Join(new RoomInfo { code = code, viaRelay = true }, password, r =>
                     {
                         // Automàtic: si el relay no té la sala o no respon, la busquem al directori del túnel

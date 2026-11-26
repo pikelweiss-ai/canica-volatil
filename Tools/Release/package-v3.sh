@@ -64,7 +64,7 @@ fi
 # ---- Pont del relay (a part, no va dins del joc)
 gname="CanicaRelayGateway-$version"
 gdir="$stage/$gname"; mkdir -p "$gdir"
-for f in gateway.mjs package.json package-lock.json; do cp "$worktree/Tools/Net/RelayGateway/$f" "$gdir/"; done
+for f in gateway.mjs package.json package-lock.json start-relay.ps1 Iniciar-relay.bat; do cp "$worktree/Tools/Net/RelayGateway/$f" "$gdir/"; done
 cp "$worktree/Tools/Net/RelayGateway/README.md" "$gdir/LLEGIR.md"
 printf '%s\n' "$commit" > "$gdir/SOURCE_COMMIT.txt"
 (cd "$stage" && tar --format=ustar --owner=0 --group=0 --mode='u=rwX,go=rX' -czf "$out/$gname.tar.gz" "$gname")
