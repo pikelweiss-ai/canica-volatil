@@ -2,6 +2,39 @@
 
 Escrit el 29/11/2026 cap a les 19:55.
 
+## ⭐ SI ETS CLAUDE (o un altre assistent) EN L'ALTRE PC: COMENÇA PER ACÍ
+
+Ferran t'ha passat el ZIP `CanicaVolatil-1.7-per-a-emportar.zip` o este repositori. L'altre Claude ho va deixar així el 29/11/2026. **No tens la conversa ni la seua memòria: tot el que cal està escrit.**
+
+### Com parlar i normes de Ferran
+- Valencià informal. Ferran està aprenent: **explica pas a pas** les mecàniques i les animacions. Respostes clares i curtes.
+- En este compte també pot parlar Víctor, el seu pare; si no està clar qui és, pregunta.
+- Projecte **Canica Alpha**, mai «Canica 1». El joc 2D usa **TextMeshPro**.
+- **Mai** contrasenyes, tokens ni claus al repo. Els inicis de sessió (GitHub, Unity) els fa Ferran.
+- **No publiques** cap release, etiqueta ni toques `main` sense que ell ho diga.
+- Les **skins noves s'ensenyen a Ferran abans** de posar-les.
+- No tanques ni sobreescrigues el joc si l'està jugant. No esborres dades seues.
+- No digues que una cosa està provada si no l'has executada. Les estimacions de temps, amb marge: Android va tardar molt més del que s'havia dit.
+- Vault: `git pull --rebase` abans de llegir; després de modificar, `add`, `commit` i `push`.
+
+### Què has de fer, en este orde
+1. **Llig:** esta guia sencera → [TRASPAS_CODEX_V170.md](TRASPAS_CODEX_V170.md) (apartat 0 i la nota abans de l'apartat 1; **si alguna cosa antiga contradiu esta guia, mana la guia**) → [PILOT_V170.md](PILOT_V170.md) → [Docs/ROADMAP.md](Docs/ROADMAP.md). En el vault: «Perfil.md», «Canica Alpha.md» i «Canica Volàtil - Alpha 1.7.md».
+2. **Posa't al dia:** si Ferran et dona el ZIP, el codi de dins pot ser una còpia vella. Fes el `git clone` del §3.2 (o `git pull` si ja hi és) i usa **la guia del repositori**. El `codi.zip` és només per si no hi ha Internet.
+3. **Comprova l'equip** (Unity 6000.0.53f1 i mòduls, Git, `gh`, Node) i digues a Ferran què falta. Els programes i descàrregues, amb el seu permís. No dones per fet les rutes `C:\Users\Usuario\...`: són de l'altre PC.
+4. **Pregunta a Ferran què vol fer primer.** El que quedava per fer per a tancar la 1.7 era:
+   - compilar **Android** i després **Linux** (§3.5), amb Windows en el mateix `-BuildRoot` si has de fer `check-crossplay.ps1`;
+   - posar el pedaç a l'APK i empaquetar (veges baix);
+   - afegir-los a la release **en esborrany**;
+   - provar la vareta al PvP i la vida damunt de la hotbar.
+
+### Empaquetar i afegir a l'esborrany
+- **Linux:** copia `<BuildRoot>\Linux` en una carpeta nova **sense** el que continga `DoNotShip` o `BackUpThisFolder`, ni `*.pdb`, `*.log` o `build-result.txt`. Afig un LLEGIR curt (**sense explicar les skins secretes**) i executa:
+  `node Tools/Release/package-linux.mjs <carpeta> CanicaVolatil-Alpha-v1.7-Linux-x86_64.tar.gz`
+- **Android:** posa el pedaç (§3.6) i anomena el resultat `CanicaVolatil-Alpha-v1.7-Android.apk`. L'eina l'has de baixar de security-patches.unity.com **demanant permís abans**.
+- **Sumes:** baixa o localitza el ZIP de Windows ja pujat (**no el recomprimisques**) i fes `SHA256SUMS.txt` amb les tres, amb finals de línia LF.
+- **Pujar:** `gh release upload v1.7.0-alpha <fitxers> --repo pikelweiss-ai/canica-volatil`. L'esborrany ha de continuar sent esborrany.
+- ⚠️ L'esborrany apunta al commit amb què es va compilar Windows (només han canviat documents després). Si canvies **codi**, cal recompilar i substituir també Windows, i actualitzar el commit de destí abans de publicar.
+
 ## 0. Resum en 1 minut
 - **Què és:** joc 2D pixel art de caniques fet amb **Unity 6000.0.53f1** (projecte «Canica Alpha»). Té masmorra procedural, cooperatiu online, modes PvP, creador de mapes i personalització.
 - **Versió:** Alpha v1.7 (`1.7.0-alpha`), **protocol online 35**. Tots els jugadors necessiten la mateixa versió.
