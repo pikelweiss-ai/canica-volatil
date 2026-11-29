@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Mata_herba_0: -6860969901874232228
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

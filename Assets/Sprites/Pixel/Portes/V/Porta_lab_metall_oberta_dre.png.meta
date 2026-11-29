@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Porta_lab_metall_oberta_dre_0: 1023674448814587211
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

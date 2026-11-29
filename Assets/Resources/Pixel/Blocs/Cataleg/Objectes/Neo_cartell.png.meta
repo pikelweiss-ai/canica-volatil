@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Neo_cartell_0: 5298136577304680950
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

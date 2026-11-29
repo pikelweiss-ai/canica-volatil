@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Linoleum_verd_0: 8702040062650761744
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

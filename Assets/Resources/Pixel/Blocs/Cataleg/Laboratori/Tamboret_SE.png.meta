@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Tamboret_SE_0: 1573415971981581507
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

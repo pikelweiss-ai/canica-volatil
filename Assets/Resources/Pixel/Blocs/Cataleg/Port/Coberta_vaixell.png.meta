@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Coberta_vaixell_0: -7766225291915194172
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Porta_vidre_oberta_mig_0: 5641070598118419899
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

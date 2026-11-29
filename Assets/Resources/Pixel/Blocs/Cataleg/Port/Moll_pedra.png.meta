@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Moll_pedra_0: 8100670123376274988
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

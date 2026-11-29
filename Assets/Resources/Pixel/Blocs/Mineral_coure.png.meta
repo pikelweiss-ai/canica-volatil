@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Mineral_coure_0: 7411891153568947177
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

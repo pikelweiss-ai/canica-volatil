@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Cor_de_pedra_0: -3909296332472691844
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

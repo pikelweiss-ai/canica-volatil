@@ -55,6 +55,7 @@ MonoBehaviour:
   explosionDamage: 4
   pierce: 0
   wallBounces: 0
+  rainbowBalls: 0
   returns: 0
   homing: 0
   spinSpeed: 0

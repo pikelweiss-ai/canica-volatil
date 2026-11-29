@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Terrazzo_0: -152212434856133338
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

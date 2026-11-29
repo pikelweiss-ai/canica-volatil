@@ -232,6 +232,21 @@ public static class TypingGuard
     {
         active = f;
     }
+    // v1.7: un camp que ja no es veu no pot quedar-se el teclat
+    public static bool ReleaseHidden()
+    {
+        if (!Typing) return false;
+        bool visible = true;
+        var canvas = active.GetComponentInParent<Canvas>();
+        if (canvas == null || !canvas.enabled) visible = false;
+        foreach (var group in active.GetComponentsInParent<CanvasGroup>()) if (group.alpha < .05f) visible = false;
+        if (active.transform.lossyScale.x < .01f) visible = false;
+        if (visible) return false;
+        var field = active;
+        field.DeactivateInputField();
+        End(field);
+        return true;
+    }
     public static void End(TMP_InputField f)
     {
         if (active != f) return;

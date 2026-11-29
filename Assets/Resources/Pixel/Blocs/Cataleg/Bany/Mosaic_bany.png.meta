@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Mosaic_bany_0: -5982114910230319053
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

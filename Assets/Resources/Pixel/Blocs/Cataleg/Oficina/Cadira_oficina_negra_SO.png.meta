@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Cadira_oficina_negra_SO_0: -7217777643373045722
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

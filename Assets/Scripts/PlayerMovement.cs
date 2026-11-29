@@ -20,6 +20,7 @@ public class PlayerMovement : MonoBehaviour
     private Vector2 movement;
     private Vector2 iceVelocity;
     float trappedTime;
+    readonly Collider2D[] overlapping = new Collider2D[16];
 
     void Awake()
     {
@@ -58,12 +59,19 @@ public class PlayerMovement : MonoBehaviour
         dashLeft = 0f;
     }
 
+    float stuckInput;
+
     void Update()
     {
         bool onLiquid = liquidTilemap != null && liquidTilemap.HasTile(liquidTilemap.WorldToCell(transform.position));
         currentSpeed = (onLiquid ? waterSpeed : normalSpeed) * RunAmulets.MoveMultiplier * (Time.time < boostUntil ? boostMultiplier : 1f);
 
-        movement = GameControls.Move;
+        movement = PvpMatch.Frozen ? Vector2.zero : GameControls.Move;
+        if (PvpMatch.Frozen) { dashLeft = 0f; iceVelocity = Vector2.zero; }
+        bool walking = Input.GetKey(GameControls.Key(0)) || Input.GetKey(GameControls.Key(1)) ||
+                       Input.GetKey(GameControls.Key(2)) || Input.GetKey(GameControls.Key(3));
+        stuckInput = GameControls.Blocked && walking && !GameControls.PauseMenuOpen && !NetCoop.GroupPaused ? stuckInput + Time.unscaledDeltaTime : 0f;
+        if (stuckInput > 1.5f) { stuckInput = 0f; GameControls.RescueOrphanBlock(); }
         if (GameControls.Blocked && Input.anyKey && Time.unscaledTime >= nextBlockedLog &&
             (Input.GetKey(GameControls.Key(0)) || Input.GetKey(GameControls.Key(1)) ||
              Input.GetKey(GameControls.Key(2)) || Input.GetKey(GameControls.Key(3))))
@@ -74,9 +82,24 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    bool NeedsRescue()
+    {
+        if (!TileNav.Ready()) return false;
+        var cell = TileNav.Cell(rb.position);
+        if (!TileNav.IsBlocked(cell, ignoreWater: true, overHazardousLiquid: true)) return false;
+        if (!TileNav.Ground.HasTile(cell)) return true;
+        // La navegació dels bots és per caselles. La canica només està atrapada si el seu
+        // centre entra realment dins de la hitbox, no quan creua la part buida d'una casella.
+        var filter = new ContactFilter2D { useTriggers = false };
+        int count = Physics2D.OverlapPoint(rb.position, filter, overlapping);
+        for (int i = 0; i < count; i++)
+            if (overlapping[i].attachedRigidbody != rb) return true;
+        return false;
+    }
+
     void FixedUpdate()
     {
-        if (TileNav.Ready() && TileNav.IsBlocked(TileNav.Cell(rb.position), ignoreWater: true, overHazardousLiquid: true))
+        if (NeedsRescue())
         {
             trappedTime += Time.fixedDeltaTime;
             if (trappedTime >= 0.2f)

@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Banc_blanc_mig_0: 8729594846781968300
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

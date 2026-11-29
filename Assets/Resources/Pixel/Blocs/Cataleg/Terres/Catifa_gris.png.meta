@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Catifa_gris_0: -2243720433736774577
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

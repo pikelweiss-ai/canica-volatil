@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Porta_vidre_tancada_esq_0: -2004099509282788677
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -94,10 +94,11 @@ public class SettingsUI : MonoBehaviour
         }
         else
         {
-            Button("VIDA: "+HudLayout.Positions[HudLayout.HealthPosition],new Vector2(0,105),new Vector2(1200,75),()=>{HudLayout.HealthPosition=(HudLayout.HealthPosition+1)%4;Build();});
-            Button("MONEDES: "+HudLayout.Positions[HudLayout.CoinPosition],new Vector2(0,0),new Vector2(1200,75),()=>{HudLayout.CoinPosition=(HudLayout.CoinPosition+1)%4;Build();});
-            Text("Tria una posició per a cada indicador.\nEls canvis es veuen en la partida i es conserven en reiniciar.",panel.transform,new Vector2(0,-120),new Vector2(1350,90),23);
-            Button("POSICIONS ORIGINALS",new Vector2(0,-230),new Vector2(700,65),()=>{HudLayout.HealthPosition=0;HudLayout.CoinPosition=0;Build();});
+            Button("CORS (masmorra): "+HudLayout.Positions[HudLayout.HealthPosition],new Vector2(0,140),new Vector2(1200,72),()=>{HudLayout.HealthPosition=(HudLayout.HealthPosition+1)%4;Build();});
+            Button("MONEDES: "+HudLayout.Positions[HudLayout.CoinPosition],new Vector2(0,52),new Vector2(1200,72),()=>{HudLayout.CoinPosition=(HudLayout.CoinPosition+1)%4;Build();});
+            Button("LA TEUA VIDA (PvP): "+HudLayout.PvpBarPositions[HudLayout.PvpBarPosition],new Vector2(0,-36),new Vector2(1200,72),()=>{HudLayout.PvpBarPosition=(HudLayout.PvpBarPosition+1)%HudLayout.PvpBarPositions.Length;Build();});
+            Text("Tria una posició per a cada indicador.\nEls canvis es veuen en la partida i es conserven en reiniciar.",panel.transform,new Vector2(0,-135),new Vector2(1350,90),23);
+            Button("POSICIONS ORIGINALS",new Vector2(0,-240),new Vector2(700,65),()=>{HudLayout.HealthPosition=0;HudLayout.CoinPosition=0;HudLayout.PvpBarPosition=HudLayout.DefaultPvpBarPosition;Build();});
         }
         Button("FET",new Vector2(0,-355),new Vector2(350,65),Close);
         Text(page==2 && !MobileInput.Active ? "La configuració de pantalla es guarda en confirmar-la." : "Els canvis es guarden automàticament.",panel.transform,new Vector2(0,-415),new Vector2(1300,35),17);

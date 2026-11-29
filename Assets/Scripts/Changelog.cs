@@ -12,6 +12,30 @@ public static class Changelog
     {
         new Entry
         {
+            version = "Alpha v1.7", title = "PvP, menú nou i més",
+            lines = new[]
+            {
+                "MODES PVP",
+                "Battle royale, destruir el nexe i atrapa la bandera, amb 100 de vida, bots, botigues i 10 mapes per mode.",
+                "Tries on veus la teua vida, i els potenciadors actius ixen amb la icona i una barra de temps.",
+                "ONLINE",
+                "Es pot entrar a una partida començada si l'amfitrió ho autoritza. Entres mort i apareixes en netejar la sala; cada jugador nou deixa un cofre al pis següent.",
+                "MASMORRA",
+                "La clau del boss està dins d'un cofre. Les emboscades tanquen les portes en entrar-hi. Els amulets es poden tirar i un company els pot arreplegar.",
+                "ARMES I CURES",
+                "El Disc de cometa ara és el Rebotador. La Vareta màgica persegueix els enemics, i als modes PvP els rivals que veu. El Matcha i el Lean són només dels modes PvP.",
+                "COSMÈTICS",
+                "Barrets, esteles i caniques amb aura noves. Hi ha skins secretes per a qui les descobrisca...",
+                "ENEMICS I COMBAT",
+                "La torreta té 5 cors i ja no caduca. Els fantasmes travessen parets. L'Escut-guerrer és més gran i les bales poden trencar els escuts.",
+                "CREADOR, MENÚ I IDIOMES",
+                "Creador refet. Menú principal i icona nous. Castellà, anglés i hebreu (en proves).",
+                "ALTRES",
+                "Els dibuixos grans ja no es veuen enormes a terra i les ombres no cauen al buit."
+            }
+        },
+        new Entry
+        {
             version = "Alpha v1.6.1", title = "Online i mapes creats",
             lines = new[]
             {

@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Gespa_flors_roselles_0: -7324360132479756039
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

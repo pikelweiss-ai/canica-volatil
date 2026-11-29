@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Claveguera_Mur_0: 821660920077689282
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

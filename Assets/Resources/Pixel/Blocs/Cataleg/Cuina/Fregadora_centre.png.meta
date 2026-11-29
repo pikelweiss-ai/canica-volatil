@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Fregadora_centre_0: -8892699816914194511
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

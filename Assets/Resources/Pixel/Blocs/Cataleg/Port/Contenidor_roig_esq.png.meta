@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Contenidor_roig_esq_0: 8561546431296145468
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

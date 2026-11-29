@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Tauler_corcho_0: 9171232915300366339
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

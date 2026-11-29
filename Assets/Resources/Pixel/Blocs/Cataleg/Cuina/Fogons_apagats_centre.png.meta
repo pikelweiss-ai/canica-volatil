@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Fogons_apagats_centre_0: 5228202460729968329
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

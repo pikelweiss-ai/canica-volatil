@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Gel_esquerdat_xarxa_0: 565615925002902025
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

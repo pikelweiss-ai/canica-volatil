@@ -132,14 +132,14 @@ public partial class NetBot
         viewButtons = FindObjectsByType<Button>(FindObjectsSortMode.None);
         viewButtons.First(b => b.gameObject.name == "Favorit Terres/Formigo").onClick.Invoke();
         viewButtons = FindObjectsByType<Button>(FindObjectsSortMode.None);
-        viewButtons.First(b => b.gameObject.name == "Boto VISTA: TOTS").onClick.Invoke();
+        viewButtons.First(b => b.gameObject.name == "Boto FAVORITS").onClick.Invoke();
         yield return null;
         var filteredRows = FindObjectsByType<Button>(FindObjectsSortMode.None).Where(b => b.gameObject.name.StartsWith("Bloc ")).ToArray();
         if (filteredRows.Length != 1 || filteredRows[0].gameObject.name != "Bloc Terres/Formigo")
         { restorePalettePreferences(); Fail("la paleta no filtra pels favorits: " + string.Join(",", filteredRows.Select(b => b.gameObject.name))); yield break; }
         filteredRows[0].onClick.Invoke();
         viewButtons = FindObjectsByType<Button>(FindObjectsSortMode.None);
-        viewButtons.First(b => b.gameObject.name == "Boto VISTA: TOTS").onClick.Invoke();
+        viewButtons.First(b => b.gameObject.name == "Boto RECENTS").onClick.Invoke();
         yield return null;
         if (!FindObjectsByType<Button>(FindObjectsSortMode.None).Any(b => b.gameObject.name == "Bloc Terres/Formigo"))
         { restorePalettePreferences(); Fail("la paleta no mostra els blocs recents"); yield break; }
@@ -248,10 +248,11 @@ public partial class NetBot
             : saved.layers.ground.Any(c => c.x == 4 && c.y == 0 && c.blockId == partialBlock.id);
         if (!partialRouted) { Fail("el bloc no s'ha enviat a la capa indicada per BlockData"); yield break; }
         buttons = FindObjectsByType<Button>(FindObjectsSortMode.None);
-        buttons.First(b => b.gameObject.name == "Bloc Natura/Roca_cova_1").onClick.Invoke();
+        buttons.First(b => b.gameObject.name == "Bloc Terres/Formigo").onClick.Invoke();
         buttons = FindObjectsByType<Button>(FindObjectsSortMode.None);
         buttons.First(b => b.gameObject.name == "Boto PINTAR").onClick.Invoke();
         buttons = FindObjectsByType<Button>(FindObjectsSortMode.None);
+        buttons.First(b => b.gameObject.name == "Boto PARET").onClick.Invoke();
         buttons.First(b => b.gameObject.name == "Cel·la 5,1").onClick.Invoke();
         buttons = FindObjectsByType<Button>(FindObjectsSortMode.None);
         buttons.First(b => b.gameObject.name == "Bloc Terres/Formigo").onClick.Invoke();
@@ -261,7 +262,7 @@ public partial class NetBot
         buttons.First(b => b.gameObject.name == "Cel·la 5,0").onClick.Invoke();
         buttons = FindObjectsByType<Button>(FindObjectsSortMode.None);
         buttons.First(b => b.gameObject.name == "Boto GUARDAR").onClick.Invoke();
-        if (!MapStore.Load("Mapa", out saved, out error) || !saved.layers.overlay.Any(c => c.x == 5 && c.y == 1 && c.blockId == "Natura/Roca_cova_1" && c.rot == 1) ||
+        if (!MapStore.Load("Mapa", out saved, out error) || !saved.layers.objects.Any(c => c.x == 5 && c.y == 1 && c.blockId == "Terres/Formigo" && c.mode == MapCell.Wall && c.rot == 1) ||
             !saved.layers.ground.Any(c => c.x == 5 && c.y == 0 && c.blockId == "Terres/Formigo"))
         { Fail("no s'ha pogut preparar l'ombra: error=" + error + "; objectes=" + string.Join(",", saved.layers.objects.Select(c => c.blockId + "@" + c.x + "," + c.y + ",r" + c.rot)) + "; terra=" + string.Join(",", saved.layers.ground.Select(c => c.blockId + "@" + c.x + "," + c.y))); yield break; }
         buttons = FindObjectsByType<Button>(FindObjectsSortMode.None);

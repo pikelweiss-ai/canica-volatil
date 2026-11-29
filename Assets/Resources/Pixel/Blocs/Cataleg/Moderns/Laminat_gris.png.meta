@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Laminat_gris_0: 2634864206603657345
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

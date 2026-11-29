@@ -6,6 +6,9 @@
 |----------|-----------|
 | [README.md](../README.md) | Descàrregues, controls, estat. |
 | [AGENTS.md](../AGENTS.md) | Regles de treball per a Codex/ChatGPT. |
+| [TRASPAS_CODEX_V170.md](../TRASPAS_CODEX_V170.md) | **Traspàs actual (Alpha 1.7, pilot sense commit)**: on és, com treballar, què està provat i pendents. |
+| [PILOT_V170.md](../PILOT_V170.md) | Tot el que porta el pilot 1.7, per a Ferran. |
+| [Docs/Consell/2026-11-29-creador](Consell/2026-11-29-creador/SINTESI.md) · [preus](Consell/2026-11-29-preus/SINTESI.md) · [1.7](Consell/2026-11-28-v17/SINTESI.md) | Consells (simulats) de la 1.7. |
 | [TRASPAS_V151.md](../TRASPAS_V151.md) | Traspàs històric de la **v1.5.0 publicada**. |
 | [Docs/PENDENTS_APUNTATS.md](PENDENTS_APUNTATS.md) | **Deu pendents apuntats per Ferran** després de la v1.4.2 i resolts a la fase 0. |
 | [TRASPAS_CODEX_V150.md](../TRASPAS_CODEX_V150.md) · [PROMPT_CODEX_V150.md](../PROMPT_CODEX_V150.md) | **Traspàs i missatge per a fer la v1.5** (ChatGPT/Codex). |

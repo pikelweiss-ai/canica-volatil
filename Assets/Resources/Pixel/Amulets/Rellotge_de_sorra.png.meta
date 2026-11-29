@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Rellotge_de_sorra_0: 5024736657830381938
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

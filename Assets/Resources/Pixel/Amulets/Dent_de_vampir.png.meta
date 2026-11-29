@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Dent_de_vampir_0: 487272568401520528
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

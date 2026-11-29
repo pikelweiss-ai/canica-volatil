@@ -122,7 +122,7 @@ public sealed class MapPlaytest : MonoBehaviour
         foreach (var cell in data.layers.ground.Concat(data.layers.objects).Where(c => c.x == x && c.y == y))
         {
             var block = BlockCatalog.Instance.blocks.FirstOrDefault(b => b != null && b.id == cell.blockId);
-            if (block != null && !block.passable) return false;
+            if (block != null && MapCell.Solid(cell, block)) return false;
         }
         return true;
     }
@@ -173,6 +173,7 @@ public sealed class MapPlaytestRuntime : MonoBehaviour
         map = data;
         dungeon = generator;
         player = generator.player;
+        if (NetSession.Active && RoomModes.IsPvp(NetSession.Instance.Room.mode)) return; // v1.7: l'arena PvP té el seu HUD
         var canvas = UIKit.Canvas("Prova mapa real", 80);
         // El botó de tornar a l'editor ara el posa DungeonUI (amb porta i fletxa, baix de les 3 barres) perquè no tape les vides.
         status = UIKit.Text(canvas.transform, NetSession.Active ? (map.goal == null ? "MAPA ONLINE" : "MAPA ONLINE · Arriba al portal") : (map.goal == null ? "MAPA LLIURE" : "Arriba al portal per completar el mapa"), new Vector2(0, 405), new Vector2(700, 42), 20, TextAlignmentOptions.Center, UIKit.Gold);

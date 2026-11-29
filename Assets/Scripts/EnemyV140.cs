@@ -16,6 +16,23 @@ public class EnemyV140 : MonoBehaviour
     LineRenderer beam;
     float timer, healClock, waveUntil;
     int molePhase, shieldHits;
+    // v1.7: les bales tenen un 15 % de trencar l'escut dels enemics. Com a molt una tirada cada 0,15 s,
+    // perquè l'escopeta (molts perdigons alhora) i la minigun no el trenquen quasi sempre.
+    public static float ShieldBreakChance = .15f; // estàtic perquè el bot puga forçar el 0 % i el 100 %
+    public const float ShieldRollEvery = .15f, ScorpionBrokenTime = 5f, GuardScale = 1.35f;
+    float nextShieldRoll;
+    bool RollShieldBreak()
+    {
+        if (Time.time < nextShieldRoll) return false;
+        nextShieldRoll = Time.time + ShieldRollEvery;
+        return ShieldBreakChance >= 1f || Random.value < ShieldBreakChance;
+    }
+    void ShieldBroken()
+    {
+        Fx.Burst(transform.position, Color.cyan, 12, 2.5f);
+        Fx.Text(transform.position + Vector3.up * .5f, "Escut trencat!", new Color(.6f, .9f, 1f));
+        MobSounds.Play("escut_resso", transform.position, .6f);
+    }
     Collider2D[] moleColliders;
     bool[] moleTriggerDefaults;
     bool awake, charging, channeling;
@@ -41,6 +58,8 @@ public class EnemyV140 : MonoBehaviour
     {
         health = GetComponent<EnemyHealth>(); ai = GetComponent<EnemyPathfindingAI>();
         body = GetComponent<SpriteRenderer>(); creature = body.sprite; chestPosition = transform.position;
+        // v1.7: l'Escut-guerrer és més gran (l'enemic, no l'escut: l'escut es crea després i conserva la mida)
+        if (kind == Kind.Shield) { transform.localScale *= GuardScale; if (ai != null) ai.bodyRadius = Mathf.Max(ai.bodyRadius, .36f); }
         timer = kind == Kind.Banshee ? 4f : kind == Kind.Sniper ? 1.2f : 2f;
         if (kind == Kind.Shield || kind == Kind.Scorpion)
         {
@@ -153,7 +172,7 @@ public class EnemyV140 : MonoBehaviour
             facing = ((Vector2)target.position - (Vector2)transform.position).normalized;
         if (kind == Kind.Mimic && !awake)
         {
-            foreach (var person in Targets()) if (Vector2.Distance(person.position, transform.position) <= 1.1f) { Reveal(person); break; }
+            foreach (var person in Targets()) if (person.GetComponent<TurretUnit>() == null && Vector2.Distance(person.position, transform.position) <= 1.1f) { Reveal(person); break; }
             return;
         }
         timer -= Time.deltaTime;
@@ -209,7 +228,11 @@ public class EnemyV140 : MonoBehaviour
         if (kind == Kind.Scorpion)
         {
             if (!ScorpionRecovering && direction.sqrMagnitude > .001f && Vector2.Dot(direction.normalized, facing) < -.15f)
-            { MobSounds.Play("escut_resso", transform.position, .3f); return true; }
+            {
+                if (projectile && RollShieldBreak()) { scorpionRecoveryUntil = Time.time + ScorpionBrokenTime; ShieldBroken(); }
+                else MobSounds.Play("escut_resso", transform.position, .3f);
+                return true; // la bala que el trenca encara es para
+            }
             return false;
         }
         // Mag de Cendra: les tres orbes paren els colps (3 impactes cada una); sense orbes queda vulnerable 4 s
@@ -217,7 +240,8 @@ public class EnemyV140 : MonoBehaviour
         {
             if (orbsLeft <= 0) return false;
             MobSounds.Play("escut_resso", transform.position, .3f);
-            if (++orbHits >= 3)
+            // v1.7: el 15 % trenca de colp l'orba en curs
+            if (++orbHits >= 3 || (projectile && RollShieldBreak()))
             {
                 orbHits = 0; orbsLeft--; Fx.Burst(transform.position, new Color(1f, .5f, .15f), 10, 3f);
                 if (orbsLeft == 0) orbRegenAt = Time.time + 4f;
@@ -232,7 +256,11 @@ public class EnemyV140 : MonoBehaviour
             return true;
         }
         if (projectile && (direction.sqrMagnitude < .001f || Vector2.Dot(direction.normalized, facing) < -.15f))
-        { MobSounds.Play("escut_resso", transform.position, .35f); return true; }
+        {
+            if (RollShieldBreak()) { shieldHits = 3; Actions++; ShieldBroken(); }
+            else MobSounds.Play("escut_resso", transform.position, .35f);
+            return true;
+        }
         return false;
     }
 
@@ -577,6 +605,8 @@ public class EnemyV140 : MonoBehaviour
     {
         var local = FindFirstObjectByType<PlayerMovement>(); if (local != null) yield return local.transform;
         foreach (var avatar in NetShared.Avatars()) if (avatar != null && !avatar.Down) yield return avatar.transform;
+        // v1.7: còpia perquè un atac d'àrea pot destruir la torreta mentre recorrem la llista
+        foreach (var turret in new List<TurretUnit>(TurretUnit.All)) if (turret != null) yield return turret.transform;
     }
 
     void Died(EnemyHealth dead)

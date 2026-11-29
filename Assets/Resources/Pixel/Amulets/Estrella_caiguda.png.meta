@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Estrella_caiguda_0: 5661959558108569857
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

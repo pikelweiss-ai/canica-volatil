@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Bobina_tesla_SO_0: 94521089416426066
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -42,6 +42,16 @@ Decisions D1–D10 resoltes per Ferran el 2026-11-22 amb les propostes per defec
 - **Online de mapes (fase 8)**: es trasllada a la v1.7, tal com permet D2, perquè requereix integrar el mapa personalitzat al flux de sala, transferir-lo en trossos i carregar una partida cooperativa pròpia. No s'ha implementat ni provat.
 
 
+## v1.8 · apuntat per Ferran (29/11/2026, sense dissenyar ni implementar)
+- **Mode 1v1.** Es trien les **armes** de la partida; qui **no és l'amfitrió** pot **suggerir** les que vol (l'amfitrió decidix).
+- Amb **mapes** propis del mode (triables com als altres modes PvP) «i el que siga»: cal concretar-ho amb Ferran (rondes, marcador, cures, amulets, si es pot jugar contra un bot).
+
+## v1.7 · pilot en marxa (29/11/2026, sense commit ni release) · [Traspàs](../TRASPAS_CODEX_V170.md) · [Pilot](../PILOT_V170.md)
+- Vesprada: 10 mapes per mode, clau dins de cofre, emboscades que tanquen, amulets tirables, Matcha i Lean només a PvP, vareta teledirigida a la masmorra, skins secretes (Capvespre i Seme Inxo) amb avís d'assoliment. Protocol 34. Compilat i provat amb bots a Windows (també online en un sol PC). Pendent: compilar com a **Alpha v1.7 oficial** quan Ferran ho diga (Windows, Linux i Android), i publicar. 29/11 nit, programat sense compilar: barres de vida, efectes amb icona, Seme Inxo amb barrets, preus i protocol 35.
+- Fet (vegeu el traspàs per a què està provat): modes PvP (battle royale, nexe, bandera) amb 15 mapes, bots, cures, amulets, monedes i botigues; entrada tardana; Creador refet; Rebotador; cures Lean i Batut verd.
+- Pendent: provar el Creador nou, cosmètics nous (les skins s'ensenyen abans), regressió, protocol 31 i paquet.
+- Més avant: fer mapes per als modes des del Creador.
+
 ## v1.6.1 · pendents apuntats per Ferran (2026-11-22, sense implementar)
 - **Tabulador (Tab) solapat.** La tecla **Tab** fa dues coses alhora: **alternar l'aim** (`GameControls`, 8a acció, tecla primària `KeyCode.Tab`) i **mostrar els amulets d'equip de tots els jugadors** (disseny de la v1.4/v1.5). Es trepitgen. Arreglo previst: separar-les. Per exemple, deixar Tab només per a l'aim i posar els amulets d'equip en una altra tecla reassignable (o mantenir-la premuda), i avisar-ho a Controls i a l'ajuda de mòbil. Cal provar-ho també online, perquè els amulets de tots es veuen allí. Només apuntat; Ferran decidirà quina tecla.
 - **El cofre es destrueix quan mates el boss.** Ferran ha vist que, en matar el boss, un cofre desapareix (es destrueix). Sense detall encara: cal saber quin cofre (el del boss, el de la sala o qualsevol de la planta), si passa en solitari i online, i amb quin boss. Només apuntat, sense investigar ni implementar. Pista per a qui el reproduïsca: mirar què fa la mort del boss amb els objectes de la sala (`EnemyBoss`, `DungeonGenerator`, sala del boss i portal) i amb les explosions o neteges d'objectes.

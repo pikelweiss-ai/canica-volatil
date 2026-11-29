@@ -41,13 +41,15 @@ public partial class NetBot
             }
             if (r.type == DungeonGenerator.RoomType.Emboscada)
             {
-                if (r.active) { Fail("emboscada abans d'obrir cofre"); yield break; }
                 Chest chest = null;
                 foreach (var c in FindObjectsByType<Chest>(FindObjectsSortMode.None))
                     if (r.rect.Contains((Vector2Int)g.ground.WorldToCell(c.transform.position))) { chest = c; break; }
                 if (chest == null) { Fail("falta cofre d'emboscada"); yield break; }
-                chest.OpenAsAuthority(player.position);
-                if (!r.ambushTriggered || !r.active) { Fail("el cofre no activa l'emboscada"); yield break; }
+                // v1.7: en entrar ja es tanquen les portes, sense tocar el cofre
+                yield return WaitFor(() => r.active && r.ambushTriggered, 3, "l'emboscada arranca en entrar");
+                if (failed) yield break;
+                if (chest.CanOpenNow) { Fail("el cofre de l'emboscada no s'ha de poder obrir abans de netejar-la"); yield break; }
+                if (r.doorCells.Exists(cell => !g.doors.HasTile(cell))) { Fail("l'emboscada no ha tancat les portes"); yield break; }
             }
             if (r.type == DungeonGenerator.RoomType.Start || r.type == DungeonGenerator.RoomType.Treasure || r.type == DungeonGenerator.RoomType.Shop || r.type == DungeonGenerator.RoomType.Secreta) continue;
             bool arena = r.type == DungeonGenerator.RoomType.Arena;

@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Gabia_ratolins_centre_0: -6436834887324483780
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

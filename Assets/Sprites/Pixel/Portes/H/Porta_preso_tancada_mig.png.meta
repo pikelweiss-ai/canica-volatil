@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Porta_preso_tancada_mig_0: 2186381857388141680
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Flor_tulipa_vermella_0: 7164125081795399575
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

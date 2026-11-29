@@ -45,12 +45,37 @@ public partial class NetBot
         if (!failed) Pass();
     }
 
+    static DungeonGenerator.Room KeyChestRoom(DungeonGenerator dungeon) =>
+        dungeon.Rooms.First(room => room.rect.Contains((Vector2Int)dungeon.ground.WorldToCell(dungeon.BossKeyChest.transform.position)));
+
+    // v1.7: la clau està dins d'un cofre. Es dona la sala per neta, s'obri com ho fa el jugador i s'espera la clau.
+    IEnumerator OpenKeyChest(DungeonGenerator dungeon)
+    {
+        if (!dungeon.BossKeyInChest) yield break;
+        var chest = dungeon.BossKeyChest;
+        var room = KeyChestRoom(dungeon);
+        bool before = room.cleared;
+        if (!NetCoop.IsClient) room.cleared = true;
+        yield return WaitFor(() => chest.CanOpenNow, 8, "el cofre de la clau es pot obrir en netejar la sala");
+        if (failed) yield break;
+        if (!NetCoop.InterceptChestOpen(chest)) chest.NetGrantOpen();
+        yield return WaitFor(() => !dungeon.BossKeyInChest, 8, "la clau ix del cofre");
+        if (!NetCoop.Online) room.cleared = before;
+        yield return new WaitForSeconds(.9f);
+    }
+
     IEnumerator OpenBossWithKey(DungeonGenerator dungeon)
     {
         Vector3 address = LockAddress(dungeon);
+        yield return OpenKeyChest(dungeon);
+        if (failed) yield break;
+        var keyRoom = KeyChestRoom(dungeon);
+        bool wasCleared = keyRoom.cleared;
+        if (!NetCoop.Online) keyRoom.cleared = true; // perquè la sala no arranque el combat en entrar-hi la prova
         MovePhase0Player(dungeon.BossKeyPosition);
         yield return WaitFor(() => dungeon.BossKeyOwner >= 0, 6, "clau recollida a l'altra sala");
         if (failed) yield break;
+        if (!NetCoop.Online) keyRoom.cleared = wasCleared;
         yield return Shot("fase2-clau-hud");
         MovePhase0Player(address);
         yield return WaitFor(() => !dungeon.BossKeyLocked, 8, "la clau obri la porta i es gasta");
@@ -60,6 +85,9 @@ public partial class NetBot
     {
         var dungeon = DungeonGenerator.Instance;
         var cells = dungeon.KeyDoorCenters;
+        var room = KeyChestRoom(dungeon);
+        room.cleared = true;
+        NetCoop.RoomChanged(dungeon.Rooms.IndexOf(room), 2);
         yield return WaitFor(() => dungeon.BossKeyOwner > 0 && dungeon.BossKeyOwner != NetSession.Instance.LocalId,
             16, "la clau la porta el client");
         if (failed) yield break;

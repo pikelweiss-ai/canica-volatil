@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Caixa_peix_SO_0: -3449597972561145884
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

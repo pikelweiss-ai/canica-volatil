@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Castell_blocs_0: 8315221742812560546
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

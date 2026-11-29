@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Cadira_classe_marro_SO_0: 8661150390347153977
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

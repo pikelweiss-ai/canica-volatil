@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Barana_V_0: -906028889056146447
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

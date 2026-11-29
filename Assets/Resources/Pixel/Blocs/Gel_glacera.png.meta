@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Gel_glacera_0: 2665929058782299088
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Aigua_profunda_0: -9204612941328070096
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

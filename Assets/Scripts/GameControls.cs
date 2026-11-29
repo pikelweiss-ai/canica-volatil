@@ -11,6 +11,19 @@ public static class GameControls
     public static bool Editing;
     public static bool PauseMenuOpen { get; set; }
     public static bool Blocked => Editing || PauseMenuOpen || TypingGuard.CapturedInput || NetCoop.GroupPaused;
+
+    // v1.7: «deixen de respondre els controls» (24/11). La causa no s'ha reproduït. Si el joc continua
+    // bloquejat mentre intentes caminar i NO hi ha cap finestra que ho justifique, es desbloqueja i queda al registre.
+    public static int Rescues { get; private set; }
+    public static bool RescueOrphanBlock()
+    {
+        bool rescued = false;
+        if (Editing && !ShopUI.IsOpen && !AmuletUI.HoldsInput && Object.FindFirstObjectByType<MobileHelpUI>() == null && Time.timeScale > 0f)
+        { Editing = false; rescued = true; Debug.LogWarning("Canica: controls recuperats (bloqueig d'edició sense cap finestra oberta)"); }
+        if (TypingGuard.ReleaseHidden()) { rescued = true; Debug.LogWarning("Canica: controls recuperats (un camp de text amagat tenia el teclat)"); }
+        if (rescued) Rescues++;
+        return rescued;
+    }
     public static bool ChatMouse
     {
         get => PlayerPrefs.GetInt("Controls_ChatMouse", 1) != 0;

@@ -95,6 +95,20 @@ public partial class DungeonGenerator : MonoBehaviour
 
     // ------------------------------------------------------------------ Generació
 
+    // v1.7: l'ordre dels temes canvia entre partides sense trencar la dificultat: la primera planta és sempre
+    // la mateixa i, després, cada parella veïna (2-3, 4-5, 6-7) pot intercanviar-se segons la llavor.
+    public static bool ShuffleThemes = true;
+    public static int ThemeIndex(int floorNumber, int seedValue, int count)
+    {
+        int index = (floorNumber - 1) % count;
+        if (!ShuffleThemes || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-canicaBot") >= 0) return index;
+        if (index == 0 || (count % 2 == 0 && index == count - 1)) return index;
+        int pair = (index - 1) / 2;
+        bool swapped = ((((uint)seedValue * 2654435761u) >> (8 + pair)) & 1u) != 0;
+        if (!swapped) return index;
+        return index % 2 == 1 ? index + 1 : index - 1;
+    }
+
     void Awake()
     {
         Instance = this;
@@ -109,7 +123,8 @@ public partial class DungeonGenerator : MonoBehaviour
         int netSeed = NetSession.Active && NetSession.Instance.Seed != 0 ? NetSession.Instance.Seed + RunState.Floor * 7919 : 0;
         if (RunState.Seed == 0) RunState.Seed = seed != 0 ? seed : System.Environment.TickCount | 1;
         rng = new System.Random(netSeed != 0 ? netSeed : unchecked(RunState.Seed + (RunState.Floor - 1) * 7919));
-        Theme = themes != null && themes.Length > 0 ? themes[(RunState.Floor - 1) % themes.Length] : null;
+        int orderSeed = NetSession.Active && NetSession.Instance.Seed != 0 ? NetSession.Instance.Seed : RunState.Seed;
+        Theme = themes != null && themes.Length > 0 ? themes[ThemeIndex(RunState.Floor, orderSeed, themes.Length)] : null;
         SelectedBoss = Theme != null && Theme.boss != null ? Theme.boss : bossPrefab;
         if (Theme != null && Theme.bossVariants != null && Theme.bossVariants.Length > 0)
         {
@@ -154,7 +169,31 @@ public partial class DungeonGenerator : MonoBehaviour
         CurrentRoom = RunState.ArrivalDirection < 0 ? Rooms.Find(r => r.type == RoomType.Boss) : start;
 
         ui = DungeonUI.Create(this);
+        StartCoroutine(LateJoinChests(start));
     }
+
+    // v1.7: un cofre més a l'entrada del pis per cada jugador nou que s'ha unit al pis anterior
+    System.Collections.IEnumerator LateJoinChests(Room start)
+    {
+        yield return null; yield return null; // després que l'online haja buidat l'estat de l'escena anterior
+        int owed = NetCoop.TakeLateChests();
+        var offsets = new[] { new Vector2Int(-2, 1), new Vector2Int(2, 1), new Vector2Int(-2, -1), new Vector2Int(2, -1),
+            new Vector2Int(0, 2), new Vector2Int(0, -2), new Vector2Int(-3, 0), new Vector2Int(3, 0) };
+        int placed = 0;
+        foreach (var offset in offsets)
+        {
+            if (placed >= owed) break;
+            var cell = start.Center + offset;
+            if (!floor.Contains(cell) || solid.Contains(cell) || reserved.Contains(cell) || floorChests.ContainsKey(cell)) continue;
+            SpawnChest(ChestRarity.Rar, cell);
+            if (!floorChests.ContainsKey(cell)) continue;
+            NetCoop.ChestSpawned((int)ChestRarity.Rar, cell);
+            LateChestCells.Add(cell);
+            placed++;
+        }
+        if (placed > 0) NetToast.Show(placed == 1 ? "Cofre de benvinguda: algú nou s'ha unit!" : placed + " cofres de benvinguda pels nous jugadors!", 4f);
+    }
+    public readonly System.Collections.Generic.List<Vector2Int> LateChestCells = new System.Collections.Generic.List<Vector2Int>();
 
     // Cert quan es juga un mapa creat al Creador (PROVAR o un mapa guardat): la UI no mostra «Pis 1 · Cova» i posa el botó de tornar a l'editor.
     public bool IsCustomMap { get; private set; }
@@ -174,8 +213,9 @@ public partial class DungeonGenerator : MonoBehaviour
         var all = data.layers.ground.Concat(data.layers.objects).Concat(data.layers.overlay).ToArray();
         var cellsByPosition = MapAutoTile160.Index(all);
         PaintMapLayer(data.layers.ground, cellsByPosition, false, partialHitboxes.transform);
-        PaintMapLayer(data.layers.objects, cellsByPosition, false, partialHitboxes.transform);
+        PaintMapLayer(data.layers.objects, cellsByPosition, false, partialHitboxes.transform, true);
         PaintMapLayer(data.layers.overlay, cellsByPosition, true, partialHitboxes.transform);
+        FloorUnderWater();
         for (int y = 0; y < data.height; y++)
             for (int x = 0; x < data.width; x++) floor.Add(new Vector2Int(x, y));
         ground.CompressBounds(); walls.CompressBounds();
@@ -212,28 +252,48 @@ public partial class DungeonGenerator : MonoBehaviour
         runtime.Initialize(data, this);
     }
 
-    void PaintMapLayer(MapCell[] cells, MapAutoTile160.CellIndex cellsByPosition, bool forceOverPlayer, Transform partialHitboxes)
+    void PaintMapLayer(MapCell[] cells, MapAutoTile160.CellIndex cellsByPosition, bool forceOverPlayer, Transform partialHitboxes, bool objectLayer = false)
     {
+        bool pvp = PvpMap;
         foreach (var source in cells)
         {
             var cell = MapAutoTile160.Resolve(source, cellsByPosition);
             var block = BlockCatalog.Instance.blocks.FirstOrDefault(b => b != null && b.id == cell.blockId);
             if (block == null || block.sprite == null) continue;
-            bool isLiquid = liquid != null && block.passable &&
+            bool solidCell = MapCell.Solid(cell, block), asFloor = cell.mode == MapCell.Floor;
+            bool isLiquid = liquid != null && block.passable && !solidCell &&
                 (block.damage > 0 || block.displayName.StartsWith("Aigua", System.StringComparison.OrdinalIgnoreCase));
             Tile tile = isLiquid && block.damage > 0 ? ScriptableObject.CreateInstance<DamageTile>() :
                 ScriptableObject.CreateInstance<Tile>();
             if (tile is DamageTile hazard) hazard.damage = Mathf.CeilToInt(block.damage);
             tile.name = "Mapa prova " + cell.blockId;
             tile.sprite = cell.resolvedSprite != null ? cell.resolvedSprite : block.sprite;
-            tile.colliderType = !block.passable && block.fullBlock ? Tile.ColliderType.Grid : Tile.ColliderType.None;
+            if (pvp && block.id == "Terres/Rajola_blava") tile.sprite = Resources.Load<Sprite>("Pixel/PvpTerres/CatifaBlava") ?? tile.sprite; // base blava: catifa, no es confon amb l'aigua
+            tile.sprite = MapAutoTile160.FitBlock(tile.sprite);
+            bool pvpObstacle = pvp && solidCell && cell.mode != MapCell.Wall;
+            var pvpShape = pvpObstacle ? WallLook.Measure(tile.sprite) : default;
+            bool pvpPartial = pvpObstacle && !pvpShape.IsWall;
+            tile.colliderType = solidCell && !pvpPartial && (block.fullBlock || pvp || cell.mode == MapCell.Wall)
+                ? Tile.ColliderType.Grid : Tile.ColliderType.None;
             tile.transform = Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0, 0, -90 * cell.rot), new Vector3(cell.flip ? -1 : 1, 1, 1));
             tile.flags = TileFlags.None;
             var pos = new Vector3Int(cell.x, cell.y, 0);
+            float grow = 1f;
+            if (pvpPartial)
+            {
+                grow = Mathf.Clamp(14f / Mathf.Max(pvpShape.box.width, pvpShape.box.height), 1f, 1.5f);
+                tile.transform = Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0, 0, -90 * cell.rot), new Vector3(cell.flip ? -grow : grow, grow, 1));
+            }
             Tilemap destination = isLiquid ? liquid :
-                (!block.passable || forceOverPlayer || block.layer == BlockData.DrawLayer.OverPlayer ? walls : ground);
-            destination.SetTile(pos, tile);
-            if (isLiquid && !ground.HasTile(pos))
+                pvp && !solidCell && !asFloor && block.id.StartsWith("Vegetacio/Seto") ? BushLayer(pos) :
+                asFloor ? ground :
+                (solidCell || forceOverPlayer || block.layer == BlockData.DrawLayer.OverPlayer ? walls :
+                 objectLayer ? DecorLayer() : ground);
+            // Als mapes PvP l'aigua es veu amb els dibuixos originals (es travessa a poc a poc, com sempre)
+            bool originalArt = pvp && isLiquid && block.damage <= 0 && block.id.StartsWith("Natura/Aigua") && OriginalWater() != null;
+            destination.SetTile(pos, originalArt ? (TileBase)originalWater : tile);
+            if (originalArt) waterCells.Add(pos);
+            else if (isLiquid && !ground.HasTile(pos))
             {
                 if (customLiquidFloor == null)
                 {
@@ -242,18 +302,32 @@ public partial class DungeonGenerator : MonoBehaviour
                 }
                 ground.SetTile(pos, customLiquidFloor);
             }
-            if (!block.passable) solid.Add(new Vector2Int(cell.x, cell.y));
-            if (!block.passable && !block.fullBlock && block.hitbox.width > 0f && block.hitbox.height > 0f)
+            if (solidCell) solid.Add(new Vector2Int(cell.x, cell.y));
+            if (pvpPartial || (!pvp && solidCell && cell.mode != MapCell.Wall && !block.fullBlock && block.hitbox.width > 0f && block.hitbox.height > 0f))
             {
-                Rect hitbox = MapAutoTile160.TransformHitbox(block.hitbox, cell.rot, cell.flip);
+                Rect footprint = block.hitbox;
+                if (pvpPartial)
+                {
+                    var box = pvpShape.box;
+                    Vector2 centre = (box.center - new Vector2(8f, 8f)) * (grow / 16f);
+                    Vector2 size = Vector2.Min(new Vector2(box.width, box.height) * (grow / 16f), Vector2.one);
+                    centre = Vector2.Max(-Vector2.one * .5f + size * .5f, Vector2.Min(Vector2.one * .5f - size * .5f, centre));
+                    footprint = new Rect(centre - size * .5f, size);
+                }
+                Rect hitbox = MapAutoTile160.TransformHitbox(footprint, cell.rot, cell.flip);
                 Vector3 center = ground.GetCellCenterWorld(pos);
                 Vector3 localCenter = partialHitboxes.InverseTransformPoint(center);
                 var collider = partialHitboxes.gameObject.AddComponent<BoxCollider2D>();
                 collider.offset = new Vector2(localCenter.x + hitbox.center.x, localCenter.y + hitbox.center.y);
-                collider.size = new Vector2(hitbox.width, hitbox.height);
+                float rounding = pvpPartial ? Mathf.Min(.06f, Mathf.Min(hitbox.width, hitbox.height) * .2f) : 0f;
+                collider.size = hitbox.size - Vector2.one * (2f * rounding);
+                collider.edgeRadius = rounding;
             }
         }
     }
+
+    // Tots els PCs tenen el mateix mapa: la casella dona el mateix número de botiga a tots
+    static int MapShopId(int x, int y) => 1000 + y * 100 + x;
 
     void SpawnMapObjects(MapData data, Room room)
     {
@@ -276,8 +350,12 @@ public partial class DungeonGenerator : MonoBehaviour
                 if (health != null) { room.alive.Add(health); health.currentHealth = health.maxHealth; }
                 enemy.GetComponent<EnemyPathfindingAI>()?.Alert();
             }
-            else if (spawn.kind == "merchant") Shop.Spawn(position, Shop.MerchantKind, RunState.Seed ^ (spawn.x * 73856093) ^ (spawn.y * 19349663));
+            else if (spawn.kind == "merchant") Shop.Spawn(position, Shop.MerchantKind, RunState.Seed ^ (spawn.x * 73856093) ^ (spawn.y * 19349663), MapShopId(spawn.x, spawn.y));
         }
+        // v1.7: el bloc de la màquina expenedora funciona allà on el poses
+        foreach (var cell in data.layers.objects.Concat(data.layers.overlay))
+            if (cell.blockId == "Objectes/Maquina_vending")
+                Shop.Spawn(ground.GetCellCenterWorld(new Vector3Int(cell.x, cell.y, 0)), Shop.VendingKind, RunState.Seed ^ (cell.x * 73856093) ^ (cell.y * 19349663), MapShopId(cell.x, cell.y), true);
         foreach (var chestData in data.chests)
         {
             int rarity = chestData.rarity == "Rar" ? 1 : chestData.rarity == "Epic" ? 2 : chestData.rarity == "Llegendari" ? 3 : 0;
@@ -723,6 +801,8 @@ public partial class DungeonGenerator : MonoBehaviour
             {
                 ChestRarity rarity = TreasureRarity();
                 r.ambushRarity = rarity;
+                // El cofre de l'emboscada és el premi: millor qualitat, i no s'obri fins que la sala està neta
+                if (r.type == RoomType.Emboscada) rarity = (ChestRarity)Mathf.Min(3, (int)rarity + 1);
                 SpawnChest(rarity, r.Center);
                 if (r.type == RoomType.Treasure) SpawnRoomMimic(r);
             }
@@ -840,7 +920,11 @@ public partial class DungeonGenerator : MonoBehaviour
     {
         // El fons de núvols del mapa de proves no pinta res ací: fora de les sales, tot fosc
         GameObject sky = GameObject.Find("Background");
-        if (sky != null) sky.SetActive(false);
+        if (sky != null)
+        {
+            if (PvpMap) SkyFollow.Attach(sky); // v1.7: les arenes PvP floten sobre els núvols del lobby
+            else sky.SetActive(false);
+        }
 
         if (Theme == null) return;
         foreach (Light2D l in FindObjectsByType<Light2D>(FindObjectsSortMode.None))
@@ -1040,15 +1124,14 @@ public partial class DungeonGenerator : MonoBehaviour
         Room r = Rooms[index];
         if (state == 1 && r.type == RoomType.Arena && !r.cleared)
             r.arenaWave = Mathf.Max(r.arenaWave, arenaWave);
-        if (state == 7) { r.ambushTriggered = true; return; }
         if (state >= 3 && state <= 6 && !r.active && !r.cleared) SetWaitingDoors(r, state - 3);
         else if (state == 0 && !r.active && !r.cleared) SetDoors(r, false);
         else if (state == 1 && !r.active && !r.cleared)
         {
             r.active = true;
-            r.ambushTriggered = true;
             SetDoors(r, true);
             ShowProgressionBanner(r);
+            AnnounceAmbush(r);
             if (r.type == RoomType.Boss)
             {
                 GameObject boss = SelectedBoss;
@@ -1115,6 +1198,7 @@ public partial class DungeonGenerator : MonoBehaviour
         SetDoors(r, true);
         NetCoop.RoomChanged(Rooms.IndexOf(r), 1, r.arenaWave);
         if (r.modifier == RoomModifier.Flames) StartCoroutine(RoomFlames(r));
+        AnnounceAmbush(r);
         yield return new WaitForSeconds(0.4f);
 
         if (r.type == RoomType.Boss)
@@ -1166,12 +1250,11 @@ public partial class DungeonGenerator : MonoBehaviour
                 if (w < waves - 1) yield return new WaitForSeconds(0.6f);
             }
             // Recompensa per netejar la sala
-            if (r == ProgressionRoom || r.type == RoomType.Arena || r.type == RoomType.Emboscada || rng.NextDouble() < 0.5)
+            if (r.type != RoomType.Emboscada && (r == ProgressionRoom || r.type == RoomType.Arena || rng.NextDouble() < 0.5))
             {
                 ChestRarity reward = r == ProgressionRoom
                     ? (RunState.Floor >= 5 ? ChestRarity.Epic : ChestRarity.Rar)
                     : RandomRarity();
-                if (r.type == RoomType.Emboscada) reward = (ChestRarity)Mathf.Min(3, (int)r.ambushRarity + 1);
                 if (r.type == RoomType.Arena)
                 {
                     reward = (ChestRarity)Mathf.Max((int)ChestRarity.Rar, (int)reward);

@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Paret_cortina_vidre_0: -2483119731015723216
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

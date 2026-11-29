@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Formigo_0: -6969311170701940619
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

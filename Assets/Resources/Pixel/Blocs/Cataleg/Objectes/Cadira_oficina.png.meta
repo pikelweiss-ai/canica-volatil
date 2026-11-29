@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Cadira_oficina_0: -119931703342362945
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

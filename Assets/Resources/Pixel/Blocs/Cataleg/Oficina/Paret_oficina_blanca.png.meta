@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Paret_oficina_blanca_0: -2491551871326950008
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

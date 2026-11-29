@@ -304,7 +304,7 @@ public class RoomBrowserUI : MonoBehaviour
             var c = b.colors; c.highlightedColor = new Color(1.25f, 1.25f, 1.15f); c.pressedColor = new Color(.8f, .9f, .9f); c.selectedColor = Color.white; b.colors = c;
             var captured = info;
             b.onClick.AddListener(() => ClickRoom(captured));
-            bool joinable = info.phase == RoomPhase.Lobby && !info.Full && info.version == NetProtocol.Version;
+            bool joinable = CanJoin(info);
             Color main = joinable ? UIKit.TextColor : UIKit.Dim;
             UIKit.Cell(row, NetSession.Safe(info.name), 22, 350, 21, TextAlignmentOptions.MidlineLeft, main).fontStyle = FontStyles.Bold;
             UIKit.Cell(row, NetSession.Safe(info.hostName), 386, 195, 19, TextAlignmentOptions.MidlineLeft, joinable ? UIKit.Muted : UIKit.Dim);
@@ -347,10 +347,14 @@ public class RoomBrowserUI : MonoBehaviour
             "<color=#8AA4A8>Jugadors</color>  " + s.players + " de " + s.maxPlayers + "\n" +
             "<color=#8AA4A8>Accés</color>  " + (s.hasPassword ? "<color=#EBB347>amb contrasenya</color>" : "obert") + "\n" +
             "<color=#8AA4A8>Xarxa</color>  " + (s.viaCloud ? "Internet · sense IP" : s.viaRelay ? "Internet · servidor" : "LAN · " + s.address);
-        bool ok = s.phase == RoomPhase.Lobby && !s.Full && s.version == NetProtocol.Version;
+        bool ok = CanJoin(s);
         joinSelected.SetInteractable(ok);
-        joinSelected.SetLabel(ok ? "ENTRAR A LA SALA" : s.Full ? "SALA PLENA" : s.version != NetProtocol.Version ? "ALTRA VERSIÓ" : "JA HAN COMENÇAT");
+        joinSelected.SetLabel(ok ? (s.phase == RoomPhase.InGame ? "DEMANAR ENTRAR" : "ENTRAR A LA SALA") : s.Full ? "SALA PLENA" : s.version != NetProtocol.Version ? "ALTRA VERSIÓ" : "JA HAN COMENÇAT");
     }
+
+    // v1.7: també es pot entrar amb la partida començada (menys en PvP); l'amfitrió ho autoritza
+    static bool CanJoin(RoomInfo r) => !r.Full && r.version == NetProtocol.Version &&
+        (r.phase == RoomPhase.Lobby || (r.phase == RoomPhase.InGame && !RoomModes.IsPvp(r.mode)));
 
     // =====================================================================
     //  ENTRAR
@@ -430,6 +434,9 @@ public class RoomBrowserUI : MonoBehaviour
         foreach (var savedName in MapStore.List())
             if (MapStore.Load(savedName, out var savedData, out _))
                 mapChoices.Add((savedName, RoomMode.CustomMap, savedName, savedData));
+        // v1.7: modes PvP (al final: el codi de dalt compta amb l'ordre dels primers)
+        foreach (var pvp in new[] { RoomMode.BattleRoyale, RoomMode.Nexus, RoomMode.Flag })
+            mapChoices.Add(("PvP · " + RoomModes.Short(pvp), pvp, null, null));
         int selectedMap = currentMap != null ? 2 : 0;
         if (currentMap == null && !string.IsNullOrEmpty(customMapName))
         {
@@ -443,7 +450,10 @@ public class RoomBrowserUI : MonoBehaviour
             s.mode = choice.mode; s.customMapName = choice.savedName; s.customMapData = choice.data; s.customMapCode = null;
             mapChoiceLabel.text = choice.label;
             modeHelp.text = choice.mode == RoomMode.Dungeon ? "Masmorra procedural amb una llavor compartida." :
-                choice.mode == RoomMode.FreeMap ? "Escena de proves inclosa en el joc." : "El mapa seleccionat s'envia als companys en començar.";
+                choice.mode == RoomMode.FreeMap ? "Escena de proves inclosa en el joc." :
+                choice.mode == RoomMode.BattleRoyale ? "Tots contra tots, 100 de vida, armes a terra i zona que es tanca." :
+                choice.mode == RoomMode.Nexus ? "Dos equips. Guanya qui destrueix el nexe rival." :
+                choice.mode == RoomMode.Flag ? "Dos equips. Guanya qui captura 3 banderes." : "El mapa seleccionat s'envia als companys en començar.";
         }
         var panel = Modal(820, 770);
         UIKit.Text(panel, "CREAR SALA", new Vector2(0, 335), new Vector2(700, 56), 38, TextAlignmentOptions.Center, UIKit.Gold);

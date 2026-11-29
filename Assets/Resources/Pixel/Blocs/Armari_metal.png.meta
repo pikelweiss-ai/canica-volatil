@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Armari_metal_0: -4450921807433642913
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

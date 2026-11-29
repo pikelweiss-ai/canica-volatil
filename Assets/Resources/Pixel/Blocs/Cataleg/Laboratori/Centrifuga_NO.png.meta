@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Centrifuga_NO_0: -6227262068552223849
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

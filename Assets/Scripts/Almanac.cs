@@ -321,7 +321,7 @@ public class AlmanacUI : MonoBehaviour
     {
         var values = System.Enum.GetValues(typeof(ChestRarity)).Cast<ChestRarity>()
             .Where(value => value != ChestRarity.PocComu || tab == Tab.Weapons).ToArray();
-        string Name(ChestRarity value) => value == ChestRarity.PocComu ? "Poc comú" : CosmeticStore.QualityName(value);
+        string Name(ChestRarity value) => CosmeticStore.QualityName(value);
         ShowFilter("Qualitat", values.Select(Name), choice =>
         {
             rarity = string.IsNullOrEmpty(choice) ? null : (ChestRarity?)values.First(value => Name(value) == choice);
@@ -343,7 +343,7 @@ public class AlmanacUI : MonoBehaviour
         page = selected = 0;
         familyButton.SetLabel(string.IsNullOrEmpty(family) ? "Família" : family);
         themeButton.SetLabel(string.IsNullOrEmpty(theme) ? "Tema" : theme);
-        rarityButton.SetLabel(rarity.HasValue ? (rarity == ChestRarity.PocComu ? "Poc comú" : CosmeticStore.QualityName(rarity.Value)) : "Qualitat");
+        rarityButton.SetLabel(rarity.HasValue ? CosmeticStore.QualityName(rarity.Value) : "Qualitat");
         RenderPage();
     }
 

@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 //  Cofres  : el primer que l'obri se l'emporta; per a la resta queda obert.
 //  Bales   : cada tret es reprodueix als altres PCs com a bala "cosmetica" (no fa mal, nomes es veu).
 //  Caure   : si caus, esperes; quan netegen la sala tornes. Si cauen tots, es torna a començar.
-public static class NetCoop
+public static partial class NetCoop
 {
     static NetSession S => NetSession.Instance;
     public static bool Online => NetSession.Active && S.LocalId > 0;
@@ -57,7 +57,7 @@ public static class NetCoop
     public static void RefreshGroupPause()
     {
         if (!IsHost || S.Room.phase != RoomPhase.InGame) return;
-        bool allPaused = pauseVotes.Contains(S.LocalId) || (S.Players.Count > 0 && pauseVotes.Count == S.Players.Count);
+        bool allPaused = pauseVotes.Contains(S.LocalId) || (S.HumanCount > 0 && pauseVotes.Count == S.HumanCount);
         if (GroupPaused == allPaused) return;
         GroupPaused = allPaused;
         S.SendAll(NetProtocol.Frame(Msg.PauseState, w => { w.Write(Token); w.Write(allPaused); }));
@@ -84,7 +84,7 @@ public static class NetCoop
     public static void OnSceneLoaded()
     {
         enemies.Clear(); templates.Clear(); roomStates.Clear(); openedChests.Clear(); pendingChests.Clear();
-        extraChests.Clear(); portalCell = null; pendingSpawns.Clear(); downedLocal = null;
+        extraChests.Clear(); portalCell = null; pendingSpawns.Clear(); downedLocal = null; lateSpawn = false;
         NetShared.Reset();
         creativeAllowed.Clear();
         pauseVotes.Clear();
@@ -122,7 +122,27 @@ public static class NetCoop
         go.transform.position = position;
         var visual = go.AddComponent<TurretUnit>();
         visual.VisualOwner = owner;
-        visual.Setup(weapon, null, Mathf.Max(3f, weapon.specialValue));
+        visual.Setup(weapon, null);
+    }
+
+    // v1.7: l'amfitrió diu quants cors li queden a la torreta de cada jugador
+    public static void TurretHealthChanged(TurretUnit turret)
+    {
+        if (!IsHost || turret == null) return;
+        int owner = turret.VisualOwner == 0 ? S.LocalId : turret.VisualOwner, health = turret.Health;
+        S.SendAll(NetProtocol.Frame(Msg.TurretHp, w => { w.Write(Token); w.Write(owner); w.Write(health); }));
+    }
+
+    static void ApplyTurretHealth(int owner, int health)
+    {
+        int wanted = owner == S.LocalId ? 0 : owner;
+        for (int i = TurretUnit.All.Count - 1; i >= 0; i--)
+        {
+            var turret = TurretUnit.All[i];
+            if (turret.VisualOwner != wanted) continue;
+            turret.SetHealth(health);
+            if (health <= 0) turret.Expire();
+        }
     }
 
     static byte[] MineSpawnFrame(int owner, int id, string weapon, Vector2 position) =>
@@ -297,6 +317,12 @@ public static class NetCoop
             float d = ((Vector2)av.transform.position - from).sqrMagnitude;
             if (d < bestD) { bestD = d; best = av.transform; }
         }
+        // v1.7: les torretes també són objectiu dels enemics
+        foreach (var turret in TurretUnit.All)
+        {
+            float d = ((Vector2)turret.transform.position - from).sqrMagnitude;
+            if (d < bestD) { bestD = d; best = turret.transform; }
+        }
         return best;
     }
 
@@ -304,6 +330,8 @@ public static class NetCoop
     public static void DamagePlayer(Transform target, int damage, int mimic = 0)
     {
         if (target == null || GroupPaused) return;
+        var turret = target.GetComponent<TurretUnit>();
+        if (turret != null) { turret.Hit(); return; }
         var ph = target.GetComponent<PlayerHealth>();
         if (ph != null) { ApplyPlayerDamage(ph, damage, mimic); return; }
         var av = target.GetComponent<RemoteAvatar>();
@@ -462,7 +490,7 @@ public static class NetCoop
     // El jugador acaba d'obrir un cofre. Retorna true si NO s'ha d'obrir ara (cal esperar l'amfitrio o ja estava agafat)
     public static bool InterceptChestOpen(Chest c)
     {
-        if (c == null || !DungeonGenerator.CanInteractAt(c.transform.position)) return true;
+        if (c == null || !c.CanOpenNow) return true;
         if (!Online) return false;
         int key = ChestKey(c);
         if (IsHost)
@@ -477,6 +505,16 @@ public static class NetCoop
     }
 
     // Portal: tots passen de pis alhora
+    internal static bool OpenChestForBot(Chest chest, Vector2 position, int id, System.Func<WeaponData, WeaponData> swap)
+    {
+        if (!IsHost || chest == null || chest.IsOpen || !chest.CanOpenNow) return false;
+        int key = ChestKey(chest);
+        if (!openedChests.Add(key)) return false;
+        chest.OpenAsAuthority(position, id, swap);
+        S.SendAll(NetProtocol.Frame(Msg.ChestOpened, w => { w.Write(Token); w.Write(key); }));
+        return true;
+    }
+
     public static void RestoreOpenedChest(Chest chest)
     {
         chest.NetMarkOpened();
@@ -553,6 +591,7 @@ public static class NetCoop
 
     public static void PlayerLeft(int id)
     {
+        if (PvpMatch.Instance != null) PvpMatch.Instance.PlayerLeft(id);
         downed.Remove(id);
         deathInfo.Remove(id);
         pauseVotes.Remove(id);
@@ -591,6 +630,7 @@ public static class NetCoop
     {
         if (downedLocal == null) return;
         Spectate.Stop();
+        if (lateSpawn) { lateSpawn = false; MoveNextToTeammate(downedLocal.transform); }
         downedLocal.Revive();
         downedLocal = null;
         NetToast.Show("Has tornat! Ànims!", 2f);
@@ -603,6 +643,7 @@ public static class NetCoop
     {
         if (!Online || weapon == null) return;
         int from = S.LocalId;
+        PvpMatch.Instance?.NoteShot(from);
         S.SendGame(NetProtocol.Frame(Msg.ShotFx, w =>
         {
             w.Write(from); w.Write(Token); w.Write(weapon.name); w.Write(spawn.x); w.Write(spawn.y); w.Write(dir.x); w.Write(dir.y); w.Write(end.x); w.Write(end.y);
@@ -644,8 +685,18 @@ public static class NetCoop
         return null;
     }
 
+    // v1.7: el tret d'un bot, perquè el vegen tots els PCs
+    public static void BotShot(int bot, WeaponData weapon, Vector2 spawn, Vector2 dir, Vector2 end)
+    {
+        if (!IsHost || weapon == null) return;
+        S.SendAll(NetProtocol.Frame(Msg.ShotFx, w =>
+        { w.Write(bot); w.Write(Token); w.Write(weapon.name); w.Write(spawn.x); w.Write(spawn.y); w.Write(dir.x); w.Write(dir.y); w.Write(end.x); w.Write(end.y); }));
+        PlayShot(bot, weapon.name, spawn, dir, end);
+    }
+
     static void PlayShot(int from, string weaponName, Vector2 spawn, Vector2 dir, Vector2 end)
     {
+        PvpMatch.Instance?.NoteShot(from);
         var weapon = Weapon(weaponName); var av = Avatar(from);
         if (weapon == null || av == null) return;
         var body = av.GetComponent<SpriteRenderer>();
@@ -656,6 +707,7 @@ public static class NetCoop
 
     static void PlaySwing(int from, string weaponName, Vector2 aim, bool reverse)
     {
+        PvpMatch.Instance?.NoteShot(from);
         var weapon = Weapon(weaponName); var av = Avatar(from);
         if (weapon == null || av == null) return;
         NetSession.Instance.StartCoroutine(SwingArc(av, weapon, aim, reverse));
@@ -845,7 +897,7 @@ public static class NetCoop
                 if (token != Token) break;
                 int fid = from.id;
                 var c = FindChest(key);
-                if (c == null || !DungeonGenerator.CanInteractAt(c.transform.position)) break;
+                if (c == null || !c.CanOpenNow) break;
                 if (openedChests.Contains(key)) { S.SendTo(fid, NetProtocol.Frame(Msg.ChestOpened, w => { w.Write(token); w.Write(key); })); break; }
                 openedChests.Add(key);
                 Vector3? opener = from != null && S.Players.TryGetValue(fid, out var opening) ? new Vector3(opening.x, opening.y, 0f) : (Vector3?)null;
@@ -882,6 +934,25 @@ public static class NetCoop
             case Msg.PlayerDown:
                 if (r.ReadInt32() == Token) MarkPlayerDown(from.id, r.ReadInt32());
                 break;
+            case Msg.PvpSellReq:
+            {
+                int token = r.ReadInt32(), amount = r.ReadInt32();
+                if (token == Token && PvpMatch.Instance != null) PvpMatch.Instance.ApplySale(from.id, amount);
+                break;
+            }
+            case Msg.PvpHealReq:
+            {
+                int token = r.ReadInt32(); byte points = r.ReadByte(); float seconds = r.ReadSingle(); byte later = r.ReadByte(); float delay = r.ReadSingle();
+                if (token == Token && PvpMatch.Instance != null) PvpMatch.Instance.ApplyHeal(from.id, points, seconds, later, delay);
+                break;
+            }
+            case Msg.PvpHitReq:
+            {
+                int token = r.ReadInt32(), target = r.ReadInt32(), damage = r.ReadInt32();
+                bool poison = r.ReadBoolean();
+                if (token == Token && PvpMatch.Instance != null) PvpMatch.Instance.ApplyHit(from.id, target, damage, poison);
+                break;
+            }
             default: NetShared.OnHost(from, type, r); break;
             case Msg.PortalReq:
             {
@@ -907,6 +978,7 @@ public static class NetCoop
                 if (portalCell.HasValue) { var pc = portalCell.Value; S.SendTo(fid, NetProtocol.Frame(Msg.PortalSpawn, w => { w.Write(token); w.Write(pc.x); w.Write(pc.y); })); }
                 foreach (var h in enemies.Values) if (h != null && !h.IsDead) S.SendTo(fid, SpawnFrame(h));
                 NetShared.Resync(fid);
+                S.LateArrivalReady(fid);
                 break;
             }
         }
@@ -997,6 +1069,23 @@ public static class NetCoop
                 var weapon = Weapon(r.ReadString());
                 var position = new Vector2(r.ReadSingle(), r.ReadSingle());
                 if (token == Token) ShowTurret(owner, weapon, position);
+                break;
+            }
+            case Msg.PvpState:
+                if (PvpMatch.Instance != null) PvpMatch.Instance.ReadState(r);
+                break;
+            case Msg.PvpHurt:
+            {
+                int token = r.ReadInt32();
+                var position = new Vector2(r.ReadSingle(), r.ReadSingle());
+                int dealt = r.ReadByte();
+                if (token == Token && PvpMatch.Active) PvpMatch.ShowPoisonNumber(position, dealt);
+                break;
+            }
+            case Msg.TurretHp:
+            {
+                int token = r.ReadInt32(), owner = r.ReadInt32(), health = r.ReadInt32();
+                if (token == Token) ApplyTurretHealth(owner, health);
                 break;
             }
             case Msg.MineSpawnFx:

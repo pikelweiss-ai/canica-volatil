@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Nenufar_0: -7905340146429761662
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

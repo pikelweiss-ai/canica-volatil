@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Tanc_mostra_verd_centre_0: -6250061491772989292
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

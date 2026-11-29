@@ -1,0 +1,142 @@
+# Idiomes del joc: valencià <TAB> castellà <TAB> anglés <TAB> hebreu. {0} i {1} = noms o números.
+# Menú principal
+JUGAR	JUGAR	PLAY	שחק
+Masmorra, mapes i creador	Mazmorra, mapas y creador	Dungeon, maps and creator	מבוך, מפות ויוצר
+MULTIJUGADOR	MULTIJUGADOR	MULTIPLAYER	רב משתתפים
+Cooperatiu i PvP en línia o en xarxa local	Cooperativo y PvP en línea o en red local	Co-op and PvP online or on LAN	שיתופי ו-PvP ברשת
+PERSONALITZAR	PERSONALIZAR	CUSTOMIZE	התאמה אישית
+Skins, barrets i esteles	Skins, sombreros y estelas	Skins, hats and trails	סקינים, כובעים ושובלים
+ALMANAC	ALMANAQUE	ALMANAC	אלמנך
+Armes, enemics i blocs	Armas, enemigos y bloques	Weapons, enemies and blocks	נשקים, אויבים ובלוקים
+AJUSTOS	AJUSTES	SETTINGS	הגדרות
+So i pantalla	Sonido y pantalla	Sound and display	שמע ומסך
+CONTROLS	CONTROLES	CONTROLS	שליטה
+Tecles i ratolí	Teclas y ratón	Keys and mouse	מקשים ועכבר
+NOVETATS	NOVEDADES	NEWS	חדשות
+NOU	NUEVO	NEW	חדש
+IDIOMA	IDIOMA	LANGUAGE	שפה
+EIXIR	SALIR	QUIT	יציאה
+# Triar partida
+TRIA LA TEUA EXPEDICIÓ	ELIGE TU EXPEDICIÓN	CHOOSE YOUR EXPEDITION	בחר את המסע שלך
+JUGAR MAPA GUARDAT	JUGAR MAPA GUARDADO	PLAY SAVED MAP	שחק מפה שמורה
+IMPORTAR CODI I JUGAR	IMPORTAR CÓDIGO Y JUGAR	IMPORT CODE AND PLAY	ייבא קוד ושחק
+TORNAR	VOLVER	BACK	חזרה
+Masmorra	Mazmorra	Dungeon	מבוך
+Tresors, trampes i bosses.	Tesoros, trampas y jefes.	Treasure, traps and bosses.	אוצרות, מלכודות ובוסים
+JUGAR EN SOLITARI	JUGAR EN SOLITARIO	PLAY SOLO	שחק לבד
+Mapa de proves	Mapa de pruebas	Test map	מפת ניסיון
+Practica el moviment i la punteria.	Practica el movimiento y la puntería.	Practise moving and aiming.	תרגל תנועה וכיוון
+PRACTICAR	PRACTICAR	PRACTISE	תרגול
+Per codi, LAN o Internet.	Por código, LAN o Internet.	By code, LAN or Internet.	לפי קוד, LAN או אינטרנט
+VEURE SALES	VER SALAS	SEE ROOMS	הצג חדרים
+CREADOR	CREADOR	CREATOR	יוצר
+Creador	Creador	Creator	יוצר
+Dibuixa i guarda els teus mapes.	Dibuja y guarda tus mapas.	Draw and save your own maps.	צייר ושמור מפות
+OBRIR EDITOR	ABRIR EDITOR	OPEN EDITOR	פתח עורך
+TANCAR	CERRAR	CLOSE	סגור
+CANCEL·LAR	CANCELAR	CANCEL	ביטול
+D'ACORD	DE ACUERDO	OK	אישור
+FET	HECHO	DONE	בוצע
+Fet	Hecho	Done	בוצע
+ENTRAR	ENTRAR	JOIN	כניסה
+ONLINE	ONLINE	ONLINE	ברשת
+JUGAR MAPA	JUGAR MAPA	PLAY MAP	שחק מפה
+JUGAR UN MAPA GUARDAT	JUGAR UN MAPA GUARDADO	PLAY A SAVED MAP	שחק מפה שמורה
+IMPORTAR UN MAPA PER CODI	IMPORTAR UN MAPA POR CÓDIGO	IMPORT A MAP BY CODE	ייבא מפה לפי קוד
+# Ajustos i pausa
+PARTIDA	PARTIDA	GAME	משחק
+PANTALLA	PANTALLA	DISPLAY	מסך
+INTERFÍCIE	INTERFAZ	INTERFACE	ממשק
+OPCIONS	OPCIONES	OPTIONS	אפשרויות
+Mida del mapa	Tamaño del mapa	Map size	גודל המפה
+Abast del mapa	Alcance del mapa	Map range	טווח המפה
+Volum total	Volumen total	Master volume	עוצמה כללית
+Armes	Armas	Weapons	נשקים
+Enemics	Enemigos	Enemies	אויבים
+Efectes i objectes	Efectos y objetos	Effects and items	אפקטים וחפצים
+Música i ambient	Música y ambiente	Music and ambience	מוזיקה ואווירה
+Tremolor de càmera	Temblor de cámara	Camera shake	רעידת מצלמה
+Seguiment suau de càmera	Seguimiento suave de cámara	Smooth camera follow	מעקב מצלמה חלק
+OBRIR CONTROLS	ABRIR CONTROLES	OPEN CONTROLS	פתח שליטה
+APLICAR RESOLUCIÓ	APLICAR RESOLUCIÓN	APPLY RESOLUTION	החל רזולוציה
+SENSE LÍMIT	SIN LÍMITE	NO LIMIT	ללא הגבלה
+POSICIONS ORIGINALS	POSICIONES ORIGINALES	RESET POSITIONS	איפוס מיקומים
+Els canvis es guarden automàticament.	Los cambios se guardan automáticamente.	Changes are saved automatically.	השינויים נשמרים אוטומטית
+Restablir	Restablecer	Reset	איפוס
+Pausa	Pausa	Pause	השהיה
+PARTIDA EN PAUSA	PARTIDA EN PAUSA	GAME PAUSED	המשחק מושהה
+Continuar	Continuar	Resume	המשך
+Ajustos	Ajustes	Settings	הגדרות
+Controls	Controles	Controls	שליטה
+Eixir al menú principal	Salir al menú principal	Quit to main menu	חזרה לתפריט הראשי
+L’AMFITRIÓ HA PAUSAT LA PARTIDA	EL ANFITRIÓN HA PAUSADO LA PARTIDA	THE HOST PAUSED THE GAME	המארח השהה את המשחק
+# Sales
+SALES ONLINE	SALAS ONLINE	ONLINE ROOMS	חדרים ברשת
+Crea una sala o tria'n una: per Internet, sense IPs ni ports	Crea una sala o elige una: por Internet, sin IPs ni puertos	Create or pick a room: over the Internet, no IPs or ports	צור חדר או בחר אחד
+EL TEU NOM	TU NOMBRE	YOUR NAME	השם שלך
+INTERNET · PÚBLIQUES	INTERNET · PÚBLICAS	INTERNET · PUBLIC	אינטרנט · ציבוריים
+XARXA LOCAL · LAN	RED LOCAL · LAN	LOCAL NETWORK · LAN	רשת מקומית · LAN
+ACTUALITZA	ACTUALIZAR	REFRESH	רענון
+NOMÉS AMB LLOC	SOLO CON SITIO	WITH FREE SLOTS	רק עם מקום
+NOMÉS SENSE CONTRASENYA	SOLO SIN CONTRASEÑA	NO PASSWORD ONLY	ללא סיסמה בלבד
+NOM DE LA SALA	NOMBRE DE LA SALA	ROOM NAME	שם החדר
+AMFITRIÓ	ANFITRIÓN	HOST	מארח
+MODE	MODO	MODE	מצב
+JUGADORS	JUGADORES	PLAYERS	שחקנים
+ESTAT	ESTADO	STATUS	מצב החדר
+UNIR-SE AMB CODI	UNIRSE CON CÓDIGO	JOIN BY CODE	הצטרף עם קוד
+CREAR SALA	CREAR SALA	CREATE ROOM	צור חדר
+ENTRAR A LA SALA	ENTRAR EN LA SALA	JOIN ROOM	היכנס לחדר
+DEMANAR ENTRAR	PEDIR ENTRAR	ASK TO JOIN	בקש להצטרף
+SALA PLENA	SALA LLENA	ROOM FULL	החדר מלא
+ALTRA VERSIÓ	OTRA VERSIÓN	OTHER VERSION	גרסה אחרת
+JA HAN COMENÇAT	YA HAN EMPEZADO	ALREADY STARTED	כבר התחיל
+Tria una sala	Elige una sala	Pick a room	בחר חדר
+MAPA DE PARTIDA	MAPA DE LA PARTIDA	GAME MAP	מפת המשחק
+JUGADORS MÀXIMS	JUGADORES MÁXIMOS	MAX PLAYERS	מקסימום שחקנים
+VISIBILITAT	VISIBILIDAD	VISIBILITY	נראות
+PÚBLICA	PÚBLICA	PUBLIC	ציבורי
+PRIVADA	PRIVADA	PRIVATE	פרטי
+CONTRASENYA	CONTRASEÑA	PASSWORD	סיסמה
+XARXA	RED	NETWORK	רשת
+XARXA LOCAL	RED LOCAL	LOCAL NETWORK	רשת מקומית
+INTERNET	INTERNET	INTERNET	אינטרנט
+MÈTODE	MÉTODO	METHOD	שיטה
+Masmorra procedural	Mazmorra procedural	Random dungeon	מבוך אקראי
+Masmorra procedural amb una llavor compartida.	Mazmorra procedural con una semilla compartida.	Random dungeon with a shared seed.	מבוך אקראי משותף
+Tots contra tots, 100 de vida, armes a terra i zona que es tanca.	Todos contra todos, 100 de vida, armas en el suelo y zona que se cierra.	Free for all, 100 health, floor loot and a shrinking zone.	כולם נגד כולם, 100 חיים ואזור שמתכווץ
+Dos equips. Guanya qui destrueix el nexe rival.	Dos equipos. Gana quien destruye el nexo rival.	Two teams. Destroy the enemy core to win.	שתי קבוצות. השמידו את ליבת היריב
+Dos equips. Guanya qui captura 3 banderes.	Dos equipos. Gana quien captura 3 banderas.	Two teams. Capture 3 flags to win.	שתי קבוצות. תפסו 3 דגלים
+CODI	CÓDIGO	CODE	קוד
+COPIAR	COPIAR	COPY	העתק
+COPIAR IP	COPIAR IP	COPY IP	העתק IP
+COPIAR CODI	COPIAR CÓDIGO	COPY CODE	העתק קוד
+MODE DE JOC	MODO DE JUEGO	GAME MODE	מצב משחק
+MASMORRA	MAZMORRA	DUNGEON	מבוך
+MAPA LLIURE	MAPA LIBRE	FREE MAP	מפה חופשית
+MAPA CREAT	MAPA CREADO	CUSTOM MAP	מפה מותאמת
+BATTLE ROYALE	BATTLE ROYALE	BATTLE ROYALE	באטל רויאל
+NEXE	NEXO	CORE	ליבה
+BANDERA	BANDERA	FLAG	דגל
+DESTRUIR EL NEXE	DESTRUIR EL NEXO	DESTROY THE CORE	השמדת הליבה
+ATRAPA LA BANDERA	ATRAPA LA BANDERA	CAPTURE THE FLAG	תפוס את הדגל
+EIXIR DE LA SALA	SALIR DE LA SALA	LEAVE ROOM	צא מהחדר
+ESTIC LLEST	ESTOY LISTO	I'M READY	אני מוכן
+JA NO ESTIC LLEST	YA NO ESTOY LISTO	NOT READY	לא מוכן
+ATURAR	PARAR	STOP	עצור
+COMENÇAR (SOLO)	EMPEZAR (SOLO)	START (SOLO)	התחל לבד
+COMENÇAR PARTIDA	EMPEZAR PARTIDA	START GAME	התחל משחק
+ESPERANT {0}/{1} LLESTOS	ESPERANDO {0}/{1} LISTOS	WAITING {0}/{1} READY	ממתין {0}/{1}
+COMENÇANT...	EMPEZANDO...	STARTING...	מתחיל
+ENVIA	ENVIAR	SEND	שלח
+TORNAR TOTS AL LOBBY?	¿VOLVER TODOS AL LOBBY?	SEND EVERYONE TO LOBBY?	להחזיר את כולם ללובי?
+TORNAR AL LOBBY	VOLVER AL LOBBY	BACK TO LOBBY	חזרה ללובי
+# v1.7
+ACCEPTAR (F5)	ACEPTAR (F5)	ACCEPT (F5)	אשר (F5)
+REBUTJAR (F6)	RECHAZAR (F6)	REJECT (F6)	דחה (F6)
+La partida ja ha començat. Esperant que l'amfitrió t'autoritze...	La partida ya ha empezado. Esperando a que el anfitrión te autorice...	The game already started. Waiting for the host to let you in...	המשחק כבר התחיל. ממתין לאישור המארח
+Has entrat a una partida en marxa. Apareixeràs quan s'acabe la sala.	Has entrado en una partida en marcha. Aparecerás cuando acabe la sala.	You joined a running game. You'll spawn when the room is cleared.	הצטרפת למשחק פעיל. תופיע כשהחדר יסתיים
+Escut trencat!	¡Escudo roto!	Shield broken!	המגן נשבר!
+HAS GUANYAT!	¡HAS GANADO!	YOU WIN!	ניצחת!
+EMPAT	EMPATE	DRAW	תיקו
+Guanya {0}	Gana {0}	{0} wins	{0} ניצח

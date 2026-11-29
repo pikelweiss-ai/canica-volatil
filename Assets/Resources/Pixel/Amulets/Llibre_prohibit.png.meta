@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Llibre_prohibit_0: -4975932208881566554
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

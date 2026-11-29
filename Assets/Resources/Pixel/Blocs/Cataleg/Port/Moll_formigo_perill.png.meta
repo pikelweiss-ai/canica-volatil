@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Moll_formigo_perill_0: 1755041617058438475
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -16,7 +16,7 @@ public static class NetShared
     static NetSession S => NetSession.Instance;
     static int Token => NetSession.SceneToken();
 
-    public enum Kind : byte { Coin = 0, Heal = 1, Weapon = 2 }
+    public enum Kind : byte { Coin = 0, Heal = 1, Weapon = 2, Amulet = 3 }
 
     static int nextItem = 1;
     static readonly Dictionary<int, NetItem> items = new Dictionary<int, NetItem>();
@@ -133,6 +133,7 @@ public static class NetShared
             {
                 case Kind.Coin: c = CoinDrop.SpawnAt(from, to); break;
                 case Kind.Heal: { var h = Heal(data); if (h != null) c = HealPickup.Spawn(h, from, to); break; }
+                case Kind.Amulet: if (int.TryParse(data, out int amuletId)) c = AmuletPickup.Spawn((Amulet)amuletId, from, to); break;
                 case Kind.Weapon: { var wd = NetCoop.Weapon(data); if (wd != null) c = ItemPickup.Spawn(wd, from, to, cooldownRemaining: cooldownRemaining, condition: condition); break; }
             }
         }
@@ -308,13 +309,18 @@ public static class NetShared
             case Msg.PickupClaim:
             {
                 int id = r.ReadInt32(); int fid = from.id;
-                if (!items.TryGetValue(id, out var item) || item == null || !taken.Add(id))
+                bool known = items.TryGetValue(id, out var item) && item != null;
+                // v1.7: un amulet l'equipa l'amfitrió; si qui el demana no el pot portar, es queda a terra
+                var dropped = known ? item.GetComponent<AmuletPickup>() : null;
+                if (dropped != null && !taken.Contains(id) && !RunAmulets.CanTake(fid, dropped.amulet)) break;
+                if (!known || !taken.Add(id))
                 {
                     S.SendTo(fid, NetProtocol.Frame(Msg.PickupTaken, w => w.Write(id)));
                     break;
                 }
                 S.SendTo(fid, NetProtocol.Frame(Msg.PickupGrant, w => w.Write(id)));
                 S.SendAllExcept(fid, NetProtocol.Frame(Msg.PickupTaken, w => w.Write(id)));
+                if (dropped != null) RunAmulets.PickUp(fid, dropped.amulet);
                 RemoveItem(id);
                 break;
             }

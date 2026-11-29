@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Mineral_ametista_0: 7404043133110139587
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

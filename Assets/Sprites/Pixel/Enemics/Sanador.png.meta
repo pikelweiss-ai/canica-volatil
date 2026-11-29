@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Sanador_0: 5777399434425375240
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

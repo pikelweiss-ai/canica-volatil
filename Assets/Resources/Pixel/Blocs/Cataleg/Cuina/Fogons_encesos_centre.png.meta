@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Fogons_encesos_centre_0: 8730942347554071508
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

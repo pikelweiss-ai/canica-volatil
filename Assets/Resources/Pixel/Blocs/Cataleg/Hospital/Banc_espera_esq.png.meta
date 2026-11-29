@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Banc_espera_esq_0: -688631926672046389
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

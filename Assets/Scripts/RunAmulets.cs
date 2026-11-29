@@ -32,14 +32,14 @@ public static class RunAmulets
 {
     public const int Slots = 3;
     public enum Action : byte { Choose, Discard, Swap, Glass, Phoenix, PassOffer }
-    const ChestRarity Common = ChestRarity.Comu, Rare = ChestRarity.Rar, Epic = ChestRarity.Epic, Legendary = ChestRarity.Llegendari;
+    const ChestRarity Special = ChestRarity.PocComu, Common = ChestRarity.Comu, Rare = ChestRarity.Rar, Epic = ChestRarity.Epic, Legendary = ChestRarity.Llegendari;
 
     public static readonly AmuletInfo[] Catalog =
     {
-        new(Amulet.GlassShield, "Escut de vidre", "Para un colp cada 15 s.", "Escut_de_vidre", Common),
+        new(Amulet.GlassShield, "Escut de vidre", "Para un colp cada 15 s.", "Escut_de_vidre", Special),
         new(Amulet.Whetstone, "Pedra afiladora", "+1 de mal cada tercer impacte.", "Pedra_afiladora", Common),
-        new(Amulet.Hourglass, "Rellotge de sorra", "−12 % de temps entre atacs, amb un mínim de 0,08 s.", "Rellotge_de_sorra", Common),
-        new(Amulet.Horseshoe, "Ferradura", "+10 % de velocitat.", "Ferradura", Common),
+        new(Amulet.Hourglass, "Rellotge de sorra", "−12 % de temps entre atacs, amb un mínim de 0,08 s.", "Rellotge_de_sorra", Special),
+        new(Amulet.Horseshoe, "Ferradura", "+10 % de velocitat.", "Ferradura", Special),
         new(Amulet.Magnet, "Imant", "Atrau monedes i cures a quatre caselles.", "Imant", Common),
         new(Amulet.StoneHeart, "Cor de pedra", "+1 de vida màxima.", "Cor_de_pedra", Common),
         new(Amulet.HawkEye, "Ull de falcó", "+20 % d’abast i +15 % de camp de visió.", "Ull_de_falco", Rare),
@@ -63,6 +63,7 @@ public static class RunAmulets
         public bool PhoenixUsed;
         public float GlassReady, StarReady;
         internal int Hits, Kills, Coins;
+        internal byte Moves, SeenMoves; // puja cada vegada que es tira o s'arreplega un amulet de terra
 
         public bool Has(Amulet id) => id != Amulet.None && Array.IndexOf(Equipped, id) >= 0;
     }
@@ -71,7 +72,54 @@ public static class RunAmulets
     static HashSet<string> seen;
     public static event System.Action Changed;
     public static int? RemoteAttacker { get; set; }
-    public static bool Enabled => DungeonGenerator.Instance != null && RunState.Active;
+    // v1.7: als modes PvP també hi ha amulets, amb efectes pensats per a la vida de 100 (els aplica PvpMatch)
+    public static bool PvpGame => NetSession.Active && RoomModes.IsPvp(NetSession.Instance.Room.mode) && DungeonGenerator.Instance != null;
+    public static bool Enabled => DungeonGenerator.Instance != null && RunState.Active && (PvpGame || !PvpMatch.Active);
+
+    static readonly Dictionary<Amulet, string> PvpText = new()
+    {
+        { Amulet.GlassShield, "Para un colp cada 15 s." },
+        { Amulet.Whetstone, "+6 de mal cada tercer impacte." },
+        { Amulet.Hourglass, "−12 % de temps entre atacs." },
+        { Amulet.Horseshoe, "+10 % de velocitat." },
+        { Amulet.Magnet, "Agafes cures i potenciadors des de més lluny." },
+        { Amulet.StoneHeart, "+15 de vida màxima." },
+        { Amulet.HawkEye, "+20 % d’abast i +15 % de camp de visió." },
+        { Amulet.PoisonDrop, "25 % d’enverinar: 12 de mal en 3 s." },
+        { Amulet.VampireTooth, "Recuperes 30 de vida en eliminar un rival." },
+        { Amulet.LuckyCoin, "15 % de millorar l’arma d’un cofre." },
+        { Amulet.Thorns, "Torna 6 de mal a qui et pega de prop." },
+        { Amulet.PhoenixFeather, "Una vegada per partida, no caus: et quedes amb mitja vida." },
+        { Amulet.DragonHeart, "+30 % de mal amb menys del 30 % de vida." },
+        { Amulet.ShatteredMirror, "Els projectils guanyen un rebot." },
+        { Amulet.ForbiddenBook, "+30 % de mal i −20 de vida màxima." }
+    };
+    public static string Describe(AmuletInfo info) => info == null ? "" : PvpGame && PvpText.TryGetValue(info.id, out var text) ? text : info.description;
+    // El que pot vendre un mercader a PvP (la Moneda de la sort i l'Estrella caiguda no)
+    public static Amulet PickPvpStock(System.Random rng)
+    {
+        var pool = Catalog.Where(info => PvpText.ContainsKey(info.id) && info.id != Amulet.LuckyCoin).ToList();
+        return pool[rng.Next(pool.Count)].id;
+    }
+
+    public static int PvpMaxHealth(int id) => PvpMatch.MaxHealth + (Get(id).Has(Amulet.StoneHeart) ? 15 : 0) - (Get(id).Has(Amulet.ForbiddenBook) ? 20 : 0);
+
+    // Un amulet d'un cofre PvP: va a la primera ranura buida. Torna None si no en té cap de lliure.
+    public static Amulet GrantPvp(int id, bool royale, System.Random rng)
+    {
+        if (!Enabled || NetCoop.IsClient) return Amulet.None;
+        var kit = Get(id);
+        int free = Array.IndexOf(kit.Equipped, Amulet.None);
+        if (free < 0) return Amulet.None;
+        var pool = Catalog.Where(info => PvpText.ContainsKey(info.id) && !kit.Has(info.id) && (royale || info.id != Amulet.LuckyCoin)).ToList();
+        if (pool.Count == 0) return Amulet.None;
+        int Weigh(AmuletInfo info) => info.rarity == Common ? 6 : info.rarity == Special ? 5 : info.rarity == Rare ? 4 : info.rarity == Epic ? 2 : 1;
+        int roll = rng.Next(pool.Sum(Weigh)), index = 0;
+        while ((roll -= Weigh(pool[index])) >= 0) index++;
+        Equip(kit, free, pool[index].id);
+        UpdateState(id);
+        return pool[index].id;
+    }
     public static int LocalId => NetCoop.Online ? NetSession.Instance.LocalId : 0;
     public static Loadout Local => Get(LocalId);
     public static IEnumerable<KeyValuePair<int, Loadout>> Party => loadouts;
@@ -113,7 +161,7 @@ public static class RunAmulets
 
     public static Amulet PickStock(System.Random rng, int floor)
     {
-        var pool = Catalog.Where(info => (int)info.rarity <= (int)MaxRarity(floor)).ToArray();
+        var pool = Catalog.Where(info => CosmeticStore.Rank(info.rarity) <= CosmeticStore.Rank(MaxRarity(floor))).ToArray();
         return pool[rng.Next(pool.Length)].id;
     }
 
@@ -133,9 +181,32 @@ public static class RunAmulets
         UpdateState(id);
     }
 
+    // Memòria de les últimes ofertes (es guarda en el PC de l'amfitrió)
+    const string RecentKey = "Amulets_Recents";
+    const int RecentLength = 12;
+    static List<Amulet> recentOffers;
+    static List<Amulet> Recent
+    {
+        get
+        {
+            if (recentOffers != null) return recentOffers;
+            recentOffers = new List<Amulet>();
+            foreach (var part in PlayerPrefs.GetString(RecentKey, "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+                if (Enum.TryParse(part, out Amulet id)) recentOffers.Add(id);
+            return recentOffers;
+        }
+    }
+    public static int VarietyWeight(int baseWeight, Amulet id) => Mathf.Max(1, baseWeight * 12 / (1 + 3 * Recent.Count(a => a == id)));
+    static void RememberOffer(Amulet[] offer)
+    {
+        Recent.AddRange(offer);
+        while (Recent.Count > RecentLength) Recent.RemoveAt(0);
+        PlayerPrefs.SetString(RecentKey, string.Join(",", Recent));
+    }
+
     public static void OfferFloor()
     {
-        if (!Enabled || NetCoop.IsClient) return;
+        if (!Enabled || PvpGame || NetCoop.IsClient) return;
         // En acabar el boss, lleva els tirs que encara estiguen volant abans d'obrir la tria.
         NetCoop.ClearEnemyBullets();
         foreach (int id in PlayerIds())
@@ -144,13 +215,14 @@ public static class RunAmulets
             if (kit.LastOfferFloor >= RunState.Floor) continue;
             kit.LastOfferFloor = RunState.Floor;
             var rng = new System.Random(unchecked(RunState.Seed * 17 + RunState.Floor * 7919 + id));
-            var pool = Catalog.Where(info => !kit.Has(info.id) && (int)info.rarity <= (int)MaxRarity(RunState.Floor)).ToList();
+            var pool = Catalog.Where(info => !kit.Has(info.id) && CosmeticStore.Rank(info.rarity) <= CosmeticStore.Rank(MaxRarity(RunState.Floor))).ToList();
             if (pool.Count(info => Array.IndexOf(kit.PreviousOffer, info.id) < 0) >= Slots)
                 pool.RemoveAll(info => Array.IndexOf(kit.PreviousOffer, info.id) >= 0);
             var offer = new List<Amulet>();
             while (offer.Count < Slots && pool.Count > 0)
             {
-                int RollWeight(AmuletInfo info) => info.rarity == Common ? 7 : info.rarity == Rare ? 4 : info.rarity == Epic ? 2 : 1;
+                // v1.7: més repartit entre rareses, i els que han eixit fa poc pesen menys (també d'una partida a l'altra)
+                int RollWeight(AmuletInfo info) => VarietyWeight(info.rarity == Common ? 6 : info.rarity == Special ? 5 : info.rarity == Rare ? 4 : info.rarity == Epic ? 3 : 2, info.id);
                 int roll = rng.Next(pool.Sum(RollWeight));
                 int index = 0;
                 while ((roll -= RollWeight(pool[index])) >= 0) index++;
@@ -159,6 +231,7 @@ public static class RunAmulets
             }
             kit.Offer = offer.ToArray();
             kit.PreviousOffer = kit.Offer;
+            RememberOffer(kit.Offer);
             UpdateState(id);
         }
     }
@@ -194,9 +267,8 @@ public static class RunAmulets
                 if (kit.Offer == null || kit.Offer.Length == 0) return false;
                 kit.Offer = Array.Empty<Amulet>();
                 break;
-            case Action.Discard:
-                if (first < 0 || first >= Slots || kit.Equipped[first] == Amulet.None) return false;
-                Equip(kit, first, Amulet.None);
+            case Action.Discard: // v1.7: ja no es destruïx, es tira a terra
+                if (first < 0 || first >= Slots || kit.Equipped[first] == Amulet.None || !Drop(id, kit, first)) return false;
                 break;
             case Action.Swap:
                 if (first < 0 || first >= Slots || second < 0 || second >= Slots) return false;
@@ -217,6 +289,48 @@ public static class RunAmulets
         return true;
     }
 
+    static bool Drop(int id, Loadout kit, int index)
+    {
+        if (!DropOrigin(id, out var from)) return false; // sense saber on està, millor que no es perda
+        var amulet = kit.Equipped[index];
+        Equip(kit, index, Amulet.None);
+        kit.Moves++;
+        // Una Ploma de fènix ja gastada es trenca: si no, un company la tornaria a gastar
+        if (amulet != Amulet.PhoenixFeather || !kit.PhoenixUsed) AmuletPickup.Spawn(amulet, from, from + Vector3.down * 1.1f);
+        return true;
+    }
+
+    static bool DropOrigin(int id, out Vector3 position)
+    {
+        position = default;
+        if (id == LocalId)
+        {
+            var player = DungeonGenerator.Instance?.player;
+            if (player == null) return false;
+            position = player.position;
+            return true;
+        }
+        if (NetSession.Instance == null || !NetSession.Instance.Players.TryGetValue(id, out var peer) ||
+            peer.scene != NetSession.SceneToken()) return false;
+        position = new Vector3(peer.x, peer.y);
+        return true;
+    }
+
+    public static bool CanTake(int id, Amulet amulet) => CanBuy(id, amulet);
+
+    // Arreplegar un amulet de terra (ho decidix l'amfitrió)
+    public static bool PickUp(int id, Amulet amulet)
+    {
+        if (NetCoop.IsClient || !CanTake(id, amulet)) return false;
+        var kit = Get(id);
+        Equip(kit, Array.IndexOf(kit.Equipped, Amulet.None), amulet);
+        // Passar-se l'Escut de vidre entre companys no el recarrega
+        if (amulet == Amulet.GlassShield) kit.GlassReady = Mathf.Max(kit.GlassReady, Time.time + 15f);
+        kit.Moves++;
+        UpdateState(id);
+        return true;
+    }
+
     static void Equip(Loadout kit, int index, Amulet id)
     {
         kit.Equipped[index] = id;
@@ -233,8 +347,11 @@ public static class RunAmulets
     static void RefreshLocal()
     {
         Discover(Local);
+        // Tirar i arreplegar no cura: si no, el Cor de pedra o el Llibre prohibit donarien vida sense fi
+        bool fromFloor = Local.Moves != Local.SeenMoves;
+        Local.SeenMoves = Local.Moves;
         var player = DungeonGenerator.Instance?.player;
-        if (player != null) player.GetComponent<PlayerHealth>()?.RefreshAmuletHealth();
+        if (player != null) player.GetComponent<PlayerHealth>()?.RefreshAmuletHealth(!fromFloor);
     }
 
     public static void Write(BinaryWriter writer, int id)
@@ -247,6 +364,7 @@ public static class RunAmulets
         writer.Write(kit.PhoenixUsed);
         writer.Write(Mathf.Max(0f, kit.GlassReady - Time.time));
         writer.Write(Mathf.Max(0f, kit.StarReady - Time.time));
+        writer.Write(kit.Moves);
     }
 
     public static void Read(BinaryReader reader)
@@ -259,6 +377,7 @@ public static class RunAmulets
         kit.PhoenixUsed = reader.ReadBoolean();
         kit.GlassReady = Time.time + reader.ReadSingle();
         kit.StarReady = Time.time + reader.ReadSingle();
+        kit.Moves = reader.ReadByte();
         if (id == LocalId) RefreshLocal();
         Changed?.Invoke();
     }
@@ -301,7 +420,7 @@ public static class RunAmulets
     public static int Hit(EnemyHealth target, int damage, out int attacker)
     {
         attacker = RemoteAttacker ?? LocalId;
-        if (!Enabled || NetCoop.IsClient || damage <= 0 || damage >= 9999 || RunStats.HitBy == null) return damage;
+        if (!Enabled || PvpGame || NetCoop.IsClient || damage <= 0 || damage >= 9999 || RunStats.HitBy == null) return damage;
         var kit = Get(attacker);
         float power = kit.Has(Amulet.ForbiddenBook) ? 1.5f : 1f;
         if (kit.Has(Amulet.DragonHeart) && PlayerHealthFraction(attacker) < .3f) power *= 1.3f;
@@ -333,7 +452,7 @@ public static class RunAmulets
 
     public static void Tick()
     {
-        if (!Enabled || NetCoop.IsClient) return;
+        if (!Enabled || PvpGame || NetCoop.IsClient) return;
         foreach (int id in PlayerIds())
         {
             var kit = Get(id);

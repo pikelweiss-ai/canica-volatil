@@ -71,6 +71,7 @@ public class WeaponData : ScriptableObject
     [Min(0)]
     public int pierce = 0;              // Enemics que travessa abans de parar (fletxes)
     [Min(0)] public int wallBounces;
+    public bool rainbowBalls;            // v1.7: boles de colors que canvien una a una (el dany extra per rebot val només una vegada)
     public bool returns = false;        // Bumerang: en acabar (o xocar) torna cap a tu, pegant de nou
     public float homing = 0f;           // Teledirigit: com de ràpid gira cap a l'enemic (radians/s, 0 = no)
     public float spinSpeed = 0f;        // El dibuix gira (graus/s): shurikens, bumerangs...

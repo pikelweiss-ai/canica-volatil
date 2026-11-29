@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Porta_lab_metall_tancada_mig_0: -7090035452081271466
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

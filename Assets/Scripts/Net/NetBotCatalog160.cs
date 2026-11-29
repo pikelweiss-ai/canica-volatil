@@ -9,11 +9,11 @@ public partial class NetBot
         yield return WaitFor(() => Scene == "MainMenu", 20, "catàleg v1.6");
         if (failed) yield break;
         var blocks = BlockCatalog.Instance?.blocks;
-        if (blocks == null || blocks.Length != 626 || blocks.Any(b => b == null || b.sprite == null) ||
+        if (blocks == null || blocks.Length != 642 || blocks.Any(b => b == null || b.sprite == null) ||
             blocks.Select(b => b.family).Distinct().Count() != 15 ||
-            blocks.Select(b => b.id).Distinct().Count() != 626)
-        { Fail("el catàleg necessita 626 blocs, 15 famílies i ids únics"); yield break; }
-        Ok("626 blocs, 15 famílies i ids únics");
+            blocks.Select(b => b.id).Distinct().Count() != 642)
+        { Fail("el catàleg necessita 642 blocs, 15 famílies i ids únics"); yield break; }
+        Ok("642 blocs, 15 famílies i ids únics");
 
         string[] autoTileIds = { "Roca_cova_1", "Roca_cova_marro", "Roca_cova_gran", "Roca_cova_molsa", "Roca_cova_magma", "Roca_cova_blava", "Aigua_profunda", "Aigua_nit", "Aigua_fosca" };
         foreach (string name in autoTileIds)

@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Barres_gris_0: -6006621163670457483
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

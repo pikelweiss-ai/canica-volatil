@@ -6,7 +6,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-public sealed class MapEditor : MonoBehaviour
+public sealed partial class MapEditor : MonoBehaviour
 {
     enum EditTool { Paint, Erase, Fill, Rectangle, Line, Eyedropper, Copy, Paste, RotatePlaced, FlipPlaced, ClearZone }
     enum EditLayer { Ground, Objects, Overlay }
@@ -15,7 +15,7 @@ public sealed class MapEditor : MonoBehaviour
     BlockData selected;
     Transform grid, palette, uiRoot, mapListPanel;
     RectTransform palettePanel, paletteMoveHandle;
-    TMP_InputField nameField, mapWidthField, mapHeightField, searchField, familyField;
+    TMP_InputField nameField, mapWidthField, mapHeightField, searchField;
     TMP_InputField sharePathField;
     TMP_Text status, enemyChoiceLabel, chestChoiceLabel, layerLabel;
     RectTransform helpPanel;
@@ -72,6 +72,7 @@ public sealed class MapEditor : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.S) && Input.GetKey(KeyCode.LeftControl)) Save();
             if (Input.GetKeyDown(KeyCode.F1)) ToggleHelp();
         }
+        UpdateToolbar();
         if (layerLabel != null)
         {
             string layerText = "CAPA: " + LayerName(EffectiveLayer()) + (eraseMode ? "  ·  ESBORRANT (E)" : "");
@@ -90,34 +91,21 @@ public sealed class MapEditor : MonoBehaviour
                 mousePainting = !overPaletteHandle;
                 lastDragCell = null;
             }
-            if (mousePainting && Input.GetMouseButton(0) && placeMode == PlaceMode.Blocks && (tool == EditTool.Paint || tool == EditTool.Erase))
+            if (mousePainting && Input.GetMouseButton(0) && placeMode == PlaceMode.Blocks && (tool == EditTool.Paint || tool == EditTool.Erase) &&
+                CellUnderPointer(out var next) && (!lastDragCell.HasValue || lastDragCell.Value != next))
             {
-                var pointer = new PointerEventData(EventSystem.current) { position = Input.mousePosition };
-                var hits = new List<RaycastResult>();
-                EventSystem.current.RaycastAll(pointer, hits);
-                var hit = hits.FirstOrDefault(h => h.gameObject.name.StartsWith("Cel·la "));
-                if (hit.gameObject != null)
+                suppressGridClick = next;
+                deferGridRedraw = true;
+                try
                 {
-                    string[] coords = hit.gameObject.name.Substring("Cel·la ".Length).Split(',');
-                    if (coords.Length == 2 && int.TryParse(coords[0], out int x) && int.TryParse(coords[1], out int y))
-                    {
-                        var next = new Vector2Int(x, y);
-                        if (!lastDragCell.HasValue || lastDragCell.Value != next)
-                        {
-                            suppressGridClick = next;
-                            deferGridRedraw = true;
-                            try
-                            {
-                                foreach (var point in lastDragCell.HasValue ? TraceLine(lastDragCell.Value, next).Skip(1) : new[] { next })
-                                    Paint(point.x, point.y);
-                            }
-                            finally { deferGridRedraw = false; }
-                            DrawGrid();
-                            lastDragCell = next;
-                        }
-                    }
+                    foreach (var point in lastDragCell.HasValue ? TraceLine(lastDragCell.Value, next).Skip(1) : new[] { next })
+                        Paint(point.x, point.y);
                 }
+                finally { deferGridRedraw = false; }
+                DrawGrid();
+                lastDragCell = next;
             }
+            UpdateRightErase();
             if (Input.GetMouseButtonUp(0)) { mousePainting = false; lastDragCell = null; }
         }
         if (!typing && grid != null)
@@ -126,8 +114,9 @@ public sealed class MapEditor : MonoBehaviour
             if (Input.GetKey(KeyCode.A)) pan.x += 5; if (Input.GetKey(KeyCode.D)) pan.x -= 5;
             if (Input.GetKey(KeyCode.W)) pan.y -= 5; if (Input.GetKey(KeyCode.S)) pan.y += 5;
             grid.localPosition += pan;
-            float zoom = IsPointOverMapGrid(Input.mousePosition) ? Input.mouseScrollDelta.y : 0f;
-            if (Mathf.Abs(zoom) > .01f) grid.localScale = Vector3.one * Mathf.Clamp(grid.localScale.x + zoom * .08f, .5f, 2f);
+            float zoom = Mathf.Abs(Input.mouseScrollDelta.y) > .01f && WheelBelongsToGrid() ? Input.mouseScrollDelta.y : 0f;
+            if (zoom != 0f) ZoomGrid(zoom, Input.mousePosition);
+            UpdateShortcuts();
             if (Input.GetMouseButtonDown(2)) middlePanPosition = Input.mousePosition;
             if (Input.GetMouseButton(2))
             {
@@ -155,69 +144,21 @@ public sealed class MapEditor : MonoBehaviour
         if (enemyChoiceIndex < 0) enemyChoiceIndex = 0;
         var background = UIKit.Box(canvas.transform, Vector2.zero, Vector2.zero, UIKit.Ink, "Fons");
         UIKit.Stretch(background);
-        UIKit.Text(canvas.transform, "CREADOR DE MAPES", new Vector2(0, 420), new Vector2(900, 58), 34,
-            TextAlignmentOptions.Center, UIKit.Gold);
-        nameField = UIKit.Input(canvas.transform, new Vector2(-550, 360), new Vector2(260, 42), "Nom del mapa", 40, fontSize: 18);
-        mapWidthField = UIKit.Input(canvas.transform, new Vector2(-386, 360), new Vector2(52, 42), "An.", 2, fontSize: 16);
-        mapWidthField.text = map.width.ToString();
-        UIKit.Text(canvas.transform, "×", new Vector2(-350, 360), new Vector2(18, 36), 20, TextAlignmentOptions.Center, UIKit.TextColor);
-        mapHeightField = UIKit.Input(canvas.transform, new Vector2(-314, 360), new Vector2(52, 42), "Alt.", 2, fontSize: 16);
-        mapHeightField.text = map.height.ToString();
-        UIKit.Button(canvas.transform, "NOU MAPA", new Vector2(-220, 360), new Vector2(120, 42), ConfirmNewMap, UIKit.Style.Normal, 15);
-        UIKit.Button(canvas.transform, "GUARDAR", new Vector2(-90, 360), new Vector2(130, 42), Save, UIKit.Style.Primary, 16);
-        UIKit.Button(canvas.transform, "OBRIR", new Vector2(55, 360), new Vector2(110, 42), Load, UIKit.Style.Normal, 16);
-        UIKit.Button(canvas.transform, "ROTAR", new Vector2(185, 360), new Vector2(110, 42), () => rotation = (rotation + 1) % 4, UIKit.Style.Normal, 16);
-        UIKit.Button(canvas.transform, "PROVAR SOL", new Vector2(300, 360), new Vector2(100, 42), Playtest, UIKit.Style.Primary, 15);
-        UIKit.Button(canvas.transform, "HOST ONLINE", new Vector2(405, 360), new Vector2(110, 42), HostOnline, UIKit.Style.Success, 14);
-        UIKit.Button(canvas.transform, "COPIAR CODI", new Vector2(520, 360), new Vector2(110, 42), ExportCode, UIKit.Style.Normal, 13);
-        UIKit.Button(canvas.transform, "IMPORTAR CODI", new Vector2(640, 360), new Vector2(120, 42), ImportCode, UIKit.Style.Normal, 12);
-        UIKit.Button(canvas.transform, "EIXIR", new Vector2(760, 360), new Vector2(75, 42),
-            ConfirmExit, UIKit.Style.Ghost, 16);
-        var filePanel = UIKit.Box(canvas.transform, new Vector2(650, -80), new Vector2(270, 180), UIKit.Panel, "Panell fitxers");
+        var filePanel = UIKit.Box(canvas.transform, new Vector2(650, -150), new Vector2(270, 180), UIKit.Panel, "Panell fitxers");
         UIKit.Text(filePanel, "COMPARTIR FITXER", new Vector2(0, 65), new Vector2(240, 28), 16, TextAlignmentOptions.Center, UIKit.Gold);
         sharePathField = UIKit.Input(filePanel, new Vector2(0, 30), new Vector2(245, 34), "Ruta .canicamap", 240, fontSize: 12);
-        UIKit.Button(filePanel, "EXPORTAR", new Vector2(-60, -18), new Vector2(110, 36), ExportFile, UIKit.Style.Normal, 13);
-        UIKit.Button(filePanel, "IMPORTAR", new Vector2(60, -18), new Vector2(110, 36), ImportFile, UIKit.Style.Normal, 13);
+        SideIcon(UIKit.Button(filePanel, "EXPORTAR", new Vector2(-60, -18), new Vector2(112, 36), ExportFile, UIKit.Style.Normal, 13), "EXPORTAR");
+        SideIcon(UIKit.Button(filePanel, "IMPORTAR", new Vector2(60, -18), new Vector2(112, 36), ImportFile, UIKit.Style.Normal, 13), "IMPORTAR");
         UIKit.Text(filePanel, "Ruta buida: tria la carpeta. El fitxer és només dada; es valida en importar.", new Vector2(0, -60), new Vector2(250, 35), 11, TextAlignmentOptions.Center, UIKit.Muted);
-        status = UIKit.Text(canvas.transform, "", new Vector2(0, -430), new Vector2(800, 30), 16, TextAlignmentOptions.Center, UIKit.Muted);
-        UIKit.Button(canvas.transform, "ENEMIC −", new Vector2(-285, 230), new Vector2(105, 32), () => CycleEnemy(-1), UIKit.Style.Normal, 12);
-        enemyChoiceLabel = UIKit.Text(canvas.transform, "", new Vector2(-155, 230), new Vector2(155, 32), 13, TextAlignmentOptions.Center, UIKit.TextColor);
-        UIKit.Button(canvas.transform, "ENEMIC +", new Vector2(-35, 230), new Vector2(105, 32), () => CycleEnemy(1), UIKit.Style.Normal, 12);
-        UIKit.Button(canvas.transform, "COFRE −", new Vector2(90, 230), new Vector2(95, 32), () => CycleChest(-1), UIKit.Style.Normal, 12);
-        chestChoiceLabel = UIKit.Text(canvas.transform, "", new Vector2(245, 230), new Vector2(150, 32), 13, TextAlignmentOptions.Center, UIKit.TextColor);
-        UIKit.Button(canvas.transform, "COFRE +", new Vector2(385, 230), new Vector2(95, 32), () => CycleChest(1), UIKit.Style.Normal, 12);
-        UpdateObjectChoices();
-        UIKit.Button(canvas.transform, "KIT CASTELL", new Vector2(-360, 315), new Vector2(140, 34), () => PlaceKit("Parets/Castell_blocs", "Parets/Castell_fosc", "Vegetacio/Seto_verd", "Natura/Gespa_flors_grogues"), UIKit.Style.Normal, 13);
-        UIKit.Button(canvas.transform, "KIT CASA", new Vector2(-205, 315), new Vector2(140, 34), () => PlaceKit("Parets/Paret_casa", "Terres/Terra", "Objectes/Planta_test"), UIKit.Style.Normal, 13);
-        UIKit.Button(canvas.transform, "KIT SUPERMERCAT", new Vector2(-35, 315), new Vector2(165, 34), () => PlaceKit("Moderns/Paret_supermercat", "Terres/Rajola_supermercat", "Objectes/Carro_compra", "Objectes/Estanteria_fruita", "Natura/Gespa_flors_mixtes"), UIKit.Style.Normal, 12);
-        UIKit.Button(canvas.transform, "AJUDA", new Vector2(140, 315), new Vector2(110, 34), ToggleHelp, UIKit.Style.Primary, 13);
-        string[] toolNames = { "PINTAR", "ESBORRAR", "OMPLIR", "RECTANGLE", "R. PLE/BUIT", "LÍNIA", "COMPTAGOTES", "DESFER", "REFER", "CAPA", "JUGADOR", "ENEMIC", "COFRE", "FINAL", "MERCADER", "COPIAR", "ENGANXAR", "V. CAPA" };
-        float toolX = -(toolNames.Length - 1) * 88f * .5f; // fila centrada: a 16:9 (1600 de ample) abans se n'eixia per la dreta i V. CAPA no es veia
-        foreach (string toolName in toolNames)
-        {
-            string action = toolName;
-            UIKit.Button(canvas.transform, action, new Vector2(toolX, 270), new Vector2(82, 34), () => SelectTool(action), UIKit.Style.Normal, 11);
-            toolX += 88;
-        }
-        UIKit.Button(canvas.transform, "ROTAR POSAT", new Vector2(-125, 190), new Vector2(150, 32), () => SelectTool("ROTAR POSAT"), UIKit.Style.Normal, 12);
-        UIKit.Button(canvas.transform, "VOLTEJAR POSAT", new Vector2(45, 190), new Vector2(165, 32), () => SelectTool("VOLTEJAR POSAT"), UIKit.Style.Normal, 12);
-        UIKit.Button(canvas.transform, "GRAELLA: SÍ", new Vector2(225, 190), new Vector2(145, 32), ToggleGrid, UIKit.Style.Normal, 12);
-        UIKit.Button(canvas.transform, "HITBOXES: NO", new Vector2(390, 190), new Vector2(160, 32), ToggleHitboxes, UIKit.Style.Normal, 12);
-        UIKit.Button(canvas.transform, "NETEJAR ZONA", new Vector2(590, 190), new Vector2(160, 32), () => SelectTool("NETEJAR ZONA"), UIKit.Style.Danger, 12);
-        layerLabel = UIKit.Text(canvas.transform, "", new Vector2(-560, 190), new Vector2(380, 32), 17, TextAlignmentOptions.Left, UIKit.Gold);
-        layerLabel.overflowMode = TextOverflowModes.Overflow;
+        status = UIKit.Text(canvas.transform, "", new Vector2(0, -404), new Vector2(900, 28), 16, TextAlignmentOptions.Center, UIKit.Muted);
+        BuildToolbar();
         var panel = UIKit.Box(canvas.transform, new Vector2(-470, -124), new Vector2(245, 580), UIKit.Panel, "Panell paleta");
         palettePanel = panel.GetComponent<RectTransform>();
         var moveHandle = UIKit.Box(panel.transform, new Vector2(0, 280), new Vector2(225, 22), UIKit.ButtonColor, "Mou la paleta");
         paletteMoveHandle = moveHandle.GetComponent<RectTransform>();
         moveHandle.gameObject.AddComponent<PaletteDragHandle>().Initialize(this);
         UIKit.Text(moveHandle.transform, "ARROSSEGA PER A MOURE", Vector2.zero, new Vector2(235, 20), 11, TextAlignmentOptions.Center, UIKit.TextColor);
-        searchField = UIKit.Input(panel, new Vector2(0, 230), new Vector2(220, 34), "Busca bloc", 40, fontSize: 14);
-        familyField = UIKit.Input(panel, new Vector2(0, 188), new Vector2(220, 34), "Família (opcional)", 30, fontSize: 13);
-        searchField.onValueChanged.AddListener(_ => BuildPalette());
-        familyField.onValueChanged.AddListener(_ => BuildPalette());
-        palette = UIKit.ScrollList(panel, new Vector2(0, -68), new Vector2(225, 375), out _, 2);
-        UIKit.Button(panel, "VISTA: TOTS", new Vector2(0, 147), new Vector2(220, 32), CyclePaletteMode, UIKit.Style.Normal, 12);
+        BuildPaletteControls(panel);
         // La graella viu dins d'un marc que la retalla per dalt (RectMask2D) i va DARRERE de tota la UI: en fer zoom o moure-la ja no tapa els botons.
         // El marc té el seu origen al centre del Canvas, així les coordenades de la graella no canvien.
         const float gridClipTop = 172f, gridClipDepth = 6000f;
@@ -241,10 +182,14 @@ public sealed class MapEditor : MonoBehaviour
         UIKit.Text(helpPanel, "GUIA DEL CREADOR  (F1 per obrir i tancar)", new Vector2(0, 300), new Vector2(880, 40), 24, TextAlignmentOptions.Center, UIKit.Gold);
         var guideText = UIKit.Text(helpPanel, GuideText, new Vector2(0, 12), new Vector2(870, 540), 15, TextAlignmentOptions.TopLeft, UIKit.TextColor);
         guideText.overflowMode = TextOverflowModes.Overflow;
+        guideText.enableAutoSizing = true; guideText.fontSizeMin = 11; guideText.fontSizeMax = 17;
         UIKit.Button(helpPanel, "TANCAR", new Vector2(0, -300), new Vector2(170, 42), ToggleHelp, UIKit.Style.Primary, 16);
         helpPanel.gameObject.SetActive(false);
+        BuildLayerSelector();
         BuildPalette();
         DrawGrid();
+        BuildHints();
+        promptPanel.SetAsLastSibling(); helpPanel.SetAsLastSibling();
         if (MapStore.Load("__autosave", out _, out _)) ShowPrompt("Hi ha una còpia automàtica. La vols recuperar?", RecoverAutosave);
     }
 
@@ -292,46 +237,8 @@ public sealed class MapEditor : MonoBehaviour
         mapWidthField.text = width.ToString();
         mapHeightField.text = height.ToString();
         DrawGrid();
+        CentreView();
         status.text = "Mapa nou " + width + "×" + height;
-    }
-
-    void BuildPalette()
-    {
-        UIKit.Clear(palette);
-        string search = searchField.text.Trim();
-        string family = familyField.text.Trim();
-        var favorites = ReadPaletteIds("Canica.MapEditor.Favorites");
-        var recent = ReadPaletteIds("Canica.MapEditor.Recent");
-        var blocks = BlockCatalog.Instance.blocks.Where(b => b != null)
-            .Where(b => string.IsNullOrEmpty(search) || b.displayName.IndexOf(search, System.StringComparison.OrdinalIgnoreCase) >= 0)
-            .Where(b => string.IsNullOrEmpty(family) || b.family.IndexOf(family, System.StringComparison.OrdinalIgnoreCase) >= 0)
-            .Where(b => paletteMode != 1 || favorites.Contains(b.id))
-            .Where(b => paletteMode != 2 || recent.Contains(b.id))
-            .OrderBy(b => b.family).ThenBy(b => b.displayName);
-        int rowIndex = 0;
-        foreach (var block in blocks)
-        {
-            var row = UIKit.ListRow(palette, 38, rowIndex++ % 2 == 0 ? UIKit.Row : UIKit.RowAlt);
-            row.name = "Bloc " + block.id;
-            var button = row.gameObject.AddComponent<Button>();
-            button.onClick.AddListener(() => { selected = block; RememberRecent(block.id); });
-            UIKit.Picture(row, block.sprite, new Vector2(-84, 0), new Vector2(26, 26));
-            bool favorite = favorites.Contains(block.id);
-            var star = UIKit.Button(row, favorite ? "★" : "☆", new Vector2(95, 0), new Vector2(30, 30), () => ToggleFavorite(block.id), UIKit.Style.Ghost, 17, false);
-            star.rect.name = "Favorit " + block.id;
-            star.button.navigation = new Navigation { mode = Navigation.Mode.None };
-            var label = UIKit.Text(row, block.displayName, new Vector2(24, 0), new Vector2(126, 32), 13, TextAlignmentOptions.MidlineLeft, UIKit.TextColor);
-            label.textWrappingMode = TextWrappingModes.NoWrap;
-        }
-    }
-
-    void CyclePaletteMode()
-    {
-        paletteMode = (paletteMode + 1) % 3;
-        string label = paletteMode == 1 ? "VISTA: FAVORITS" : paletteMode == 2 ? "VISTA: RECENTS" : "VISTA: TOTS";
-        var button = FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(b => b.gameObject.name.StartsWith("Boto VISTA:"));
-        if (button != null) button.GetComponentInChildren<TMP_Text>().text = label;
-        BuildPalette();
     }
 
     void ToggleFavorite(string id)
@@ -411,9 +318,11 @@ public sealed class MapEditor : MonoBehaviour
                     image.rectTransform.localEulerAngles = new Vector3(0, 0, -90 * item.rot);
                     image.rectTransform.localScale = new Vector3(item.flip ? -1 : 1, 1, 1);
                     image.raycastTarget = false;
-                    if (hitboxesVisible && !block.passable && block.hitbox.width > 0f && block.hitbox.height > 0f)
+                    bool stops = MapCell.Solid(item, block);
+                    if (stops && IsWholeBlock(block)) WallFrame(cellRect, cell - 2);
+                    if (hitboxesVisible && stops && (block.hitbox.width > 0f && block.hitbox.height > 0f || item.mode == MapCell.Wall))
                     {
-                        Rect hitbox = MapAutoTile160.TransformHitbox(block.hitbox, item.rot, item.flip);
+                        Rect hitbox = item.mode == MapCell.Wall ? new Rect(-.5f, -.5f, 1f, 1f) : MapAutoTile160.TransformHitbox(block.hitbox, item.rot, item.flip);
                         var visual = UIKit.Box(cellRect, new Vector2(hitbox.center.x * cell, -hitbox.center.y * cell),
                             new Vector2(hitbox.width * cell, hitbox.height * cell), new Color(.95f, .15f, .12f, .32f), "Hitbox depuració");
                         visual.GetComponent<Image>().raycastTarget = false;
@@ -434,6 +343,23 @@ public sealed class MapEditor : MonoBehaviour
                 UIKit.Text(tag, marker.text, Vector2.zero, new Vector2(size, size), Mathf.Max(8f, size * .72f), TextAlignmentOptions.Center, Color.white);
             }
         }
+    }
+
+    // Contorn negre i cara fosca davall: «açò és una paret»
+    static void WallFrame(RectTransform cell, float size)
+    {
+        float line = Mathf.Max(1f, size * .07f), face = Mathf.Max(2f, size * .22f);
+        void Strip(Vector2 at, Vector2 dim, Color color)
+        {
+            var strip = UIKit.Box(cell, at, dim, color, "Vora de paret");
+            strip.GetComponent<Image>().raycastTarget = false;
+        }
+        Strip(new Vector2(0, -size / 2f + face / 2f), new Vector2(size, face), new Color(0f, 0f, 0f, .38f));
+        var ink = new Color(.05f, .04f, .08f, .95f);
+        Strip(new Vector2(0, size / 2f - line / 2f), new Vector2(size, line), ink);
+        Strip(new Vector2(0, -size / 2f + line / 2f), new Vector2(size, line), ink);
+        Strip(new Vector2(-size / 2f + line / 2f, 0), new Vector2(line, size), ink);
+        Strip(new Vector2(size / 2f - line / 2f, 0), new Vector2(line, size), ink);
     }
 
     // Una lletra per tipus d'objecte de joc; si n'hi ha més d'un a la mateixa cel·la, se sumen les lletres.
@@ -476,14 +402,21 @@ public sealed class MapEditor : MonoBehaviour
     {
         if (placeMode != PlaceMode.Blocks) { PlaceObject(x, y); return; }
         if (!eraseMode && selected != null && (tool == EditTool.Paint || tool == EditTool.Fill || tool == EditTool.Rectangle || tool == EditTool.Line))
-            layer = LayerFor(selected);
+            layer = LayerOf(selected);
         if (tool == EditTool.Copy) { CopyRegion(x, y); return; }
         if (tool == EditTool.Paste) { PasteRegion(x, y); return; }
         if (tool == EditTool.ClearZone) { ClearZone(x, y); return; }
         if (tool == EditTool.RotatePlaced || tool == EditTool.FlipPlaced) { TransformPlaced(x, y); return; }
         if (tool == EditTool.Fill) { Fill(x, y); return; }
-        if (tool == EditTool.Eyedropper) { selected = ActiveCells().FirstOrDefault(c => c.x == x && c.y == y).blockId == null ? null :
-            BlockCatalog.Instance.blocks.FirstOrDefault(b => b.id == ActiveCells().First(c => c.x == x && c.y == y).blockId); return; }
+        if (tool == EditTool.Eyedropper)
+        {   // agafa el bloc de la casella i la manera com estava posat
+            var found = ActiveCells().FirstOrDefault(c => c.x == x && c.y == y);
+            if (found.blockId == null) found = VisibleCells().FirstOrDefault(c => c.x == x && c.y == y);
+            selected = found.blockId == null ? null : BlockCatalog.Instance.blocks.FirstOrDefault(b => b.id == found.blockId);
+            if (selected != null) chosenMode = found.mode == MapCell.Wall ? PlaceLayer.Paret : found.mode == MapCell.Floor ? PlaceLayer.Terra : DefaultMode(selected);
+            MarkSelectedTile();
+            return;
+        }
         if ((tool == EditTool.Rectangle || tool == EditTool.Line) && dragStart.HasValue)
         {
             DrawShape(dragStart.Value, new Vector2Int(x, y), tool == EditTool.Rectangle);
@@ -506,13 +439,13 @@ public sealed class MapEditor : MonoBehaviour
                 int px = x + offset.x, py = y + offset.y;
                 if (px < 0 || py < 0 || px >= map.width || py >= map.height)
                 { status.text = "No cap l'objecte sencer dins del mapa."; return; }
-                placed.Add(new MapCell { x = px, y = py, blockId = part.block.id, rot = rotation, flip = flip });
+                placed.Add(new MapCell { x = px, y = py, blockId = part.block.id, rot = rotation, flip = flip, mode = MapCell.AsBlock });
             }
         }
         PushUndo();
         RemovePlacedAt(cells, x, y);
         if (placed.Count == 0 && tool != EditTool.Erase && !eraseMode && selected != null)
-            placed.Add(new MapCell { x = x, y = y, blockId = selected.id, rot = rotation, flip = flip });
+            placed.Add(new MapCell { x = x, y = y, blockId = selected.id, rot = rotation, flip = flip, mode = ModeToStore(selected) });
         foreach (var part in placed)
         {
             RemovePlacedAt(cells, part.x, part.y);
@@ -623,25 +556,21 @@ public sealed class MapEditor : MonoBehaviour
         else map.layers.overlay = cells;
     }
     const string GuideText =
-        "<b>PINTAR</b>: tria un bloc a la paleta (esquerra) i clica o arrossega per la graella.\n" +
-        "<b>ESBORRAR</b> (o la tecla E): lleva el bloc de la capa activa.   <b>OMPLIR</b>: cubell sobre blocs iguals connectats.\n" +
-        "<b>RECTANGLE</b> i <b>LÍNIA</b>: clica dos punts.   <b>R. PLE/BUIT</b>: canvia entre rectangle ple i buit.   <b>COMPTAGOTES</b>: agafa el bloc de sota el ratolí.\n" +
-        "<b>COPIAR</b> / <b>ENGANXAR</b>: copia una regió i posa-la on vulgues.\n" +
-        "<b>NETEJAR ZONA</b> (roig, a la dreta): clica dos cantons i esborra TOT el que hi haja a dins: blocs de les 3 capes, enemics, cofres, spawn, final i mercader. Ctrl+Z ho desfà.\n" +
-        "<b>ROTAR</b> (R) i <b>VOLTEJAR</b> (F) giren el bloc que vas a posar; <b>ROTAR POSAT</b> i <b>VOLTEJAR POSAT</b>, un bloc que ja és al mapa.\n" +
-        "<b>DESFER</b> (Ctrl+Z) i <b>REFER</b> (Ctrl+Y).   <b>GUARDAR</b> (Ctrl+S): posa-li un nom teu, no «Mapa».\n\n" +
-        "<b>LES CAPES</b> (cada cel·la en té 3, i tu veus quina és dalt a l'esquerra, a CAPA):\n" +
-        "   · <b>TERRA</b>: el que es pot travessar: terres, herba, flors i aigua.\n" +
-        "   · <b>OBJECTES</b>: parets i blocs que ocupen la cel·la sencera.\n" +
-        "   · <b>DAMUNT</b>: objectes que no omplin la cel·la i van sobre el jugador (carros, llums, copes d'arbre...).\n" +
-        "En pintar, el bloc va sol a la seua capa. Pots combinar capes en una cel·la (un carro sobre terra),\n" +
-        "però dos blocs de la mateixa capa es substitueixen entre ells (p. ex. una flor lleva el terra).\n" +
-        "El botó <b>CAPA</b> canvia la capa activa (per a esborrar, copiar...) i <b>V. CAPA</b> amaga o mostra la capa.\n\n" +
-        "<b>OBJECTES DE JOC</b>: JUGADOR (punt d'inici), ENEMIC, COFRE, FINAL (portal) i MERCADER. ENEMIC −/+ i COFRE −/+ trien quin. <b>PROVAR</b> juga el mapa i torna a l'editor.\n" +
-        "<b>MARCADORS</b> a la graella: <b>J</b> punt d'inici (només n'hi ha un; en tornar a clicar es mou), <b>E</b> enemic, <b>C</b> cofre, <b>F</b> final, <b>M</b> mercader. Ctrl+Z desfà l'últim que has posat.\n" +
-        "<b>MOURE LA VISTA</b>: WASD o botó del mig del ratolí; la roda fa zoom. GRAELLA i HITBOXES ajuden a depurar. La paleta es mou arrossegant la barra de dalt.\n" +
-        "<b>KITS</b>: Castell, Casa i Supermercat posen una base feta.\n" +
-        "<b>COMPARTIR</b>: COPIAR CODI i IMPORTAR CODI, o el panell de fitxers (a la dreta): deixa la ruta buida i EXPORTAR/IMPORTAR t'obri el selector de carpetes del sistema (Windows i Linux). Importa només mapes de gent que conegues.";
+        "<color=#FFD35A><b>EL TEU PRIMER MAPA EN 6 PASSOS</b></color>\n" +
+        "<b>1.</b> Escriu l'ample i l'alt i clica <b>NOU MAPA</b>.\n" +
+        "<b>2.</b> TERRA: tria un bloc de terra i clica <b>OMPLIR</b> en qualsevol casella.\n" +
+        "<b>3.</b> PARETS: tria un bloc, marca <b>PARET</b> al selector de l'esquerra i fes la vora amb <b>RECTANGLE</b> (buit).\n" +
+        "<b>4.</b> ADORNS: barrils, mobles i flors són <b>OBJECTES</b>: van damunt del terra.\n" +
+        "<b>5.</b> Posa <b>JUGADOR</b> (obligatori), enemics, cofres i el portal <b>FINAL</b>.\n" +
+        "<b>6.</b> <b>HITBOXES</b> per a vore què para el pas, i <b>PROVAR SOL</b>.\n" +
+        "\n" +
+        "<color=#FFD35A><b>EL SELECTOR DE CAPA</b></color>  Un bloc sencer es pot posar com a <b>PARET</b> (para el pas, es veu alçat) o com a <b>TERRA</b> (es trepitja). Un objecte només com a <b>OBJECTE</b>. En ESBORRAR, el selector tria quina capa llevar.\n" +
+        "<color=#FFD35A><b>EINES</b></color>  Les de dos clics (rectangle, línia, copiar, netejar) et diuen a baix quin pas toca; el <b>clic dret</b> les cancel·la. Si no, el clic dret <b>esborra</b>. Teclat: 1–7 eines, E esborrar, R girar, F espill, 0 centrar, Ctrl+Z / Ctrl+Y.\n" +
+        "<color=#FFD35A><b>VISTA</b></color>  La roda acosta cap al ratolí (fins a la mateixa mida en tots els mapes). WASD o el botó del mig la mouen. La paleta i el selector es poden arrossegar per la barra de dalt.\n" +
+        "<color=#FFD35A><b>OBJECTES DEL JOC</b></color>  A la graella: J jugador, E enemic, C cofre, F final, M mercader. El bloc <b>màquina vending</b> funciona com a màquina expenedora allà on el poses.\n" +
+        "<color=#FFD35A><b>COMPARTIR</b></color>  COPIAR CODI / IMPORTAR CODI, o el panell de fitxers de la dreta (ruta buida: s'obri el selector). Importa només mapes de gent que conegues.\n" +
+        "\n" +
+        "Deixa el ratolí damunt d'un botó per a vore com s'usa.";
 
     static string LayerName(EditLayer value) => value == EditLayer.Ground ? "TERRA" : value == EditLayer.Objects ? "OBJECTES" : "DAMUNT";
 
@@ -649,7 +578,7 @@ public sealed class MapEditor : MonoBehaviour
     EditLayer EffectiveLayer() =>
         placeMode == PlaceMode.Blocks && !eraseMode && selected != null &&
         (tool == EditTool.Paint || tool == EditTool.Fill || tool == EditTool.Rectangle || tool == EditTool.Line)
-            ? LayerFor(selected) : layer;
+            ? LayerOf(selected) : layer;
 
     void ToggleHelp()
     {
@@ -666,6 +595,7 @@ public sealed class MapEditor : MonoBehaviour
         if (name == "MERCADER") { placeMode = PlaceMode.Merchant; status.text = "Posa un mercader"; return; }
         if (name == "V. CAPA") { placeMode = PlaceMode.Blocks; layerVisible[(int)layer] = !layerVisible[(int)layer]; DrawGrid(); status.text = "Visibilitat " + layer + ": " + (layerVisible[(int)layer] ? "activa" : "oculta"); return; }
         placeMode = PlaceMode.Blocks;
+        if (name != "CAPA" && name != "DESFER" && name != "REFER") eraseMode = false;
         dragStart = null; // si havies començat una selecció (rectangle, línia, copiar...) i canvies d'eina, no s'arrossega a la nova
         if (name == "NETEJAR ZONA")
         {
@@ -918,7 +848,7 @@ public sealed class MapEditor : MonoBehaviour
             string id = sourceCells.FirstOrDefault(c => c.x == p.x && c.y == p.y).blockId;
             if (id != original) continue;
             cells.RemoveAll(c => c.x == p.x && c.y == p.y);
-            if (selected != null) cells.Add(new MapCell { x = p.x, y = p.y, blockId = selected.id, rot = rotation, flip = flip });
+            if (selected != null) cells.Add(new MapCell { x = p.x, y = p.y, blockId = selected.id, rot = rotation, flip = flip, mode = ModeToStore(selected) });
             queue.Enqueue(p + Vector2Int.up); queue.Enqueue(p + Vector2Int.down); queue.Enqueue(p + Vector2Int.left); queue.Enqueue(p + Vector2Int.right);
         }
         SetActiveCells(cells.ToArray()); DrawGrid();
@@ -939,7 +869,7 @@ public sealed class MapEditor : MonoBehaviour
         }
         else
             points.AddRange(TraceLine(start, end));
-        foreach (var p in points) { int x=p.x,y=p.y; cells.RemoveAll(c => c.x == x && c.y == y); cells.Add(new MapCell { x = x, y = y, blockId = selected.id, rot = rotation, flip = flip }); }
+        foreach (var p in points) { int x=p.x,y=p.y; cells.RemoveAll(c => c.x == x && c.y == y); cells.Add(new MapCell { x = x, y = y, blockId = selected.id, rot = rotation, flip = flip, mode = ModeToStore(selected) }); }
         SetActiveCells(cells.ToArray()); DrawGrid();
     }
 
@@ -1080,7 +1010,7 @@ public sealed class MapEditor : MonoBehaviour
     void LoadSavedMap(string savedName)
     {
         if (mapListPanel != null) { Destroy(mapListPanel.gameObject); mapListPanel = null; }
-        if (MapStore.Load(savedName, out map, out var error)) { nameField.text = savedName; mapWidthField.text=map.width.ToString(); mapHeightField.text=map.height.ToString(); currentSavedName = savedName; dirty = false; DrawGrid(); status.text = "Obert: " + savedName; }
+        if (MapStore.Load(savedName, out map, out var error)) { nameField.text = savedName; mapWidthField.text=map.width.ToString(); mapHeightField.text=map.height.ToString(); currentSavedName = savedName; dirty = false; DrawGrid(); CentreView(); status.text = "Obert: " + savedName; }
         else status.text = error;
     }
 }

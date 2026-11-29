@@ -26,23 +26,16 @@ public partial class DungeonGenerator
         }
     }
 
+    // v1.7: l'emboscada tanca les portes en entrar-hi, com qualsevol sala de combat (abans calia obrir el cofre i es podia passar de llarg)
     static bool CombatRoom(Room r) => r.type == RoomType.Combat || r.type == RoomType.Boss ||
-        r.type == RoomType.Arena || (r.type == RoomType.Emboscada && r.ambushTriggered);
+        r.type == RoomType.Arena || r.type == RoomType.Emboscada;
 
-    public bool OpenAmbush(Chest chest)
+    void AnnounceAmbush(Room r)
     {
-        Room r = RoomAt(ground.WorldToCell(chest.transform.position), 0);
-        if (r == null || r.type != RoomType.Emboscada || r.cleared) return false;
-        if (!NetCoop.IsClient && !r.ambushTriggered)
-        {
-            r.ambushTriggered = true;
-            NetCoop.RoomChanged(Rooms.IndexOf(r), 7);
-            ui.ShowBanner("EMBOSCADA!", 2f);
-            MobSounds.Play("sala_emboscada", chest.transform.position, .6f);
-            // En cooperatiu es conserva l'entrada oberta fins que entren tots.
-            if (!NetCoop.Online) TryStartRoom(ToCell(r.Center));
-        }
-        return true; // El boti arriba despres de les dos onades.
+        if (r.type != RoomType.Emboscada) return;
+        r.ambushTriggered = true;
+        ui.ShowBanner("EMBOSCADA!", 2f);
+        MobSounds.Play("sala_emboscada", ground.GetCellCenterWorld(ToCell(r.Center)), .6f);
     }
 
     void CreateSecretWalls()

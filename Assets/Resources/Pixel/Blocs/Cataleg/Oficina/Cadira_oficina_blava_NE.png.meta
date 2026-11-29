@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Cadira_oficina_blava_NE_0: 8342865941416712094
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

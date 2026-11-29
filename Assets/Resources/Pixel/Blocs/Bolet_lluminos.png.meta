@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Bolet_lluminos_0: 69584824790775751
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

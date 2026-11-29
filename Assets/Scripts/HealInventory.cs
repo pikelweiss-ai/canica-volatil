@@ -142,7 +142,9 @@ public class HealInventory : MonoBehaviour
         {
             if (items[i] == null || counts[i] <= 0) continue;
             if (best < 0) { best = i; continue; }
-            int a = items[i].healAmount, b = items[best].healAmount;
+            // Les que donen velocitat es guarden: només es trien si no hi ha cap altra
+            if (items[i].GivesSpeed != items[best].GivesSpeed) { if (items[best].GivesSpeed) best = i; continue; }
+            int a = items[i].TotalHeal, b = items[best].TotalHeal;
             bool aFits = a <= missing, bFits = b <= missing;
             if (aFits && !bFits) best = i;
             else if (aFits && bFits && a > b) best = i;
@@ -154,8 +156,10 @@ public class HealInventory : MonoBehaviour
     public void UseSmart()
     {
         if (health == null) return;
-        int slot = BestSlotFor(health.maxHealth - health.currentHealth);
-        if (slot < 0) return;
+        int missing = PvpMatch.Active ? PvpMatch.Instance.MissingHearts : health.maxHealth - health.currentHealth;
+        int slot = BestSlotFor(missing);
+        // Amb la vida plena el clic dret no gasta el Lean: per a la velocitat, la seua tecla
+        if (slot < 0 || (missing <= 0 && items[slot].GivesSpeed)) return;
         selectedHeal = slot;
         Use(slot);
     }
@@ -165,23 +169,78 @@ public class HealInventory : MonoBehaviour
         HealItem item = items[slot];
         if (item == null || health == null) return;
 
-        if (health.IsFull)
+        // v1.7: a PvP la vida (100) la porta l'amfitrió. El Lean es pot beure amb la vida plena, per la velocitat.
+        var match = PvpMatch.Instance;
+        int healed;
+        if (match != null)
         {
-            Fx.Text(transform.position, "Vida plena!", new Color(1f, 1f, 1f, 0.9f));
-            ui.Shake(slot);
-            return;
+            healed = match.UseHeal(item);
+            if (healed < 0) { Full(slot); return; }
         }
-
-        int before = health.currentHealth;
-        health.Heal(item.healAmount);
-        int healed = health.currentHealth - before;
-        Fx.Text(transform.position, "+" + healed, new Color(0.45f, 1f, 0.45f));
+        else
+        {
+            if (health.IsFull && !item.GivesSpeed) { Full(slot); return; }
+            int before = health.currentHealth;
+            if (item.IsMatcha)
+            {
+                StartCoroutine(HealLater(1, 1.5f));
+                StartCoroutine(HealLater(1, 3f));
+            }
+            else health.Heal(item.healAmount);
+            healed = health.currentHealth - before;
+            if (item.GivesSpeed) GetComponent<PlayerMovement>()?.BoostSpeed(item.speedMultiplier, item.speedSeconds);
+            if (item.Regenerates && !item.IsMatcha) StartCoroutine(HealLater(item.regenAmount, item.regenDelay));
+        }
+        if (healed > 0) Fx.Text(transform.position, "+" + healed, new Color(0.45f, 1f, 0.45f));
+        if (item.GivesSpeed)
+        {
+            Fx.Text(transform.position + Vector3.up * 0.45f, "VELOCITAT!", new Color(0.82f, 0.5f, 1f), 3f);
+            Fx.Burst(transform.position, new Color(0.6f, 0.2f, 0.85f), 12, 3.2f);
+        }
         Fx.Play(Fx.Heal, 0.6f);
         Fx.Burst(transform.position, new Color(1f, 0.35f, 0.45f), 8, 2.5f);
 
         counts[slot]--;
         if (counts[slot] <= 0) { items[slot] = null; counts[slot] = 0; }
         Changed();
+    }
+
+    // El Batut verd: un poc més de vida al cap d'uns segons
+    System.Collections.IEnumerator HealLater(int hearts, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        if (health == null || health.currentHealth <= 0) yield break;
+        int before = health.currentHealth;
+        health.Heal(hearts);
+        if (health.currentHealth > before) Fx.Text(transform.position, "+" + (health.currentHealth - before), new Color(0.55f, 1f, 0.35f));
+    }
+
+    // Per a vendre-la: lleva una cura de la casella triada (o de la primera que en tinga)
+    public HealItem SelectedItem
+    {
+        get
+        {
+            if (counts[selectedHeal] > 0) return items[selectedHeal];
+            for (int i = 0; i < Slots; i++) if (counts[i] > 0) return items[i];
+            return null;
+        }
+    }
+
+    public HealItem TakeSelected()
+    {
+        int slot = selectedHeal;
+        if (counts[slot] <= 0) for (slot = 0; slot < Slots && counts[slot] <= 0; slot++) { }
+        if (slot >= Slots) return null;
+        var item = items[slot];
+        if (--counts[slot] <= 0) { items[slot] = null; counts[slot] = 0; }
+        Changed();
+        return item;
+    }
+
+    void Full(int slot)
+    {
+        Fx.Text(transform.position, "Vida plena!", new Color(1f, 1f, 1f, 0.9f));
+        if (ui != null) ui.Shake(slot);
     }
 
     void Changed()
@@ -216,6 +275,7 @@ public class HealBarUI : MonoBehaviour
     private Vector2[] basePos = new Vector2[HealInventory.Slots];       // On va cada casella (no es mou mai)
     private Coroutine[] shaking = new Coroutine[HealInventory.Slots];
     private SlotInput[] inputs = new SlotInput[HealInventory.Slots];
+    private RarityMark[] qualities = new RarityMark[HealInventory.Slots];
     private TextMeshProUGUI usageLabel;
     private TMP_FontAsset font;
     public bool NeedsRefresh { get; private set; } = true;
@@ -258,6 +318,7 @@ public class HealBarUI : MonoBehaviour
             inputs[i] = slot.AddComponent<SlotInput>();
             inputs[i].index = i;
             inputs[i].group = this;
+            qualities[i] = new RarityMark(slot.transform, 2f); // darrere de la icona
 
             Image icon = new GameObject("Icona", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             icon.transform.SetParent(slot.transform, false);
@@ -300,7 +361,10 @@ public class HealBarUI : MonoBehaviour
             icons[i].enabled = it != null && it.icon != null;
             if (icons[i].enabled) icons[i].sprite = it.icon;
             countTexts[i].text = it != null && counts[i] > 1 ? "x" + counts[i] : "";
-            healTexts[i].text = it != null ? "+" + it.healAmount : "";
+            healTexts[i].text = it == null ? "" : it.IsMatcha ? (PvpMatch.Active ? "+30" : "+2") :
+                "+" + (PvpMatch.Active ? PvpMatch.HealPoints(it) : it.healAmount) + (it.Regenerates ? "+" + (PvpMatch.Active ? it.regenAmount * PvpMatch.HealPerHeart : it.regenAmount) : "");
+            if (it != null) { qualities[i].Show(it.rarity); healTexts[i].color = RarityMark.Text(it.rarity); }
+            else qualities[i].Hide();
         }
     }
 

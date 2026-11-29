@@ -9,6 +9,7 @@ public partial class DungeonGenerator
         internal readonly List<(bool cleared, bool visited)> Rooms = new();
         internal readonly List<(Vector2Int cell, ChestRarity rarity, bool opened)> Chests = new();
         internal readonly Dictionary<int, int> BreakableHealth = new();
+        internal readonly List<(Vector3 position, Amulet amulet)> Amulets = new();
         internal readonly List<(Vector3 position, WeaponData weapon, HealItem heal, float cooldown, WeaponCondition condition)> Drops = new();
         internal bool ExitOpen;
         internal int BossKeyOwner;
@@ -68,6 +69,8 @@ public partial class DungeonGenerator
             if (NetShared.IsUnclaimed(pickup)) state.Drops.Add((RestingPosition(pickup), pickup.weapon, null, pickup.CooldownRemaining, pickup.Condition));
         foreach (var pickup in FindObjectsByType<HealPickup>(FindObjectsSortMode.None))
             if (NetShared.IsUnclaimed(pickup)) state.Drops.Add((RestingPosition(pickup), null, pickup.item, 0f, default));
+        foreach (var pickup in FindObjectsByType<AmuletPickup>(FindObjectsSortMode.None))
+            if (NetShared.IsUnclaimed(pickup)) state.Amulets.Add((RestingPosition(pickup), pickup.amulet));
         foreach (var pickup in FindObjectsByType<CoinDrop>(FindObjectsSortMode.None))
             if (NetShared.IsUnclaimed(pickup)) state.Drops.Add((RestingPosition(pickup), null, null, 0f, default));
 
@@ -118,6 +121,8 @@ public partial class DungeonGenerator
             if (saved.BreakableHealth.TryGetValue(NetShared.BreakableKey(prop), out int health)) prop.health = health;
             else NetShared.RestoreBroken(prop);
         }
+
+        foreach (var dropped in saved.Amulets) AmuletPickup.Spawn(dropped.amulet, dropped.position, dropped.position);
 
         foreach (var drop in saved.Drops)
         {

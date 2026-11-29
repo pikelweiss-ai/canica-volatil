@@ -125,7 +125,7 @@ public class Chest : MonoBehaviour
             return;
         }
 
-        bool canOpen = DungeonGenerator.CanInteractAt(transform.position) && IsInRange() && IsClosestChest();
+        bool canOpen = CanOpenNow && IsInRange() && IsClosestChest();
         // Estàs movent-te si prems alguna tecla de moviment o si la canica s'ha desplaçat.
         // (Només amb la posició no basta: el moviment va per passos de física i hi ha
         //  fotogrames en què no canvia, i això feia sonar els colps com una metralleta.)
@@ -209,9 +209,8 @@ public class Chest : MonoBehaviour
         if (playerSprite == null) return;
 
         spriteRenderer.sortingLayerID = playerSprite.sortingLayerID;
-        spriteRenderer.sortingOrder = player.position.y > transform.position.y
-            ? playerSprite.sortingOrder + 1
-            : playerSprite.sortingOrder - 1;
+        // El cofre i les caniques compartixen profunditat. El marge separa barret i arma en un empat.
+        spriteRenderer.sortingOrder = PlayerCosmetics.BodyOrder(transform.position.y) + 3;
     }
 
     bool IsInRange()
@@ -234,6 +233,8 @@ public class Chest : MonoBehaviour
     // ---------- Online ----------
     bool netWaiting;
     float netWaitUntil;
+
+    internal bool CanOpenNow => !PvpMatch.Frozen && DungeonGenerator.CanInteractAt(transform.position);
 
     // Un altre jugador l'ha obert: queda obert per a tu, sense boti
     public void NetMarkOpened()
@@ -261,13 +262,13 @@ public class Chest : MonoBehaviour
     int lootPlayerId = -1;
     Vector3? LootRef => lootReference ?? (player != null ? player.position : (Vector3?)null);
 
-    public void OpenAsAuthority(Vector3? opener = null, int openerId = -1)
+    public void OpenAsAuthority(Vector3? opener = null, int openerId = -1, System.Func<WeaponData, WeaponData> swap = null)
     {
-        if (IsOpen) return;
+        if (IsOpen || !CanOpenNow) return;
         lootReference = opener;
         lootPlayerId = openerId;
         NetMarkOpened();
-        if (DungeonGenerator.Instance == null || !DungeonGenerator.Instance.OpenAmbush(this)) DropLoot();
+        DropLoot(swap);
         lootReference = null;
         lootPlayerId = -1;
     }
@@ -275,6 +276,7 @@ public class Chest : MonoBehaviour
     // Ja has mantingut la E prou temps: s'obri, sona i bota
     IEnumerator OpenFinishRoutine(bool dropLoot = true)
     {
+        if (dropLoot && !CanOpenNow) yield break;
         opening = true;
         SetPromptVisible(false);
         float t;
@@ -289,7 +291,7 @@ public class Chest : MonoBehaviour
         audioSource.pitch = 1f;
         audioSource.PlayOneShot(openSound, volume);
 
-        if (dropLoot && (DungeonGenerator.Instance == null || !DungeonGenerator.Instance.OpenAmbush(this))) DropLoot();
+        if (dropLoot) DropLoot();
 
         if (onOpened != null)
             onOpened.Invoke();
@@ -322,13 +324,15 @@ public class Chest : MonoBehaviour
     }
 
     // Trau un item a l'atzar de la taula de loot i el llança fora del cofre
-    void DropLoot()
+    void DropLoot(System.Func<WeaponData, WeaponData> swap = null)
     {
-        if (lootTable == null || lootTable.Length == 0) return;
+        var match = PvpMatch.Active ? PvpMatch.Instance : null;
+        bool royale = match != null && match.Mode == RoomMode.BattleRoyale;
+        if (!royale && (lootTable == null || lootTable.Length == 0)) return;
 
         // v1.4.1: jugant sol, la Vareta curativa no ix (sols cura companys); es tria entre la resta
         var quality = RunAmulets.ChestQuality(rarity, lootPlayerId < 0 ? RunAmulets.LocalId : lootPlayerId, Random.value);
-        WeaponData[] pool = lootTable;
+        WeaponData[] pool = System.Array.FindAll(lootTable ?? System.Array.Empty<WeaponData>(), w => w != null);
         if (quality != rarity)
         {
             var catalog = Resources.Load<NetContentCatalog>("NetContent");
@@ -343,11 +347,38 @@ public class Chest : MonoBehaviour
             var solo = System.Array.FindAll(pool, w => w != null && w.special != SpecialKind.HealBolt);
             if (solo.Length > 0) pool = solo;
         }
-        WeaponData weapon = pool[Random.Range(0, pool.Length)];
-        if (weapon == null) return;
-
+        if (match != null)
+            pool = System.Array.FindAll(pool, w => !match.IsTeamStartingWeapon(w));
+        if (royale && pool.Length == 0)
+        {
+            var catalog = Resources.Load<NetContentCatalog>("NetContent");
+            if (catalog != null) pool = System.Array.FindAll(catalog.weapons, WeaponForRoyale);
+        }
+        WeaponData weapon = pool.Length > 0 ? pool[Random.Range(0, pool.Length)] : royale ? NetCoop.Weapon("Pistola") : null;
         Vector3 from = transform.position + Vector3.up * 0.1f;
         Vector3 to = LootPosition();
+        if (match != null)
+        {   // v1.7: a PvP els cofres donen armes, cures i, rarament, un amulet (sense monedes)
+            if (royale || Random.value < .5f)
+            {
+                var fit = System.Array.FindAll(pool, WeaponForRoyale);
+                if (fit.Length > 0) weapon = fit[Random.Range(0, fit.Length)];
+                if (weapon != null)
+                {
+                    var left = swap != null ? swap(weapon) : weapon;
+                    if (left != null) ItemPickup.Spawn(left, from, to);
+                }
+            }
+            if (!royale || Random.value < .6f)
+            {
+                var cure = HealItem.Random(quality >= ChestRarity.Epic && quality != ChestRarity.PocComu ? quality : ChestRarity.Epic);
+                if (cure != null && (swap == null || !match.UseBotChestHeal(lootPlayerId, cure)))
+                    HealPickup.Spawn(cure, from, SafeLootOffset(to, new Vector3(.7f, .1f, 0f)));
+            }
+            match.ChestAmulet(lootPlayerId < 0 ? RunAmulets.LocalId : lootPlayerId, quality);
+            return;
+        }
+        if (weapon == null) return;
         ItemPickup.Spawn(weapon, from, to);
 
         // Cura: com més rar el cofre, millor pot ser l'item (i els èpics i llegendaris en donen 2)
@@ -362,6 +393,9 @@ public class Chest : MonoBehaviour
             CoinDrop.Spawn(from, SafeLootOffset(to, Random.insideUnitCircle * 0.8f));
     }
 
+
+    static bool WeaponForRoyale(WeaponData weapon) =>
+        weapon != null && weapon.special != SpecialKind.HealBolt && weapon.name != "Pedra" && weapon.name != "Pistola";
 
     Vector3 LootPosition()
     {

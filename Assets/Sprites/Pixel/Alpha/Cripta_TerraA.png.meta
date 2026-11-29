@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Cripta_TerraA_0: -589252995165633100
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

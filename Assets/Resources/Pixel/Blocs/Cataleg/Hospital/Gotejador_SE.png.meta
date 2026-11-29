@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Gotejador_SE_0: -9212771540678188604
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

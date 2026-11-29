@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Dispensador_aigua_0: 7775808308898911497
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

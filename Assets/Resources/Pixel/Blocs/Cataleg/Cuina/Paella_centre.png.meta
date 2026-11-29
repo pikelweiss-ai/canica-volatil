@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Paella_centre_0: 7611323103712735697
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

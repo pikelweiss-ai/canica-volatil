@@ -28,7 +28,11 @@ public struct MapCell
     public int x, y, rot;
     public string blockId;
     public bool flip;
+    // v1.7: com s'ha posat un bloc sencer: tal com és, com a paret (para el pas) o com a terra (es trepitja)
+    public int mode;
+    public const int AsBlock = 0, Wall = 1, Floor = 2;
     [System.NonSerialized] public Sprite resolvedSprite;
+    public static bool Solid(MapCell cell, BlockData block) => cell.mode == Wall || cell.mode == AsBlock && block != null && !block.passable;
 }
 
 [Serializable]

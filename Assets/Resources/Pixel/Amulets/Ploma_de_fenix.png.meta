@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Ploma_de_fenix_0: 5069657868746065520
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

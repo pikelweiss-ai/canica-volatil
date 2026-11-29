@@ -115,7 +115,8 @@ public class EnemyPathfindingAI : MonoBehaviour
         }
 
         // Online (amfitrio): persegueix el jugador mes proxim, siga qui siga
-        if (!ExternalTarget && NetCoop.IsHost && Time.time >= nextRetarget) { nextRetarget = Time.time + 0.4f; var t = NetCoop.NearestTarget(rb.position); if (t != null) player = t; }
+        // v1.7: en solitari també cal retriar quan hi ha una torreta (o quan l'objectiu era una torreta i ja no hi és)
+        if (!ExternalTarget && (NetCoop.IsHost || TurretUnit.All.Count > 0 || player == null) && Time.time >= nextRetarget) { nextRetarget = Time.time + 0.4f; var t = NetCoop.NearestTarget(rb.position); if (t != null) player = t; }
 
         if (player == null) { Wander(dt); return; }
 

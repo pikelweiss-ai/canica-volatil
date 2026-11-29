@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Microscopi_SE_0: 3937603629490792738
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -5,13 +5,18 @@ using UnityEngine;
 public class PlayerCosmetics : MonoBehaviour
 {
     private SpriteRenderer body;
-    private SpriteRenderer hat;
+    private SpriteRenderer hat, aura;
+    private Sprite[] auraFrames;
     internal const string TrailSortingLayer = "Shadows";
+    bool animated;
+    SkinFrames headFrames;                 // skins animades: el barret seguix el cap de cada dibuix
+    Vector2 headHatOffset; float headHatScale;
     private TrailRenderer trail;
     private bool rainbow;
     private RemoteAvatar remote;
     private Material trailMaterial;
     private Vector3 previousTrailPosition;
+    private float lastTrailMotion;
 
     // Online: per a un company, les seues tries en lloc de les d'aquest PC (-1 = les d'aquest PC)
     [System.NonSerialized] public int skinOverride = -1, hatOverride = -1, trailOverride = -1;
@@ -27,8 +32,26 @@ public class PlayerCosmetics : MonoBehaviour
         // Skin (si és l'original, el sprite està buit i no es canvia res)
         if (db.skins != null && db.skins.Length > 0)
         {
-            Sprite skin = db.skins[Pick(skinOverride, CosmeticsDatabase.KeySkin, db.skins.Length)].sprite;
-            if (skin != null) body.sprite = skin;
+            var skin = db.skins[Pick(skinOverride, CosmeticsDatabase.KeySkin, db.skins.Length)];
+            if (skin.sprite != null) body.sprite = skin.sprite;
+            if (skin.animation != null)
+            {
+                gameObject.AddComponent<SkinAnimator>().Init(body, skin.animation);
+                animated = true;
+                headFrames = skin.animation;
+                // És més alta que la canica: el nom puja perquè no la tape
+                var nameTag = GetComponent<PlayerNameTag>();
+                if (nameTag != null && nameTag.playerNameText != null)
+                    nameTag.playerNameText.transform.localPosition += Vector3.up * (.48f / Mathf.Max(.01f, transform.lossyScale.y));
+            }
+            auraFrames = skin.auraFrames;
+            if (auraFrames != null)
+            {
+                aura = new GameObject("Aura de la canica").AddComponent<SpriteRenderer>();
+                aura.transform.SetParent(transform, false);
+                aura.sprite = auraFrames[0];
+                aura.sortingLayerID = body.sortingLayerID;
+            }
         }
 
         // Barret
@@ -41,7 +64,7 @@ public class PlayerCosmetics : MonoBehaviour
         // Rastre
         if (db.trails != null && db.trails.Length > 0)
         {
-            var selected = db.trails[Pick(trailOverride, CosmeticsDatabase.KeyTrail, db.trails.Length)];
+            var selected = db.trails[CosmeticStore.PlayableTrail(Pick(trailOverride, CosmeticsDatabase.KeyTrail, db.trails.Length))];
             if (selected.color.a > 0f)
             {
                 if(selected.shape==TrailShape.Ribbon)CreateTrail(selected.color);
@@ -61,17 +84,37 @@ public class PlayerCosmetics : MonoBehaviour
         hat.sortingOrder = body.sortingOrder + 1;
 
         float parentScale=Mathf.Max(0.01f,transform.lossyScale.y);
-        float bodyWidth=body.sprite.bounds.size.x;
-        float localScale=bodyWidth*(definition.fullHelmet?1.18f:1.05f)/s.bounds.size.x;
-        go.transform.localScale=Vector3.one*localScale;
-        float bottom=(HatFit.Bottom(s)-0.5f)*s.bounds.size.y;
-        float lift=s.name.Contains("Aureola")?0.2f:0f;
-        float bodyTop=(HatFit.Top(body.sprite)-0.5f)*body.sprite.bounds.size.y;
-        go.transform.localPosition=definition.fullHelmet ? new Vector3(0,body.sprite.bounds.center.y,0) : new Vector3(0f,bodyTop-0.025f+lift-bottom*localScale,0f);
+        if (animated)
+        {
+            HatFit.PlaceOnHead(definition, headFrames.headSize, out headHatScale, out headHatOffset);
+            FollowHead(body.sprite, body.flipX);
+            GetComponent<SkinAnimator>().Shown = FollowHead;
+        }
+        else
+        {
+            HatFit.Place(definition, body.sprite, out float localScale, out Vector2 offset);
+            go.transform.localScale=Vector3.one*localScale;
+            go.transform.localPosition=offset;
+        }
+        if (definition.danglers != null)
+        {   // v1.7: les trenes van a part perquè es balancegen en moure't
+            hat.sprite = definition.bodySprite;
+            HatSway.Attach(hat, transform, definition);
+        }
         // El nom puja un poc perquè no tape el barret
         PlayerNameTag tag = GetComponent<PlayerNameTag>();
         if (tag != null && tag.playerNameText != null)
             tag.playerNameText.transform.localPosition += Vector3.up * (0.3f / parentScale);
+    }
+
+    // El barret va on té el cap este dibuix, amb la mateixa inclinació, i en espill quan la skin ho està
+    void FollowHead(Sprite shown, bool mirrored)
+    {
+        if (hat == null) return;
+        HatFit.Pose(headFrames.Head(shown), headHatOffset, mirrored, out Vector2 position, out float angle);
+        hat.transform.localPosition = position;
+        hat.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
+        hat.transform.localScale = new Vector3(mirrored ? -headHatScale : headHatScale, headHatScale, 1f);
     }
 
     void CreateTrail(Color c)
@@ -89,6 +132,7 @@ public class PlayerCosmetics : MonoBehaviour
             trail.sharedMaterial = trailMaterial;
         }
         previousTrailPosition = transform.position;
+        lastTrailMotion = Time.time;
         trail.sortingLayerName = TrailSortingLayer;
         trail.sortingOrder = 1;
         SetTrailColor(c);
@@ -102,7 +146,29 @@ public class PlayerCosmetics : MonoBehaviour
         trail.endColor = end;
     }
 
-    public static int BodyOrder(float y) => Mathf.Clamp(Mathf.RoundToInt(-y * 8f), -30000, 30000);
+    // v1.7: l'ombra tenia una capa fixa i, segons on estigueres, es pintava damunt de la skin
+    SpriteRenderer[] shadows;
+    void KeepShadowBehind()
+    {
+        if (shadows == null)
+        {
+            var found = new System.Collections.Generic.List<SpriteRenderer>();
+            foreach (var renderer in GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                string n = renderer.name.ToLowerInvariant();
+                if (renderer != body && (n.Contains("ombra") || n.Contains("shadow"))) found.Add(renderer);
+            }
+            shadows = found.ToArray();
+        }
+        foreach (var shadow in shadows)
+        {
+            if (shadow == null) continue;
+            shadow.sortingLayerID = body.sortingLayerID;
+            shadow.sortingOrder = body.sortingOrder - 3;
+        }
+    }
+
+    public static int BodyOrder(float y) => Mathf.Clamp(Mathf.RoundToInt(-y * 16f) * 8, -30000, 30000);
 
     void Update()
     {
@@ -113,6 +179,14 @@ public class PlayerCosmetics : MonoBehaviour
         if (body != null)
         {
             body.sortingOrder = BodyOrder(transform.position.y);
+            KeepShadowBehind();
+            if (aura != null)
+            {
+                aura.sortingOrder = body.sortingOrder - 1;
+                aura.enabled = body.enabled && (remote == null || !remote.Down);
+                aura.sprite = MarbleAuras.Frame(auraFrames, Time.time);
+                aura.color = new Color(1f, 1f, 1f, body.color.a);
+            }
             if (hat != null)
             {
                 hat.sortingOrder = body.sortingOrder + 1;
@@ -125,8 +199,11 @@ public class PlayerCosmetics : MonoBehaviour
         if (trail == null) return;
         Vector3 position = transform.position;
         bool down = remote != null && remote.Down;
-        if (down || (position - previousTrailPosition).sqrMagnitude >= 9f) trail.Clear();
-        trail.emitting = !down;
+        float motion = (position - previousTrailPosition).sqrMagnitude;
+        if (motion > .000001f) lastTrailMotion = Time.time;
+        bool settled = Time.time - lastTrailMotion >= trail.time;
+        if (down || settled || motion >= 9f) trail.Clear();
+        trail.emitting = !down && !settled;
         previousTrailPosition = position;
     }
 
@@ -145,6 +222,56 @@ public class PlayerCosmetics : MonoBehaviour
 // Mesura la base opaca; els marges transparents no compten com a barret.
 public static class HatFit
 {
+    // On va un barret respecte a la canica, en les unitats del dibuix de la canica.
+    // El fan servir la partida i la vista prèvia de PERSONALITZAR, perquè es veja igual en els dos llocs.
+    public static void Place(CosmeticsDatabase.Hat definition, Sprite body, out float scale, out Vector2 offset)
+    {
+        Sprite s = definition.sprite;
+        float bodyWidth = body.bounds.size.x;
+        if (definition.fitSize > 0)
+        {
+            float unit = bodyWidth / definition.fitSize; // mida d'un píxel del barret
+            scale = s.rect.width * unit / s.bounds.size.x;
+            float middleX = definition.fitX + definition.fitSize * .5f, middleY = definition.fitY + definition.fitSize * .5f;
+            offset = (Vector2)body.bounds.center + new Vector2((s.rect.width * .5f - middleX) * unit, -(s.rect.height * .5f - middleY) * unit);
+            return;
+        }
+        scale = bodyWidth * (definition.fullHelmet ? 1.18f : 1.05f) / s.bounds.size.x;
+        if (definition.fullHelmet) { offset = new Vector2(0f, body.bounds.center.y); return; }
+        float bottom = (Bottom(s) - .5f) * s.bounds.size.y;
+        float lift = s.name.Contains("Aureola") ? .2f : 0f;
+        float bodyTop = (Top(body) - .5f) * body.bounds.size.y;
+        offset = new Vector2(0f, bodyTop - .025f + lift - bottom * scale);
+    }
+
+    // El mateix sobre el cap d'una skin animada: com si el cap fora una canica de diàmetre «size» centrada al 0,0
+    public static void PlaceOnHead(CosmeticsDatabase.Hat definition, float size, out float scale, out Vector2 offset)
+    {
+        Sprite s = definition.sprite;
+        if (definition.fitSize > 0)
+        {
+            float unit = size / definition.fitSize;
+            scale = s.rect.width * unit / s.bounds.size.x;
+            float middleX = definition.fitX + definition.fitSize * .5f, middleY = definition.fitY + definition.fitSize * .5f;
+            offset = new Vector2((s.rect.width * .5f - middleX) * unit, -(s.rect.height * .5f - middleY) * unit);
+            return;
+        }
+        scale = size * (definition.fullHelmet ? 1.18f : 1.05f) / s.bounds.size.x;
+        if (definition.fullHelmet) { offset = Vector2.zero; return; }
+        float bottom = (Bottom(s) - .5f) * s.bounds.size.y;
+        float lift = s.name.Contains("Aureola") ? .2f * size : 0f;
+        offset = new Vector2(0f, size * .475f + lift - bottom * scale);
+    }
+
+    // head: centre del cap i inclinació d'un dibuix (SkinFrames.Head)
+    public static void Pose(Vector3 head, Vector2 offset, bool mirrored, out Vector2 position, out float angle)
+    {
+        Vector2 centre = head;
+        angle = head.z;
+        if (mirrored) { centre.x = -centre.x; offset.x = -offset.x; angle = -angle; }
+        position = centre + (Vector2)(Quaternion.Euler(0f, 0f, angle) * offset);
+    }
+
     static readonly System.Collections.Generic.Dictionary<Sprite,float> tops=new System.Collections.Generic.Dictionary<Sprite,float>();
     public static float Top(Sprite sprite)
     {

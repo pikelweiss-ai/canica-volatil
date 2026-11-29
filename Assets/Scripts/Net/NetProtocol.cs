@@ -11,7 +11,7 @@ using System.Text;
 // El mateix format serveix per a parlar amb l'amfitrio (LAN/IP) i amb el servidor de sales (Internet).
 public static class NetProtocol
 {
-    public const int Version = 29; // Alpha 1.6.2: llavor de reinici, portes i mort per Mimic.
+    public const int Version = 35; // El PvP envia quant queda de cada potenciador (abans només si el tenies).
     public const int GamePort = 7777;      // TCP: l'amfitrio escolta ací (prova 7777..7787)
     public const int DiscoveryPort = 7778; // UDP: descobriment de sales en LAN
     public const int RelayPort = 7780;     // TCP: servidor de sales d'Internet
@@ -206,16 +206,22 @@ public enum Msg : byte
     TurretPlaceReq = 112, TurretPlaceFx = 113,
     CreativePermission = 114, CreativeRequest = 115,
     PauseVote = 116, PauseState = 117, DoorReturn = 118,
+    // v1.7 (pilot): torreta amb vida, entrada a partides en marxa i modes PvP
+    TurretHp = 119, JoinSpectate = 120,
+    PvpState = 130, PvpHitReq = 131, PvpHurt = 132, PvpObjectiveReq = 133, TeamReq = 134, PvpHealReq = 135, PvpSellReq = 136,
 }
 
-public enum RoomMode : byte { Dungeon = 0, FreeMap = 1, CustomMap = 2 }
+public enum RoomMode : byte { Dungeon = 0, FreeMap = 1, CustomMap = 2, BattleRoyale = 3, Nexus = 4, Flag = 5 }
 public enum RoomPhase : byte { Lobby = 0, Countdown = 1, InGame = 2 }
 
 public static class RoomModes
 {
-    public static string Scene(RoomMode m) => m == RoomMode.FreeMap ? "GameScene" : "Dungeon";
-    public static string Label(RoomMode m) => m == RoomMode.Dungeon ? "MASMORRA" : m == RoomMode.CustomMap ? "MAPA CREAT" : "MAPA LLIURE";
-    public static string Short(RoomMode m) => m == RoomMode.Dungeon ? "Masmorra" : m == RoomMode.CustomMap ? "Mapa creat" : "Mapa lliure";
+    public static bool IsPvp(RoomMode m) => m == RoomMode.BattleRoyale || m == RoomMode.Nexus || m == RoomMode.Flag;
+    public static string Scene(RoomMode m) => m == RoomMode.FreeMap ? "GameScene" : "Dungeon"; // el PvP munta la seua arena a Dungeon
+    public static string Label(RoomMode m) => Short(m).ToUpperInvariant();
+    public static string Short(RoomMode m) =>
+        m == RoomMode.Dungeon ? "Masmorra" : m == RoomMode.CustomMap ? "Mapa creat" : m == RoomMode.BattleRoyale ? "Battle royale" :
+        m == RoomMode.Nexus ? "Destruir el nexe" : m == RoomMode.Flag ? "Atrapa la bandera" : "Mapa lliure";
 }
 
 // El que es veu d'una sala al navegador (LAN o Internet).
@@ -267,6 +273,8 @@ public class NetPlayer
     public int skin, hat, trail;
     public bool ready, isHost;
     public int ping;
+    public int team;       // v1.7: equip PvP (0 blau, 1 roig)
+    public bool bot;       // v1.7: jugador controlat per l'amfitrió
     // Posicio (es rep pels snapshots)
     public int scene = -1;
     public float x, y;
@@ -295,6 +303,7 @@ public class NetPlayer
     {
         w.Write(id); w.Write(name); WriteCosmetics(w);
         w.Write(ready); w.Write(isHost); w.Write((short)Math.Min(ping, 9999));
+        w.Write((byte)team); w.Write(bot);
     }
 
     public void WriteCosmetics(BinaryWriter w)
@@ -323,6 +332,8 @@ public class NetPlayer
         player.ready = r.ReadBoolean();
         player.isHost = r.ReadBoolean();
         player.ping = r.ReadInt16();
+        player.team = r.ReadByte();
+        player.bot = r.ReadBoolean();
         return player;
     }
 }

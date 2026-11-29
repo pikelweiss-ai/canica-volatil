@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Ferran_Bricks_1_0: -375882942567034710
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

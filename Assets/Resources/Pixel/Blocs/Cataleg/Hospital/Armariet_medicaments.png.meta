@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Armariet_medicaments_0: -2976588295009961363
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

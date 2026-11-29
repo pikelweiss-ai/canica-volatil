@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Rajola_hospital_0: 5917698577349630165
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -172,7 +172,9 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Pupitre_marro_SE_0: 8168772493362357821
+      Pupitre_marro_SE_1: 3932979331007063938
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

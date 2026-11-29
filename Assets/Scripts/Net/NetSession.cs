@@ -16,7 +16,7 @@ using UnityEngine.SceneManagement;
 //    Si la sala es d'Internet, a mes es registra al servidor de sales, que li reenvia els jugadors.
 //  - Cada JUGADOR parla nomes amb l'amfitrio. L'amfitrio decideix (qui entra, qui esta llest, quan es comença)
 //    i reenvia a tots l'estat de la sala, el xat i les posicions.
-public class NetSession : MonoBehaviour
+public partial class NetSession : MonoBehaviour
 {
     public enum Role { None, Host, Client }
 
@@ -97,7 +97,7 @@ public class NetSession : MonoBehaviour
 
     // ---------- Intern ----------
     readonly ConcurrentQueue<Action> mainThread = new ConcurrentQueue<Action>();
-    class Peer { public INetLink link; public NetPlayer player; public float since, lastSeen; }
+    internal class Peer { public INetLink link; public NetPlayer player; public float since, lastSeen; public bool pending; }
     readonly List<Peer> peers = new List<Peer>();
     TcpListener listener;
     Thread acceptThread;
@@ -645,7 +645,7 @@ public class NetSession : MonoBehaviour
         link.Send(NetProtocol.Frame(Msg.Hello, w =>
         {
             w.Write(NetProtocol.Version); w.Write(GameVersion.Package); w.Write(me.name);
-            me.WriteCosmetics(w); w.Write(hash);
+            me.WriteCosmetics(w); w.Write(hash); w.Write(ClientId);
         }));
         welcomed = false;
     }
@@ -682,6 +682,7 @@ public class NetSession : MonoBehaviour
         text = (text ?? "").Trim();
         if (text.Length == 0) return;
         if (text.Length > 120) text = text.Substring(0, 120);
+        SecretWords.OnOwnMessage(text);
         if (role == Role.Host) HostChat(LocalId, text);
         else if (role == Role.Client) hostLink?.Send(NetProtocol.Frame(Msg.Chat, w => w.Write(text)));
     }
@@ -691,6 +692,8 @@ public class NetSession : MonoBehaviour
         if (role != Role.Host || Room.phase != RoomPhase.Lobby || Room.mode == mode) return;
         if (mode == RoomMode.CustomMap && !HasCustomMap) return;
         Room.mode = mode;
+        if (!RoomModes.IsPvp(mode)) RemoveAllBots();
+        ChoosingTeams = false; PvpMapChoice = 0;
         AddSystem("Mode de joc: " + RoomModes.Short(mode) + ".", true);
         roomDirty = true;
     }
@@ -698,10 +701,12 @@ public class NetSession : MonoBehaviour
     public void Kick(int id)
     {
         if (role != Role.Host) return;
+        if (Players.TryGetValue(id, out var maybeBot) && maybeBot.bot) { RemoveBot(id); return; }
         var peer = peers.Find(p => p.player != null && p.player.id == id);
         if (peer == null) return;
         peer.link.Send(NetProtocol.Frame(Msg.Kicked, w => w.Write("L'amfitrió t'ha expulsat de la sala.")));
         AddSystem(peer.player.name + " ha sigut expulsat.", true);
+        if (memberKeys.TryGetValue(id, out var kicked)) runMembers.Remove(kicked); // si torna, ha de demanar permís
         RemovePeer(peer, false);
     }
 
@@ -752,6 +757,8 @@ public class NetSession : MonoBehaviour
     void ResetState()
     {
         MapPlaytest.ClearNetworkMap();
+        ResetLateJoin();
+        ResetPvpLobby();
         customMapName = customMapCode = null; customMapData = null;
         RunStats.DontSave = false;
         upnpMapper?.Close(); upnpMapper = null; directPublicEndpoint = null; upnpStatus = null; directRoom = false; MethodTag = "";
@@ -869,9 +876,11 @@ public class NetSession : MonoBehaviour
             }
             if (!peers.Contains(p)) continue;
             if (!p.link.Connected) { RemovePeer(p, true); continue; }
-            if (p.player == null && now - p.since > 10) { p.link.Close(); peers.Remove(p); continue; }
+            if (p.player == null && !p.pending && now - p.since > 10) { p.link.Close(); peers.Remove(p); continue; }
             if (p.player != null && now - p.lastSeen > 12) { AddSystem(p.player.name + " ha perdut la connexió.", true); RemovePeer(p, false); }
         }
+
+        LateJoinUpdate(now);
 
         if (Room.phase == RoomPhase.Countdown)
         {
@@ -1001,19 +1010,21 @@ public class NetSession : MonoBehaviour
         var r = NetProtocol.Reader(frame, out var type);
         if (p.player == null)
         {
-            if (type != Msg.Hello) return;
+            if (type != Msg.Hello || p.pending) return;
             int version = r.ReadInt32(); string package = r.ReadString(); string name = CleanName(r.ReadString());
             int skin = 0, hat = 0, trail = 0;
-            string hash = "";
+            string hash = "", id = "";
             if (version == NetProtocol.Version)
             {
                 NetPlayer.ReadCosmetics(r, out skin, out hat, out trail);
                 hash = r.ReadString();
+                id = r.ReadString();
             }
             string reject = null; int kind = 0;
             if (version != NetProtocol.Version) { reject = "Versió diferent: la sala és " + GameVersion.Label + " i tu tens " + package + " (protocols " + NetProtocol.Version + " i " + version + ")."; kind = 3; }
-            else if (Room.phase != RoomPhase.Lobby) { reject = "La partida ja ha començat. Espera que tornen al lobby."; kind = 4; }
-            else if (Players.Count >= Room.maxPlayers) { reject = "La sala està plena (" + Room.maxPlayers + "/" + Room.maxPlayers + ")."; kind = 2; }
+            else if (Room.phase == RoomPhase.Countdown) { reject = "La partida està a punt de començar. Torna a provar-ho d'ací uns segons."; kind = 4; }
+            else if (Room.phase == RoomPhase.InGame && RoomModes.IsPvp(Room.mode)) { reject = "Hi ha una partida PvP en marxa. Espera que tornen al lobby."; kind = 4; }
+            else if (HumanCount >= Room.maxPlayers) { reject = "La sala està plena (" + Room.maxPlayers + "/" + Room.maxPlayers + ")."; kind = 2; }
             else if (passwordHash.Length > 0 && hash != passwordHash) { reject = hash.Length == 0 ? "Aquesta sala té contrasenya." : "Contrasenya incorrecta."; kind = 1; }
             if (reject != null)
             {
@@ -1022,10 +1033,14 @@ public class NetSession : MonoBehaviour
                 StartCoroutine(CloseLater(dead.link));
                 return;
             }
+            string key = MemberKey(id, name);
+            if (Room.phase == RoomPhase.InGame) { HandleLateHello(p, name, key, skin, hat, trail); return; }
+            MakeRoomForHuman();
             name = UniqueName(name);
-            var pl = new NetPlayer { id = nextId++, name = name, skin = skin, hat = hat, trail = trail };
+            var pl = new NetPlayer { id = nextId++, name = name, skin = skin, hat = hat, trail = trail, team = RoomModes.IsPvp(Room.mode) ? SmallerTeam() : 0 };
             p.player = pl; Players[pl.id] = pl;
-            p.link.Send(NetProtocol.Frame(Msg.Welcome, w => w.Write(pl.id)));
+            memberKeys[pl.id] = key;
+            p.link.Send(NetProtocol.Frame(Msg.Welcome, w => { w.Write(pl.id); w.Write(false); }));
             // L'historial recent del xat, perque no entre "a cegues"
             foreach (var line in Chat) { if (line.localOnly) continue; var l = line; p.link.Send(NetProtocol.Frame(Msg.ChatOut, w => { w.Write(l.from); w.Write(l.name); w.Write(l.text); })); }
             AddSystem(name + " ha entrat a la sala.", true);
@@ -1037,6 +1052,7 @@ public class NetSession : MonoBehaviour
         {
             case Msg.Ready: p.player.ready = r.ReadBoolean(); roomDirty = true; break;
             case Msg.Chat: HostChat(p.player.id, r.ReadString()); break;
+            case Msg.TeamReq: SetTeam(p.player.id, r.ReadByte()); break;
             case Msg.Pos:
                 p.player.ReadPosition(r, Time.realtimeSinceStartupAsDouble);
                 DungeonGenerator.Instance?.EnforceRemoteCombatDoor(p.player);
@@ -1074,6 +1090,7 @@ public class NetSession : MonoBehaviour
         if (p.player != null)
         {
             Players.Remove(p.player.id);
+            memberKeys.Remove(p.player.id); arriving.Remove(p.player.id);
             NetCoop.PlayerLeft(p.player.id);
             if (announce) AddSystem(p.player.name + " ha eixit de la sala.", true);
             roomDirty = true;
@@ -1106,6 +1123,7 @@ public class NetSession : MonoBehaviour
         {
             Room.Write(w);
             w.Write(CountdownLeft);
+            WritePvpLobby(w);
             w.Write(NetworkLabel);
             w.Write((byte)Players.Count);
             foreach (var pl in Players.Values) pl.Write(w);
@@ -1116,10 +1134,14 @@ public class NetSession : MonoBehaviour
     {
         Seed = rng.Next(1, int.MaxValue);
         Room.phase = RoomPhase.InGame;
+        RememberMembers();
+        ChoosingTeams = false;
+        if (RoomModes.IsPvp(Room.mode)) PvpMapPlayed = PvpArena.Resolve(Room.mode, PvpMapChoice, Seed);
         var start = NetProtocol.Frame(Msg.Start, w =>
         {
             w.Write((byte)Room.mode); w.Write(Seed);
             if (Room.mode == RoomMode.CustomMap) w.Write(customMapCode);
+            if (RoomModes.IsPvp(Room.mode)) w.Write((byte)PvpMapPlayed);
         });
         SendAll(start);
         roomDirty = true;
@@ -1129,12 +1151,14 @@ public class NetSession : MonoBehaviour
 
     void HostUpdateRoomNow() { roomDirty = false; SendAll(RoomFrame()); Changed?.Invoke(); }
 
-    void EnterGame()
+    void EnterGame(int floor = 0, int floorVisit = 0, int arrival = 0)
     {
         RunState.Reset();
         RunState.Seed = Seed;
-        RunStats.DontSave = Room.mode == RoomMode.CustomMap;
+        if (floor > 0) { RunState.Floor = floor; RunState.FloorVisit = floorVisit; RunState.ArrivalDirection = arrival; RunState.Active = true; }
+        RunStats.DontSave = Room.mode == RoomMode.CustomMap || RoomModes.IsPvp(Room.mode);
         if (Room.mode == RoomMode.CustomMap) MapPlaytest.SetNetworkMap(customMapData);
+        if (RoomModes.IsPvp(Room.mode)) MapPlaytest.SetNetworkMap(PvpArena.Build(Room.mode, PvpMapPlayed));
         foreach (var pl in Players.Values) pl.scene = -1;
         SceneManager.LoadScene(RoomModes.Scene(Room.mode));
     }
@@ -1146,7 +1170,8 @@ public class NetSession : MonoBehaviour
         RunStats.DontSave = false;
         MapPlaytest.ClearNetworkMap();
         Room.phase = RoomPhase.Lobby;
-        foreach (var pl in Players.Values) if (!pl.isHost) pl.ready = false;
+        runMembers.Clear(); arriving.Clear(); NetCoop.ResetLateChests();
+        foreach (var pl in Players.Values) if (!pl.isHost && !pl.bot) pl.ready = false;
         SendAll(NetProtocol.Frame(Msg.Start, w => { w.Write((byte)255); w.Write(0); }));
         AddSystem("Tornem al lobby!", true);
         roomDirty = true;
@@ -1185,10 +1210,18 @@ public class NetSession : MonoBehaviour
         switch (type)
         {
             case Msg.Welcome:
+            {
                 LocalId = r.ReadInt32();
+                bool late = r.ReadBoolean();
                 welcomed = true;
                 FinishJoin(new JoinResult { ok = true, code = Room.code });
-                SceneManager.LoadScene("Lobby");
+                if (!late) SceneManager.LoadScene("Lobby"); // si la partida ja ha començat, ara arriba on carregar
+                break;
+            }
+            case Msg.JoinSpectate:
+                // Mentre esperem permís encara no som a la sala: contestem perquè la connexió no es done per morta
+                if (!welcomed) hostLink?.Send(NetProtocol.Frame(Msg.Pong, w => w.Write(DateTime.UtcNow.Ticks)));
+                HandleJoinSpectate(r);
                 break;
             case Msg.Reject:
             {
@@ -1205,6 +1238,7 @@ public class NetSession : MonoBehaviour
             {
                 var info = RoomInfo.Read(r);
                 float countdown = r.ReadSingle();
+                ReadPvpLobby(r);
                 NetworkLabel = r.ReadString();
                 RoomPhase before = Room.phase;
                 Room = info;
@@ -1265,6 +1299,7 @@ public class NetSession : MonoBehaviour
                     { Disconnected("No s'ha pogut rebre el mapa de l'amfitrió: " + mapError); break; }
                     customMapCode = mapCode;
                 }
+                if (RoomModes.IsPvp(Room.mode)) PvpMapPlayed = r.ReadByte();
                 var me = Local; if (me != null) me.ready = false;
                 EnterGame();
                 break;
@@ -1329,9 +1364,11 @@ public class NetSession : MonoBehaviour
             return;
         }
         if (!Active) return;
-        StartCoroutine(SpreadSpawn());
+        bool pvp = scene.name == "Dungeon" && RoomModes.IsPvp(Room.mode);
+        if (!pvp) StartCoroutine(SpreadSpawn());
         if (scene.name == "Lobby") LobbyRoomUI.Create();
         else InGameNetUI.Create();
+        if (pvp) PvpMatch.Create(Room.mode);
         if (role == Role.Host && scene.name == "Lobby" && Room.phase != RoomPhase.Lobby) { Room.phase = RoomPhase.Lobby; roomDirty = true; }
     }
 }

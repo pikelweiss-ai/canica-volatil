@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Estanteria_neteja_0: 7972298330118337343
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

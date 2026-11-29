@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Nevera_super_0: -3694921953482444088
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

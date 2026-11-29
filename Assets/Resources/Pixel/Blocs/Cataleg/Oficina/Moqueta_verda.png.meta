@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Moqueta_verda_0: 8388557225442613582
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

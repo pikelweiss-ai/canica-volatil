@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Ferran_Cobble_2_0: -8316893363374089965
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

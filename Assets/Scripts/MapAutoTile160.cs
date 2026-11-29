@@ -4,6 +4,46 @@ using UnityEngine;
 
 public static class MapAutoTile160
 {
+    const string SupermarketWall = "Moderns/Paret_supermercat";
+    static readonly Dictionary<int, Sprite> supermarketWalls = new();
+    static readonly Dictionary<Sprite, Sprite> blockSizes = new();
+
+    public static Sprite FitBlock(Sprite sprite)
+    {
+        float size = Mathf.Max(sprite.rect.width, sprite.rect.height);
+        if (size <= 16f || Mathf.Approximately(sprite.pixelsPerUnit, size)) return sprite;
+        if (blockSizes.TryGetValue(sprite, out var fitted)) return fitted;
+        fitted = Sprite.Create(sprite.texture, sprite.rect, sprite.pivot / sprite.rect.size,
+            size, 0, SpriteMeshType.FullRect);
+        return blockSizes[sprite] = fitted;
+    }
+
+    // La sanefa continua pel centre del costat que compartixen els dos blocs.
+    static Sprite SupermarketJoint(int mask)
+    {
+        if (supermarketWalls.TryGetValue(mask, out var sprite)) return sprite;
+        var texture = new Texture2D(16, 16, TextureFormat.RGBA32, false)
+            { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+        var pixels = new Color32[256];
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 16; x++)
+            {
+                int dx = Mathf.Max(7 - x, x - 8), dy = Mathf.Max(7 - y, y - 8);
+                int distance = Mathf.Max(dx, dy);
+                if ((mask & (y >= 8 ? 1 : 4)) != 0) distance = Mathf.Min(distance, dx);
+                if ((mask & (x >= 8 ? 2 : 8)) != 0) distance = Mathf.Min(distance, dy);
+                pixels[y * 16 + x] = distance == 0 ? new Color32(96, 161, 93, 255)
+                    : distance == 1 ? new Color32(44, 111, 66, 255)
+                    : distance == 2 ? new Color32(181, 195, 147, 255)
+                    : (x * 11 + y * 7) % 19 == 0 ? new Color32(217, 207, 177, 255)
+                    : new Color32(236, 226, 200, 255);
+            }
+        texture.SetPixels32(pixels);
+        texture.Apply();
+        sprite = Sprite.Create(texture, new Rect(0, 0, 16, 16), Vector2.one * .5f, 16f, 0, SpriteMeshType.FullRect);
+        sprite.name = "Paret supermercat · junta " + mask;
+        return supermarketWalls[mask] = sprite;
+    }
     public sealed class CellIndex
     {
         readonly Dictionary<Vector2Int, MapCell> firstCell = new Dictionary<Vector2Int, MapCell>();
@@ -42,12 +82,19 @@ public static class MapAutoTile160
     {
         string prefix = StylePrefix(cell.blockId);
         if (prefix == null || cells == null) return cell;
-        if (prefix == "Natura/Roca_cova_" || prefix == "Natura/Aigua_")
+        if (prefix == SupermarketWall || prefix == "Natura/Roca_cova_" || prefix == "Natura/Aigua_")
         {
             int mask = (Has(cells, cell.x, cell.y + 1, prefix) ? 1 : 0) |
                 (Has(cells, cell.x + 1, cell.y, prefix) ? 2 : 0) |
                 (Has(cells, cell.x, cell.y - 1, prefix) ? 4 : 0) |
                 (Has(cells, cell.x - 1, cell.y, prefix) ? 8 : 0);
+            if (prefix == SupermarketWall)
+            {
+                cell.resolvedSprite = SupermarketJoint(mask);
+                cell.rot = 0;
+                cell.flip = false;
+                return cell;
+            }
             var block = BlockCatalog.Instance.blocks.FirstOrDefault(b => b != null && b.id == cell.blockId);
             if (block != null && block.autoTileSprites != null && block.autoTileSprites.Length == 16)
                 cell.resolvedSprite = block.autoTileSprites[mask];
@@ -121,6 +168,7 @@ public static class MapAutoTile160
     static string StylePrefix(string id)
     {
         if (id == null) return null;
+        if (id == SupermarketWall) return SupermarketWall;
         if (id.StartsWith("Natura/Roca_cova_")) return "Natura/Roca_cova_";
         if (id.StartsWith("Natura/Aigua_")) return "Natura/Aigua_";
         if (id.StartsWith("Natura/Gespa_cami_")) return "Natura/Gespa_cami_";

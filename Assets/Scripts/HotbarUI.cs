@@ -18,13 +18,16 @@ public class HotbarUI : MonoBehaviour
     private Image[][] borders;
     private Image[] icons;
     private Image[] conditionBars;
+    private RarityMark[] qualities;
     private SlotInput[] inputs;
     private TextMeshProUGUI[] names, charges;
     private TextMeshProUGUI currentWeaponText;
     private TMP_FontAsset font;
     public void SetHudAbove(bool value)
     {
-        if(currentWeaponText!=null)currentWeaponText.rectTransform.anchoredPosition=new Vector2(0,MobileInput.Active?(value?320:245):value?180:120);
+        // Al PvP, amb la vida damunt de la hotbar, el nom de l'arma puja per damunt d'ella
+        bool life=PvpMatch.Active && PvpMatch.Instance.LifeBarOnHotbar;
+        if(currentWeaponText!=null)currentWeaponText.rectTransform.anchoredPosition=new Vector2(0,MobileInput.Active?(value?320:life?268:245):life?(value?216:164):value?180:120);
     }
 
     public static HotbarUI Create(int slotCount, TMP_FontAsset font = null)
@@ -52,6 +55,7 @@ public class HotbarUI : MonoBehaviour
         borders = new Image[slotCount][];
         icons = new Image[slotCount];
         conditionBars = new Image[slotCount];
+        qualities = new RarityMark[slotCount];
         inputs = new SlotInput[slotCount];
         names = new TextMeshProUGUI[slotCount];
         charges = new TextMeshProUGUI[slotCount];
@@ -72,6 +76,7 @@ public class HotbarUI : MonoBehaviour
             inputs[i] = slot.AddComponent<SlotInput>();
             inputs[i].index = i;
             inputs[i].group = this;
+            qualities[i] = new RarityMark(slot.transform, BorderWidth); // darrere de tot
 
             // Vora: 4 barretes (dalt, baix, esquerra, dreta)
             borders[i] = new Image[]
@@ -106,8 +111,8 @@ public class HotbarUI : MonoBehaviour
             TextMeshProUGUI weaponName = CreateText(slot.transform, "", 16, TextAlignmentOptions.Bottom);
             // v1.4.1: el nom viu sols a la franja de baix (davall de la icona), en una línia
             // i encongint la lletra si és llarg («Ganxo d'abordatge»), per a no tapar el sprite.
-            weaponName.rectTransform.anchorMax = new Vector2(1f, 0.25f);
-            weaponName.rectTransform.offsetMin = new Vector2(2f, 3f);
+            weaponName.rectTransform.anchorMax = new Vector2(1f, 0.28f);
+            weaponName.rectTransform.offsetMin = new Vector2(2f, 9f); // damunt de la franja de qualitat
             weaponName.rectTransform.offsetMax = new Vector2(-2f, 0f);
             weaponName.textWrappingMode = TextWrappingModes.NoWrap;
             weaponName.enableAutoSizing = true;
@@ -214,6 +219,7 @@ public class HotbarUI : MonoBehaviour
                 icons[i].sprite = weapon.icon;
 
             names[i].text = weapon != null ? weapon.weaponName : "";
+            if (weapon != null) qualities[i].Show(weapon.rarity); else qualities[i].Hide();
         }
 
         WeaponData current = (slots != null && selected < slots.Length) ? slots[selected] : null;

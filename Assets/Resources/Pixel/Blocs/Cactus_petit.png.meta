@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Cactus_petit_0: 2541281090293278308
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

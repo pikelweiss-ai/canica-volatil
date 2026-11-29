@@ -41,8 +41,11 @@ public static partial class AlphaContentBuilder
         Trail("Fulles",TrailShape.Leaves,new Color(.4f,.85f,.35f));Trail("Estrelles de colors",TrailShape.Stars,new Color(1,1,1,.99f));
         db.trails=trails.ToArray();EditorUtility.SetDirty(db);
 
-        var disc=Weapon("DiscCometa","Disc de cometa","Bumerang",ChestRarity.Rar);
-        disc.damage=2;disc.cooldown=.85f;disc.returns=false;disc.wallBounces=3;disc.pierce=1;disc.spinSpeed=800;disc.projectileSprite=disc.icon;disc.range=9;disc.bounceDamage=1;disc.zoomRange=0;disc.bounceRangeBonus=.15f;EditorUtility.SetDirty(disc);
+        // v1.7: l'arma de rebots, a l'estil de Rico (Brawl Stars): ràfega de boles de colors que reboten.
+        // L'identificador continua sent DiscCometa perquè no canvien les dades guardades ni els cofres.
+        var disc=Weapon("DiscCometa","Rebotador",  "Bumerang",ChestRarity.Epic);
+        disc.damage=1;disc.cooldown=.28f;disc.returns=false;disc.wallBounces=4;disc.pierce=0;disc.spinSpeed=0;disc.projectileSprite=null;disc.range=8;disc.bounceDamage=1;disc.zoomRange=0;disc.bounceRangeBonus=.25f;
+        disc.rainbowBalls=true;disc.projectileSpeed=13;disc.projectileSize=.3f;disc.spreadAngle=0;disc.pellets=1;disc.knockbackForce=1;EditorUtility.SetDirty(disc);
         var lance=Weapon("LlancaTempesta","Llança de tempesta","EspasaVidre",ChestRarity.Epic);
         lance.melee=true;lance.meleeArc=25;lance.meleeDashDistance=1.2f;lance.cooldown=.85f;lance.damage=3;lance.range=3f;lance.meleeMaxTargets=3;lance.meleeLineWidth=.7f;EditorUtility.SetDirty(lance);
         var spores=Weapon("VaretaEspores","Vareta d'espores","Vareta",ChestRarity.Rar);
@@ -86,7 +89,7 @@ public static partial class AlphaContentBuilder
         foreach(string path in Directory.GetFiles("Assets/Prefabs/Cofres","*.prefab"))
         {
             var root=PrefabUtility.LoadPrefabContents(path);
-            try {var chest=root.GetComponent<Chest>();if(chest!=null){var pool=(chest.lootTable??new WeaponData[0]).ToList();foreach(var w in new[] {disc,lance,spores,turretStaff,minelauncher,lightBow,mirrorShield,healWand,grapple})if(w.rarity==chest.rarity && !pool.Contains(w))pool.Add(w);chest.lootTable=pool.ToArray();PrefabUtility.SaveAsPrefabAsset(root,path);}}
+            try {var chest=root.GetComponent<Chest>();if(chest!=null){var pool=(chest.lootTable??new WeaponData[0]).ToList();foreach(var w in new[] {disc,lance,spores,turretStaff,minelauncher,lightBow,mirrorShield,healWand,grapple}){if(w.rarity==chest.rarity){if(!pool.Contains(w))pool.Add(w);}else pool.Remove(w);}chest.lootTable=pool.ToArray();PrefabUtility.SaveAsPrefabAsset(root,path);}}
             finally {PrefabUtility.UnloadPrefabContents(root);}
         }
         var beetle=Enemy("Escarabat","Malo");var bh=beetle.GetComponent<EnemyHealth>();bh.maxHealth=7;bh.knockbackResist=.7f;

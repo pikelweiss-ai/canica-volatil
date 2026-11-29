@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      FantasmaGel_0: -8331979987437980486
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

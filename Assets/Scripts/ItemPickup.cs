@@ -161,6 +161,15 @@ public static class ItemGraphics
     private static AudioClip pickupSound;
     private static readonly Dictionary<(Sprite, Color), Sprite> outlineCache = new Dictionary<(Sprite, Color), Sprite>();
 
+    // v1.7: els dibuixos fets a més resolució (Lean i Matcha de 32, potenciadors de 24) no s'han de vore més grans:
+    // es redueixen perquè ocupen el mateix que un de 16. Passa-li el dibuix original, sense la vora.
+    public static float WorldScale(Sprite source, float baseScale)
+    {
+        if (source == null) return baseScale;
+        float canvas = Mathf.Max(source.rect.width, source.rect.height);
+        return baseScale * Mathf.Min(1f, 16f / canvas);
+    }
+
     // Colors de raresa (de moment tot el que hi ha és comú = gris)
     public static Color RarityColor(ChestRarity rarity)
     {

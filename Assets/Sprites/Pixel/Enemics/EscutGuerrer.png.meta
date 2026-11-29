@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      EscutGuerrer_0: 8766840347820725364
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

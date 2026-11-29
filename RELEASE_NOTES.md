@@ -1,3 +1,16 @@
+# Alpha v1.7 · candidata (29/11/2026)
+
+Protocol online **35**: tots els jugadors necessiten esta versió.
+
+- **Modes PvP:** battle royale, destruir el nexe i atrapa la bandera, amb bots, botigues i 10 mapes per mode.
+- **La teua vida al PvP** es pot col·locar en sis llocs. Els potenciadors actius ixen amb la icona i una barra de temps.
+- **Vareta màgica:** persegueix els enemics i, al PvP, els rivals que veu (no els amagats als matolls).
+- **Masmorra:** la clau del boss està dins d'un cofre, les emboscades tanquen les portes i els amulets es poden tirar. El Matcha i el Lean són només del PvP.
+- **Cosmètics:** barrets, esteles i caniques noves. Hi ha skins secretes.
+- Creador de mapes refet, menú i icona nous, i castellà, anglés i hebreu (en proves).
+
+**Verificació:** les proves amb bots es van passar en Windows sobre compilacions anteriors del mateix dia. **Els últims canvis (vareta al PvP i vida damunt de la hotbar) només estan compilats, sense provar en partida.** Linux i Android no s'han executat en cap dispositiu.
+
 # Alpha v1.6.2 V3 · candidata (26/11/2026)
 
 Protocol online **29**, el mateix que la V2: la V3 pot jugar amb la V2. Branca `alpha/v1.6.2-v3`.

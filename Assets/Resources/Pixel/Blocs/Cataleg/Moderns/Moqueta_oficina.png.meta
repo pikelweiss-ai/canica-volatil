@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Moqueta_oficina_0: 6176964105889354906
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

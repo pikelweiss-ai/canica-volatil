@@ -7,7 +7,24 @@ using UnityEngine;
 public class CosmeticsDatabase : ScriptableObject
 {
     [System.Serializable]
-    public class Hat { public string name; public Sprite sprite; public bool fullHelmet; }
+    public class Hat
+    {
+        public string name; public Sprite sprite; public bool fullHelmet;
+        // v1.7: barrets que envolten la canica. Quadrat del dibuix (en píxels, des de dalt a l'esquerra) que ha de
+        // coincidir amb la canica. fitSize = 0: barret normal, recolzat damunt.
+        [System.NonSerialized] public int fitX, fitY, fitSize;
+        // v1.7: parts que pengen i es balancegen. bodySprite és el barret sense elles; sprite, el dibuix sencer
+        [System.NonSerialized] public Sprite bodySprite;
+        [System.NonSerialized] public Sprite[] auraFrames;
+        [System.NonSerialized] public SkinFrames animation; // v1.7: skins animades (no porten barret)
+        [System.NonSerialized] public Dangler[] danglers;
+    }
+
+    public class Dangler
+    {
+        public Sprite sprite;
+        public Vector2 pivot; // punt per on penja, en píxels del dibuix des de dalt a l'esquerra
+    }
 
     [System.Serializable]
     public class Tint { public string name; public Color color = Color.white; public TrailShape shape; }
@@ -43,4 +60,4 @@ public class CosmeticsDatabase : ScriptableObject
 
     public static bool IsRainbow(Color c) => c.a > 0.98f && c.a < 1f;
 }
-public enum TrailShape { Ribbon, Dots, Sparks, Rings, Zigzag, Footsteps, Stars, Hearts, Flames, Snow, Diamonds, Leaves }
+public enum TrailShape { Ribbon, Dots, Sparks, Rings, Zigzag, Footsteps, Stars, Hearts, Flames, Snow, Diamonds, Leaves, Wave, Helix, Shards, Pulse, Gears, Glyphs, DuckPrints, Planets, Notes }

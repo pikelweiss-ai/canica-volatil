@@ -33,7 +33,19 @@ public class EnemyHealth : MonoBehaviour
     public Color deathColor = new Color(0.6f, 0.9f, 0.35f);
 
     public bool IsDead => isDead;
-    public bool CanBeTargeted => V140 == null || !V140.MoleUnderground;
+    public bool CanBeTargeted => pvp != null ? pvp.Targetable : V140 == null || !V140.MoleUnderground;
+    // v1.7: si no és null, açò no és un enemic sinó la diana d'un rival (o el nexe) en un mode PvP
+    [System.NonSerialized] public PvpTarget pvp;
+    bool PvpColp(int damage, ProjectileEffect effect = ProjectileEffect.None, int pvpDamage = 0)
+    {
+        if (pvp == null) return false;
+        if (pvp.Targetable && !PvpMatch.Instance.IsShieldedNexus(pvp.id))
+        {
+            Fx.DamageNumber(transform.position, pvpDamage > 0 ? pvpDamage : PvpMatch.ScaleDamage(damage), Color.white);
+            pvp.Hit(damage, effect, pvpDamage);
+        }
+        return true;
+    }
     public event Action<EnemyHealth> Died;
     public static event Action<EnemyHealth> AnyDied;
 
@@ -90,9 +102,9 @@ public class EnemyHealth : MonoBehaviour
     int poisonDoses;
     public float MovementMultiplier => Time.time < slowedUntil ? 0.8f : 1f; // v1.3: alentir un 20 %
 
-    public void TakeProjectileHit(int damage, Vector2 knockback, ProjectileEffect effect)
+    public void TakeProjectileHit(int damage, Vector2 knockback, ProjectileEffect effect, int pvpDamage = 0)
     {
-        if (isDead) return;
+        if (isDead || PvpColp(damage, effect, pvpDamage)) return;
         NoteHitter();
         if (!netProxy && damage < 9999 && boss != null && boss.ReflectProjectile(knockback)) return;
         if (!netProxy && damage < 9999 && V140 != null && V140.BlockHit(knockback, false, true)) return;
@@ -113,12 +125,12 @@ public class EnemyHealth : MonoBehaviour
 
     System.Collections.IEnumerator PoisonDose()
     {
-        poisonDoses++;
+        if (poisonDoses++ == 0) Fx.Text(transform.position + Vector3.up * .6f, "Enverinat!", PoisonColor);
         for (int i = 0; i < 2; i++)
         {
             yield return new WaitForSeconds(1f);
             if (isDead) yield break;
-            TakeHit(1, Vector2.zero);
+            PoisonTick();
         }
         poisonDoses--;
     }
@@ -153,7 +165,7 @@ public class EnemyHealth : MonoBehaviour
 
     public void TakeHit(int damage, Vector2 knockback)
     {
-        if (isDead) return;
+        if (isDead || PvpColp(damage)) return;
         NoteHitter();
         if (!netProxy && !skipBlock && damage < 9999 && V140 != null && V140.BlockHit(knockback, knockback.sqrMagnitude > .001f, false)) return;
 
@@ -214,11 +226,20 @@ public class EnemyHealth : MonoBehaviour
         {
             yield return new WaitForSeconds(1f);
             if (isDead) yield break;
-            Fx.DamageNumber(transform.position, 1, PoisonColor);
-            if (spriteRenderer != null) { StopCoroutine(nameof(PoisonFlash)); StartCoroutine(nameof(PoisonFlash)); }
-            TakeDamage(1);
+            PoisonTick();
         } while (Time.time + .08f < amuletPoisonUntil);
         amuletPoison = null;
+    }
+
+    void PoisonTick()
+    {
+        Fx.DamageNumber(transform.position, 1, PoisonColor);
+        if (spriteRenderer != null)
+        {
+            StopCoroutine(nameof(PoisonFlash));
+            StartCoroutine(nameof(PoisonFlash));
+        }
+        TakeDamage(1);
     }
 
     System.Collections.IEnumerator PoisonFlash()

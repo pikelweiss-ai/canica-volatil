@@ -27,7 +27,9 @@ public class AmuletUI : MonoBehaviour
         go.transform.SetParent(canvas, false);
         var root = (RectTransform)go.transform;
         root.anchorMin = root.anchorMax = root.pivot = new Vector2(.5f, 0f);
-        root.anchoredPosition = new Vector2(-width / 2f - 16f, 20f);
+        root.sizeDelta = Vector2.zero;
+        // El mateix que les cures a l'altra banda: 30 de separació amb les armes i a la mateixa altura
+        root.anchoredPosition = new Vector2(MobileInput.Active ? -width / 2f - 16f : -width / 2f - 30f, 20f);
         go.AddComponent<AmuletUI>().Build(root);
     }
 
@@ -37,17 +39,17 @@ public class AmuletUI : MonoBehaviour
         {
             int index = i;
             bool mobile = MobileInput.Active;
-            Vector2 at = mobile ? new Vector2(-32, 33 + i * 50) : new Vector2(-35 - (2 - i) * 71, 37);
-            var slot = UIKit.Box(root, at, mobile ? new Vector2(47, 47) : new Vector2(65, 65), UIKit.Dim, "Ranura d'amulet");
+            Vector2 at = mobile ? new Vector2(-32, 33 + i * 50) : new Vector2(-35 - (2 - i) * 78, 35); // 70 de casella i 8 entre elles, com les cures
+            var slot = UIKit.Box(root, at, mobile ? new Vector2(47, 47) : new Vector2(70, 70), UIKit.Dim, "Ranura d'amulet");
             borders[i] = slot.GetComponent<Image>();
-            var face = UIKit.Box(slot, Vector2.zero, mobile ? new Vector2(41, 41) : new Vector2(57, 57), UIKit.Panel, "Fons");
-            var icon = UIKit.Box(face, Vector2.zero, mobile ? new Vector2(34, 34) : new Vector2(48, 48), Color.white, "Icona");
+            var face = UIKit.Box(slot, Vector2.zero, mobile ? new Vector2(41, 41) : new Vector2(62, 62), UIKit.Panel, "Fons");
+            var icon = UIKit.Box(face, Vector2.zero, mobile ? new Vector2(34, 34) : new Vector2(50, 50), Color.white, "Icona");
             icons[i] = icon.GetComponent<Image>();
             icons[i].preserveAspect = true;
             icons[i].raycastTarget = false;
             marks[i] = UIKit.Text(face, "+", Vector2.zero, new Vector2(35, 35), 24, TextAlignmentOptions.Center, UIKit.Muted);
             rings[i] = UIKit.Picture(face, CooldownRing(), Vector2.zero,
-                mobile ? new Vector2(39, 39) : new Vector2(53, 53));
+                mobile ? new Vector2(39, 39) : new Vector2(58, 58));
             rings[i].color = UIKit.Gold;
             rings[i].type = Image.Type.Filled;
             rings[i].fillMethod = Image.FillMethod.Radial360;
@@ -57,7 +59,7 @@ public class AmuletUI : MonoBehaviour
             input.ui = this;
             input.index = index;
         }
-        tooltip = UIKit.Text(root, "", new Vector2(-135, MobileInput.Active ? 180 : 101), new Vector2(300, 58),
+        tooltip = UIKit.Text(root, "", new Vector2(MobileInput.Active ? -135 : -113, MobileInput.Active ? 180 : 112), new Vector2(300, 58),
             20, TextAlignmentOptions.Center, UIKit.TextColor);
         RunAmulets.Changed += Refresh;
         Refresh();
@@ -77,6 +79,16 @@ public class AmuletUI : MonoBehaviour
         texture.Apply();
         ringSprite = Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * .5f, size);
         return ringSprite;
+    }
+
+    // v1.7: per a saber si el bloqueig dels controls és d'una finestra d'amulets oberta
+    public static bool HoldsInput
+    {
+        get
+        {
+            foreach (var ui in FindObjectsByType<AmuletUI>(FindObjectsSortMode.None)) if (ui.ownsInput && ui.modal != null) return true;
+            return false;
+        }
     }
 
     void OnDestroy()
@@ -168,7 +180,7 @@ public class AmuletUI : MonoBehaviour
     public void Hover(int slot)
     {
         var info = RunAmulets.Info(RunAmulets.Local.Equipped[slot]);
-        tooltip.text = info != null ? info.name + "\n" + info.description : "";
+        tooltip.text = info != null ? info.name + "\n" + RunAmulets.Describe(info) : "";
     }
 
     public void HintOff() => tooltip.text = "";
@@ -185,8 +197,8 @@ public class AmuletUI : MonoBehaviour
         var info = RunAmulets.Info(RunAmulets.Local.Equipped[index]);
         if (info == null) return;
         confirmDiscard = index;
-        StartModal("Descartar " + info.name + "?", new Vector2(540, 230));
-        UIKit.Button(modalBody, "DESCARTAR", new Vector2(-118, -65), new Vector2(207, 57), () =>
+        StartModal("Tirar " + info.name + "?", new Vector2(540, 230));
+        UIKit.Button(modalBody, "TIRAR", new Vector2(-118, -65), new Vector2(207, 57), () =>
         {
             RunAmulets.Request(RunAmulets.Action.Discard, confirmDiscard);
             CloseModal();

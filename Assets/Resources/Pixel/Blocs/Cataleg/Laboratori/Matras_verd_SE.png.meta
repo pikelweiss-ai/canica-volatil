@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Matras_verd_SE_0: 2456636483733627268
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

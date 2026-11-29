@@ -366,6 +366,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHealth: 6
   currentHealth: 0
+  arenaPart: 0
   damageAudioSource: {fileID: 8022191449024396377}
   damageSounds:
   - {fileID: 8300000, guid: 0b910f8fc1e77254aa5e7809e54eb107, type: 3}

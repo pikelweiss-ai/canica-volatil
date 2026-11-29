@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Porta_perill_tancada_mig_0: -2392608001035107857
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

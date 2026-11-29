@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Banshee_0: 3708805119638110846
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

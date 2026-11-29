@@ -1,0 +1,1530 @@
+fileFormatVersion: 2
+guid: 8bd5b57f388413c4fba4e7e9e7d58d4e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6434216008636754646
+    second: primari_premut_0
+  - first:
+      213: 4562244318725910663
+    second: primari_premut_1
+  - first:
+      213: 7650961528704681595
+    second: primari_premut_2
+  - first:
+      213: -4767335164469217170
+    second: primari_premut_3
+  - first:
+      213: -3617278184176203054
+    second: primari_premut_4
+  - first:
+      213: 129754992507628096
+    second: primari_premut_5
+  - first:
+      213: 5227514970508458733
+    second: primari_premut_6
+  - first:
+      213: 7233104188195457444
+    second: primari_premut_7
+  - first:
+      213: 518446664111240242
+    second: primari_premut_8
+  - first:
+      213: -3685038555666718655
+    second: primari_premut_9
+  - first:
+      213: 6462296873791441474
+    second: primari_premut_10
+  - first:
+      213: 1027713212090345484
+    second: primari_premut_11
+  - first:
+      213: 1829272049217656172
+    second: primari_premut_12
+  - first:
+      213: 1463261276026620640
+    second: primari_premut_13
+  - first:
+      213: -1401449069234037029
+    second: primari_premut_14
+  - first:
+      213: 2961683596545917377
+    second: primari_premut_15
+  - first:
+      213: -8960068475390111078
+    second: primari_premut_16
+  - first:
+      213: -2577576575479686549
+    second: primari_premut_17
+  - first:
+      213: 5806678576064074174
+    second: primari_premut_18
+  - first:
+      213: 3682219521909830990
+    second: primari_premut_19
+  - first:
+      213: -4955166208196170932
+    second: primari_premut_20
+  - first:
+      213: -4672799061992191403
+    second: primari_premut_21
+  - first:
+      213: -2322917892692529379
+    second: primari_premut_22
+  - first:
+      213: -4708241879498430188
+    second: primari_premut_23
+  - first:
+      213: 1351881091643393261
+    second: primari_premut_24
+  - first:
+      213: -6100932496700999958
+    second: primari_premut_25
+  - first:
+      213: 9190230136617840487
+    second: primari_premut_26
+  - first:
+      213: -2502555177949757404
+    second: primari_premut_27
+  - first:
+      213: -6634797008438135193
+    second: primari_premut_28
+  - first:
+      213: 1292304195257704074
+    second: primari_premut_29
+  - first:
+      213: 352163127666310511
+    second: primari_premut_30
+  - first:
+      213: 7922521670148576013
+    second: primari_premut_31
+  - first:
+      213: -550011410432441356
+    second: primari_premut_32
+  - first:
+      213: 5405761589422842712
+    second: primari_premut_33
+  - first:
+      213: 6133658627211648833
+    second: primari_premut_34
+  - first:
+      213: 5542152041121044071
+    second: primari_premut_35
+  - first:
+      213: -8279721647580025247
+    second: primari_premut_36
+  - first:
+      213: -3022019332088020285
+    second: primari_premut_37
+  - first:
+      213: -5620475195056571877
+    second: primari_premut_38
+  - first:
+      213: 8057677362770346252
+    second: primari_premut_39
+  - first:
+      213: 3240514404858873528
+    second: primari_premut_40
+  - first:
+      213: 1649401841204461538
+    second: primari_premut_41
+  - first:
+      213: 8627923357469038726
+    second: primari_premut_42
+  - first:
+      213: -5585112370654546818
+    second: primari_premut_43
+  - first:
+      213: 7804460645786107394
+    second: primari_premut_44
+  - first:
+      213: -7666978630787170247
+    second: primari_premut_45
+  - first:
+      213: 1999110371249324409
+    second: primari_premut_46
+  - first:
+      213: -1706221665576916875
+    second: primari_premut_47
+  - first:
+      213: 9033441592066289041
+    second: primari_premut_48
+  - first:
+      213: 1285725121359331743
+    second: primari_premut_49
+  - first:
+      213: 7698457089475131962
+    second: primari_premut_50
+  - first:
+      213: 6168081273898911728
+    second: primari_premut_51
+  - first:
+      213: 615768949076752580
+    second: primari_premut_52
+  - first:
+      213: 2798411077009375322
+    second: primari_premut_53
+  - first:
+      213: -2756565046616139123
+    second: primari_premut_54
+  - first:
+      213: -2379565509895619489
+    second: primari_premut_55
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: primari_premut_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 27
+        width: 2119
+        height: 662
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a25131d41a215b6a0800000000000000
+      internalID: -6434216008636754646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_1
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 675
+        width: 33
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 780b33c3909505f30800000000000000
+      internalID: 4562244318725910663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_2
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 678
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b764f9c49fcad2a60800000000000000
+      internalID: 7650961528704681595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_3
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 677
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6875942de507ddb0800000000000000
+      internalID: -4767335164469217170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_4
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 669
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2da486a18a8dccdc0800000000000000
+      internalID: -3617278184176203054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_5
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 671
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04a204c6a7bfcc100800000000000000
+      internalID: 129754992507628096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_6
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 648
+        width: 15
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dea713b4b2ddb8840800000000000000
+      internalID: 5227514970508458733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_7
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 675
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a9c7c0cfe5216460800000000000000
+      internalID: 7233104188195457444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_8
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 675
+        width: 56
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23436518e74e13700800000000000000
+      internalID: 518446664111240242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_9
+      rect:
+        serializedVersion: 2
+        x: 859
+        y: 675
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 140edd135fc1cdcc0800000000000000
+      internalID: -3685038555666718655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_10
+      rect:
+        serializedVersion: 2
+        x: 981
+        y: 675
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24ac47b94c0bea950800000000000000
+      internalID: 6462296873791441474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_11
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 634
+        width: 53
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c08ee99a8bb234e00800000000000000
+      internalID: 1027713212090345484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_12
+      rect:
+        serializedVersion: 2
+        x: 1560
+        y: 675
+        width: 102
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c655b23ac31e26910800000000000000
+      internalID: 1829272049217656172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_13
+      rect:
+        serializedVersion: 2
+        x: 1802
+        y: 681
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0eac62bb06c8e4410800000000000000
+      internalID: 1463261276026620640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_14
+      rect:
+        serializedVersion: 2
+        x: 1888
+        y: 682
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bded0892f7d0d8ce0800000000000000
+      internalID: -1401449069234037029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_15
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 661
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c188351a830a1920800000000000000
+      internalID: 2961683596545917377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_16
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 628
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a925231b13177a380800000000000000
+      internalID: -8960068475390111078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_17
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 634
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6a5a2dd2cb9a3cd0800000000000000
+      internalID: -2577576575479686549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_18
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 626
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb19b2b5667759050800000000000000
+      internalID: 5806678576064074174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_19
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 618
+        width: 17
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e45b17c552fd91330800000000000000
+      internalID: 3682219521909830990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_20
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 626
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4ba2755696bb3bb0800000000000000
+      internalID: -4955166208196170932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_21
+      rect:
+        serializedVersion: 2
+        x: 1518
+        y: 634
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55a4d2bb202e62fb0800000000000000
+      internalID: -4672799061992191403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_22
+      rect:
+        serializedVersion: 2
+        x: 1540
+        y: 630
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1fa9a3eb7653cfd0800000000000000
+      internalID: -2322917892692529379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_23
+      rect:
+        serializedVersion: 2
+        x: 698
+        y: 614
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 419e0e7b4f6f8aeb0800000000000000
+      internalID: -4708241879498430188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_24
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 622
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de4c8f5b0b8d2c210800000000000000
+      internalID: 1351881091643393261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_25
+      rect:
+        serializedVersion: 2
+        x: 2087
+        y: 182
+        width: 24
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae6ff77e732255ba0800000000000000
+      internalID: -6100932496700999958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_26
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 164
+        width: 12
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76f22390e914a8f70800000000000000
+      internalID: 9190230136617840487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_27
+      rect:
+        serializedVersion: 2
+        x: 466
+        y: 134
+        width: 18
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4208d732353254dd0800000000000000
+      internalID: -2502555177949757404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_28
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 118
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 766783306477ce3a0800000000000000
+      internalID: -6634797008438135193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_29
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 120
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8e151491df2fe110800000000000000
+      internalID: 1292304195257704074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_30
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 124
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6d7a8faf7223e400800000000000000
+      internalID: 352163127666310511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_31
+      rect:
+        serializedVersion: 2
+        x: 817
+        y: 120
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d035a82db7372fd60800000000000000
+      internalID: 7922521670148576013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_32
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 120
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f343ca4987fd58f0800000000000000
+      internalID: -550011410432441356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_33
+      rect:
+        serializedVersion: 2
+        x: 819
+        y: 94
+        width: 13
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 853effd468f150b40800000000000000
+      internalID: 5405761589422842712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_34
+      rect:
+        serializedVersion: 2
+        x: 2086
+        y: 112
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14fd57026022f1550800000000000000
+      internalID: 6133658627211648833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_35
+      rect:
+        serializedVersion: 2
+        x: 1657
+        y: 98
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 766d936faeda9ec40800000000000000
+      internalID: 5542152041121044071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_36
+      rect:
+        serializedVersion: 2
+        x: 1902
+        y: 102
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16e61e48705881d80800000000000000
+      internalID: -8279721647580025247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_37
+      rect:
+        serializedVersion: 2
+        x: 1929
+        y: 94
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c2c786cd61af06d0800000000000000
+      internalID: -3022019332088020285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_38
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 85
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1a32c1b69f0002b0800000000000000
+      internalID: -5620475195056571877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_39
+      rect:
+        serializedVersion: 2
+        x: 103
+        y: 81
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0102aabede92df60800000000000000
+      internalID: 8057677362770346252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_40
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 77
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b64627aeae98fc20800000000000000
+      internalID: 3240514404858873528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_41
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 87
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2effdd45c3ad3e610800000000000000
+      internalID: 1649401841204461538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_42
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 79
+        width: 16
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 688dc37b49a8cb770800000000000000
+      internalID: 8627923357469038726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_43
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 77
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e74fe7cd3e1bd72b0800000000000000
+      internalID: -5585112370654546818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_44
+      rect:
+        serializedVersion: 2
+        x: 1341
+        y: 87
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20eb8978b930f4c60800000000000000
+      internalID: 7804460645786107394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_45
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 73
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9308b638e8b699590800000000000000
+      internalID: -7666978630787170247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_46
+      rect:
+        serializedVersion: 2
+        x: 1431
+        y: 63
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9718d197a444ebb10800000000000000
+      internalID: 1999110371249324409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_47
+      rect:
+        serializedVersion: 2
+        x: 1705
+        y: 71
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57866336f684258e0800000000000000
+      internalID: -1706221665576916875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_48
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 39
+        width: 21
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19da95a444b3d5d70800000000000000
+      internalID: 9033441592066289041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_49
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 51
+        width: 20
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f914b619f20d7d110800000000000000
+      internalID: 1285725121359331743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_50
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 31
+        width: 31
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3ab0c84fe966da60800000000000000
+      internalID: 7698457089475131962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_51
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 33
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f7cb7c1d3d699550800000000000000
+      internalID: 6168081273898911728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_52
+      rect:
+        serializedVersion: 2
+        x: 1078
+        y: 31
+        width: 29
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c87f61c896ab8800800000000000000
+      internalID: 615768949076752580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_53
+      rect:
+        serializedVersion: 2
+        x: 1118
+        y: 33
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5089a44c04f5d620800000000000000
+      internalID: 2798411077009375322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_54
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 39
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8adf2ce1b6beb9d0800000000000000
+      internalID: -2756565046616139123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_premut_55
+      rect:
+        serializedVersion: 2
+        x: 1890
+        y: 39
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5c76e6b6c51afed0800000000000000
+      internalID: -2379565509895619489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {}
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

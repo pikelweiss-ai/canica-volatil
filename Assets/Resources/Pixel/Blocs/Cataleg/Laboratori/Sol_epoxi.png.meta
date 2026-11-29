@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Sol_epoxi_0: 1093632630112933537
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

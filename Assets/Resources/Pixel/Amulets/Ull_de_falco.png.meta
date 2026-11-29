@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Ull_de_falco_0: 7063470102659224579
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

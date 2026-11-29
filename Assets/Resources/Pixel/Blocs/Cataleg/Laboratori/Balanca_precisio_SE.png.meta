@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Balanca_precisio_SE_0: -5714251524325289420
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -29,10 +29,8 @@ public partial class NetBot
                 foreach (var shop in new[] { merchant, vending })
                     foreach (var slot in shop.slots.Where(s => s.heal != null))
                     {
-                        string name = slot.heal.itemName.ToLowerInvariant();
-                        int basePrice = name.StartsWith("poma") ? 10 : name.StartsWith("bena") ? 15 :
-                            name.StartsWith("poci") ? 26 : name.StartsWith("farma") ? 45 : 12 + 8 * (int)slot.heal.rarity;
-                        int expected = Mathf.RoundToInt(basePrice * 1.2f);
+                        int expected = Mathf.RoundToInt(Shop.HealBase(slot.heal) * (1f + Shop.FloorRise * RunState.Floor) *
+                            (shop.IsMerchant ? 1f : Shop.VendingDiscount));
                         if (slot.offer) expected = Mathf.RoundToInt(expected * .7f);
                         if (slot.price != expected) { Fail("preu incoherent: " + slot.title); yield break; }
                     }

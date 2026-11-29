@@ -178,7 +178,7 @@ public static class NetCloud
         return new RoomInfo
         {
             code = code, name = NetSession.CleanName(a.name, 24), hostName = NetSession.CleanName(a.host),
-            mode = a.mode == 1 ? RoomMode.FreeMap : RoomMode.Dungeon, phase = (RoomPhase)Mathf.Clamp(a.phase, 0, 2),
+            mode = ModeOf(a), phase = (RoomPhase)Mathf.Clamp(a.phase, 0, 2),
             players = Mathf.Clamp(a.players, 1, NetProtocol.MaxPlayers), maxPlayers = Mathf.Clamp(a.max, 2, NetProtocol.MaxPlayers),
             hasPassword = a.pw, isPublic = a.pub, version = a.v,
             address = host ?? directHost, port = host != null ? port : directPort, directAddress = directHost, directPort = directPort, viaCloud = true, pingMs = a.rtt
@@ -242,12 +242,12 @@ public static class NetCloud
         return new RoomInfo
         {
             code = code, name = NetSession.CleanName(a.name, 24), hostName = NetSession.CleanName(a.host),
-            mode = a.mode == 1 ? RoomMode.FreeMap : Dungeon(a), phase = (RoomPhase)Mathf.Clamp(a.phase, 0, 2),
+            mode = ModeOf(a), phase = (RoomPhase)Mathf.Clamp(a.phase, 0, 2),
             players = Mathf.Clamp(a.players, 1, NetProtocol.MaxPlayers), maxPlayers = Mathf.Clamp(a.max, 2, NetProtocol.MaxPlayers),
             hasPassword = a.pw, isPublic = true, version = a.v, address = host, port = port, pingMs = -1
         };
     }
-    static RoomMode Dungeon(Announce a) => a.mode == 2 ? RoomMode.CustomMap : RoomMode.Dungeon;
+    static RoomMode ModeOf(Announce a) => (RoomMode)Mathf.Clamp(a.mode, 0, (int)RoomMode.Flag);
 
     // Sales del centre (cache de 9 s perquè la llista LAN s'actualitza cada 3 s)
     public static IEnumerator FetchCentre(Action<List<RoomInfo>> done)

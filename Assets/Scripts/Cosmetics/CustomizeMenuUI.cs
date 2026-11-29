@@ -46,7 +46,7 @@ public class CustomizeMenuUI : MonoBehaviour
         if (db == null) return;
         pSkin = CosmeticsDatabase.Get(CosmeticsDatabase.KeySkin, db.skins != null ? db.skins.Length : 0);
         pHat = CosmeticsDatabase.Get(CosmeticsDatabase.KeyHat, db.hats != null ? db.hats.Length : 0);
-        pTrail = CosmeticsDatabase.Get(CosmeticsDatabase.KeyTrail, db.trails != null ? db.trails.Length : 0);
+        pTrail = CosmeticStore.Equipped(Category.Trails);
         category = Category.Skins; qualityFilter = null; store = false; Refresh();
     }
 
@@ -94,6 +94,7 @@ public class CustomizeMenuUI : MonoBehaviour
             if (Mathf.Abs(g) <= 4) UIKit.Box(track, new Vector2(0, g * 50), new Vector2(548, 1), new Color(1, 1, 1, .04f), "Linia");
         }
         marble = UIKit.Picture(track, db.playerSprite, Vector2.zero, new Vector2(120, 120));
+        previewAura = UIKit.Picture(marble.transform, null, Vector2.zero, new Vector2(180, 180));
         hat = UIKit.Picture(marble.transform, null, Vector2.zero, new Vector2(120, 120));
         UIKit.Text(root, "WASD o arrossega el ratolí per moure la canica", new Vector2(-170, -165), new Vector2(560, 30), 16, TextAlignmentOptions.Center, UIKit.Dim);
         var card = UIKit.Box(root, new Vector2(-170, -250), new Vector2(480, 110), UIKit.Panel, "Targeta de nom");
@@ -218,10 +219,12 @@ public class CustomizeMenuUI : MonoBehaviour
         for (int i = 0; i < tabs.Length; i++) tabs[i].SetStyle(i == (int)category ? UIKit.Style.Primary : UIKit.Style.Normal);
         UIKit.Clear(grid); foreach (var s in cropped) if (s != null) Destroy(s); cropped.Clear();
 
-        int count = Count, owned = 0;
+        int count = Count, available = 0, owned = 0;
         var visible = new List<int>();
         for (int i = 0; i < count; i++)
         {
+            if (CosmeticStore.Retired(category, i) || CosmeticStore.Hidden(category, i)) continue;
+            available++;
             if (CosmeticStore.Owned(category, i)) owned++;
             if (!qualityFilter.HasValue || CosmeticStore.Quality(category, i) == qualityFilter && !CosmeticStore.IsExclusive(category, i)) visible.Add(i);
         }
@@ -232,17 +235,13 @@ public class CustomizeMenuUI : MonoBehaviour
             return order != 0 ? order : a.CompareTo(b);
         });
         foreach (int i in visible) BuildCard(i);
-        gridCount.text = (store ? "Tenda" : "Col·lecció") + "   " + owned + "/" + count;
+        gridCount.text = (store ? "Tenda" : "Col·lecció") + "   " + owned + "/" + available;
         storeButton.SetLabel(store ? "ARMARI" : "TENDA");
-        bool skins = category == Category.Skins;
-        float filterWidth = skins ? 110 : 112;
-        float filterStart = skins ? 223 : 235;
+        const float filterWidth = 110f, filterStart = 223f;
         int position = 0;
         for (int i = 0; i < filters.Length; i++)
         {
-            bool filterVisible = skins || filterQualities[i] != ChestRarity.PocComu;
-            filters[i].rect.gameObject.SetActive(filterVisible);
-            if (!filterVisible) continue;
+            filters[i].rect.gameObject.SetActive(true); // v1.7: barrets i esteles també tenen qualitat Especial
             filters[i].rect.sizeDelta = new Vector2(filterWidth - 2, 35);
             filters[i].rect.anchoredPosition = new Vector2(filterStart + filterWidth * (position++ + .5f), 291);
             filters[i].label.rectTransform.sizeDelta = new Vector2(filterWidth - 18, 29);
@@ -323,20 +322,51 @@ public class CustomizeMenuUI : MonoBehaviour
         if (i == Applied(category)) UIKit.Text(inner, "●", new Vector2(46, 44), new Vector2(26, 26), 20, TextAlignmentOptions.Center, UIKit.Green);
     }
 
+    Image previewAura;
+    Sprite[] previewAuraFrames;
+
     void RefreshPreview()
     {
         var skin = db.skins != null && db.skins.Length > 0 ? db.skins[pSkin] : null;
         marble.sprite = skin != null && skin.sprite != null ? skin.sprite : db.playerSprite;
+        previewAuraFrames = skin?.auraFrames;
+        previewAura.enabled = previewAuraFrames != null;
+        previewAura.sprite = previewAura.enabled ? previewAuraFrames[0] : null;
+        previewAura.color = Color.white;
+        var preview = marble.GetComponent<SkinPreview>();
+        if (preview == null) preview = marble.gameObject.AddComponent<SkinPreview>();
+        preview.Show(marble, skin?.animation);
+        if (skin?.animation == null) marble.rectTransform.localScale = Vector3.one;
         var h = db.hats != null && db.hats.Length > 0 ? db.hats[pHat] : null;
         hat.enabled = h != null && h.sprite != null;
+        preview.Shown = null;
+        hat.rectTransform.localRotation = Quaternion.identity;
         if (hat.enabled)
         {
-            float bodySize = marble.rectTransform.sizeDelta.y, size = bodySize * (h.fullHelmet ? 1.18f : 1.05f);
-            hat.sprite = h.sprite; hat.color = Color.white; hat.rectTransform.sizeDelta = Vector2.one * size; // el Picture sense sprite naix transparent
-            float lift = h.sprite.name.Contains("Aureola") ? 34f * bodySize / 170f : 0f;
-            float top = (HatFit.Top(marble.sprite) - .5f) * bodySize;
-            hat.rectTransform.anchoredPosition = h.fullHelmet ? Vector2.zero : new Vector2(0, top - 3 + lift - (HatFit.Bottom(h.sprite) - .5f) * size);
+            // v1.7: el mateix càlcul que en la partida (abans les trenes quedaven surant damunt la canica)
+            float pixels = marble.rectTransform.sizeDelta.y / marble.sprite.bounds.size.y;
+            HatFit.Place(h, marble.sprite, out float scale, out Vector2 offset);
+            hat.sprite = h.sprite; hat.color = Color.white; // el Picture sense sprite naix transparent
+            hat.rectTransform.sizeDelta = (Vector2)h.sprite.bounds.size * scale * pixels;
+            hat.rectTransform.anchoredPosition = (offset - (Vector2)marble.sprite.bounds.center) * pixels;
+            if (skin?.animation != null)
+            {   // el barret seguix el cap en cada dibuix (l'espill el posa la mateixa mostra, que és el pare)
+                var frames = skin.animation;
+                HatFit.PlaceOnHead(h, frames.headSize, out float headScale, out Vector2 headOffset);
+                hat.rectTransform.sizeDelta = (Vector2)h.sprite.bounds.size * headScale * pixels;
+                var centre = (Vector2)marble.sprite.bounds.center;
+                void Follow(Sprite shown)
+                {
+                    HatFit.Pose(frames.Head(shown), headOffset, false, out Vector2 position, out float angle);
+                    hat.rectTransform.anchoredPosition = (position - centre) * pixels;
+                    hat.rectTransform.localRotation = Quaternion.Euler(0f, 0f, angle);
+                }
+                Follow(marble.sprite);
+                preview.Shown = Follow;
+            }
+            PreviewDanglers(h);
         }
+        else PreviewDanglers(null);
         nameCard.text = NameOf(Selected);
         var quality = CosmeticStore.Quality(category, Selected);
         qualityBand.color = ItemGraphics.RarityColor(quality);
@@ -345,10 +375,34 @@ public class CustomizeMenuUI : MonoBehaviour
         qualityLabel.color = quality == ChestRarity.Rar || quality == ChestRarity.Epic ? Color.white : UIKit.Ink;
     }
 
+    // Les trenes també es balancegen a la vista prèvia
+    readonly System.Collections.Generic.List<RectTransform> previewDanglers = new System.Collections.Generic.List<RectTransform>();
+    SwaySpring previewSway;
+
+    void PreviewDanglers(CosmeticsDatabase.Hat definition)
+    {
+        foreach (var old in previewDanglers) if (old != null) Destroy(old.gameObject);
+        previewDanglers.Clear();
+        if (definition?.danglers == null) return;
+        hat.sprite = definition.bodySprite;
+        var full = definition.sprite.rect.size;
+        foreach (var dangler in definition.danglers)
+        {
+            var image = UIKit.Picture(hat.rectTransform, dangler.sprite, Vector2.zero, hat.rectTransform.sizeDelta);
+            image.preserveAspect = false;
+            var rect = image.rectTransform;
+            // Ancorat i pivotat al punt per on penja: encaixa exacte damunt del barret i gira des d'ahí
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(dangler.pivot.x / full.x, 1f - dangler.pivot.y / full.y);
+            rect.anchoredPosition = Vector2.zero;
+            previewDanglers.Add(rect);
+        }
+    }
+
     // ------------------------------------------------------------------ pista: canica i estela
 
     Vector2 pos, driftOrigin; float idleTime, emitClock, lastMove = -9f;
     Vector2 lastPos;
+    int trailPreviewStep;
 
     void Update()
     {
@@ -381,12 +435,20 @@ public class CustomizeMenuUI : MonoBehaviour
         var half = track.rect.size * .5f - Vector2.one * 70f;
         pos = new Vector2(Mathf.Clamp(pos.x, -half.x, half.x), Mathf.Clamp(pos.y, -half.y, half.y));
         marble.rectTransform.anchoredPosition = pos;
+        if (previewAura.enabled) previewAura.sprite = MarbleAuras.Frame(previewAuraFrames, Time.unscaledTime);
 
         // Estela de la previsualització (la triada, encara sense aplicar)
         Vector2 moved = pos - lastPos; lastPos = pos;
+        if (previewDanglers.Count > 0)
+        {   // la pista és en píxels de pantalla: uns 90 fan una «unitat» del joc
+            float angle = previewSway.Step(moved.x / Mathf.Max(.001f, Time.unscaledDeltaTime) / 90f, Time.unscaledDeltaTime);
+            for (int i = 0; i < previewDanglers.Count; i++)
+                if (previewDanglers[i] != null) previewDanglers[i].localRotation = Quaternion.Euler(0, 0, angle * (i == 0 ? 1f : .86f) * Mathf.Sign(marble.rectTransform.localScale.x));
+        }
         var trail = db.trails[Mathf.Clamp(pTrail, 0, db.trails.Length - 1)];
         emitClock += Time.unscaledDeltaTime;
-        if (trail.color.a > 0f && moved.sqrMagnitude > .05f && emitClock >= .045f)
+        float spacing = trail.shape == TrailShape.Pulse ? .18f : .045f;
+        if (trail.color.a > 0f && moved.sqrMagnitude > .05f && emitClock >= spacing)
         {
             emitClock = 0f;
             var piece = new GameObject("Estela", typeof(RectTransform), typeof(Image), typeof(TrackPiece));
@@ -395,7 +457,19 @@ public class CustomizeMenuUI : MonoBehaviour
             img.sprite = TrailParticleEmitter.SpriteFor(trail.shape == TrailShape.Ribbon ? TrailShape.Dots : trail.shape);
             Color c = CosmeticsDatabase.IsRainbow(trail.color) ? Color.HSVToRGB(Time.unscaledTime * .5f % 1f, .8f, 1f) : trail.color; c.a = 1f;
             img.color = c;
-            var rt = (RectTransform)piece.transform; rt.anchoredPosition = pos - moved.normalized * 16f; rt.sizeDelta = Vector2.one * (trail.shape == TrailShape.Ribbon ? 22 : 28);
+            var rt = (RectTransform)piece.transform;
+            Vector2 direction = moved.normalized;
+            var perpendicular = new Vector2(-direction.y, direction.x);
+            rt.anchoredPosition = pos - direction * 16f +
+                perpendicular * (90f * TrailParticleEmitter.PatternOffset(trail.shape, trailPreviewStep++));
+            float size = trail.shape switch
+            {
+                TrailShape.Ribbon => 22f,
+                TrailShape.Wave or TrailShape.Helix => 19f,
+                TrailShape.Pulse => 46f,
+                _ => 28f
+            };
+            rt.sizeDelta = Vector2.one * size;
             if (trail.shape == TrailShape.Footsteps) rt.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(moved.y, moved.x) * Mathf.Rad2Deg);
             piece.GetComponent<TrackPiece>().life = trail.shape == TrailShape.Ribbon ? .45f : .8f;
             marble.transform.SetAsLastSibling(); // l'estela queda darrere de la canica

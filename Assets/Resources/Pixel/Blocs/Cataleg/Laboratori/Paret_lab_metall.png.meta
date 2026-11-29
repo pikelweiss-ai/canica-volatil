@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Paret_lab_metall_0: -2913369622952008306
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

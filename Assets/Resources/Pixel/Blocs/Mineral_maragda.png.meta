@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Mineral_maragda_0: -2526914656720877150
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Barana_canto_NE_0: 881397733319194925
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

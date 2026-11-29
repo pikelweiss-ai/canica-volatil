@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Bosc_TerraB_0: 3184908507487915364
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

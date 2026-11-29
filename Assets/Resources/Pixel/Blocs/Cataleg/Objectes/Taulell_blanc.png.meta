@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Taulell_blanc_0: 7943221861947575598
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

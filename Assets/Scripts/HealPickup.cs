@@ -53,7 +53,7 @@ public class HealPickup : MonoBehaviour
         sr.sortingLayerName = "Player";
         sr.sortingOrder = 3;
         visual = v.transform;
-        visual.localScale = Vector3.one * 0.75f;
+        visual.localScale = Vector3.one * ItemGraphics.WorldScale(item.icon, 0.75f);
     }
 
     IEnumerator PopOut(Vector3 from, Vector3 to)

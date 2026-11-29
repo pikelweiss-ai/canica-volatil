@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Porta_pedra_mitja_mig_0: -6204342139278529418
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

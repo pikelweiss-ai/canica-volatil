@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Flor_rosa_0: 7765655693572568326
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

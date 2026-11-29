@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Campana_extractora_0: 6980992862931678052
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

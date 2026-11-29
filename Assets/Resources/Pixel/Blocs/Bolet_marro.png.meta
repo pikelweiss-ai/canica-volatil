@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Bolet_marro_0: 7110221629639602711
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

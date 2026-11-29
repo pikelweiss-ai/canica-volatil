@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Bec_bunsen_NE_0: 1633768313122873513
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

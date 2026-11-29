@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      TorretaCos_0: 8945599529254553182
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

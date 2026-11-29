@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Barril_SE_0: 7791138434960910274
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

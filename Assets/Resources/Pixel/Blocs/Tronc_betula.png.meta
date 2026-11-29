@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Tronc_betula_0: -664104981121858084
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -38,6 +38,9 @@ public static class GameTypography
     public static void Apply(TMP_Text text)
     {
         if(text == null || Font == null) return;
+        Loc.Apply(text); // v1.7: idioma triat
+        var hebrew = Loc.HebrewFontFor(text.text);
+        if (hebrew != null) { if (text.font != hebrew) text.font = hebrew; return; }
         if(text is TextMeshProUGUI)
         {
             var scaler=text.GetComponentInParent<UnityEngine.UI.CanvasScaler>();
@@ -50,6 +53,7 @@ public static class GameTypography
         var menuFont = text.name == MainMenuButtonText ? MainMenuButtonFont : null;
         var target = menuFont != null ? menuFont : coins && AlphaVisualStyle.Current != null ? AlphaVisualStyle.Current.coinFont : Font;
         if(target == null) return;
+        Loc.EnsureHebrewFont(target);
         if(text.font != target) text.font=target;
         if(coins || menuFont != null) return;
         if((text.fontStyle & FontStyles.Bold)==0) text.fontStyle |= FontStyles.Bold;

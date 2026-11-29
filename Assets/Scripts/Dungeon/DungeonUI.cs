@@ -53,7 +53,8 @@ public class DungeonUI : MonoBehaviour
         if (gen.IsCustomMap)
         {
             frameRt.anchoredPosition = new Vector2(-20, -134); // deixa lloc sota les 3 barres per al botó de tornar a l'editor
-            MapPlaytest.CreateReturnButton(transform);
+            // v1.7: en PvP no hi ha cap editor on tornar (i el botó podia traure't de la partida sense voler)
+            if (!(NetSession.Active && RoomModes.IsPvp(NetSession.Instance.Room.mode))) MapPlaytest.CreateReturnButton(transform);
         }
         var fr=floorText.rectTransform;fr.anchorMin=fr.anchorMax=new Vector2(0.5f,0);fr.anchoredPosition=new Vector2(0,-22);fr.sizeDelta=new Vector2(240,40);
         keyText = NewText("Clau del boss", frameRt, gen.BossKeyLabel, 18);

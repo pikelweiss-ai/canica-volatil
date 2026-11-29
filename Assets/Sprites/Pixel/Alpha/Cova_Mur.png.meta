@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Cova_Mur_0: 3383978396682688029
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

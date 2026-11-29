@@ -13,7 +13,7 @@ public class ShopUI : MonoBehaviour
     GameObject canvas;
     RectTransform cards;
     TextMeshProUGUI coins, detail;
-    UIKit.UIButton buy;
+    UIKit.UIButton buy, sellHeal, sellWeapon;
     int selected = -1;
 
     public static void Open(Shop s)
@@ -40,10 +40,16 @@ public class ShopUI : MonoBehaviour
         var portrait = UIKit.Box(panel, new Vector2(-500, 90), new Vector2(260, 260), UIKit.PanelLight, "Retrat");
         var picture = UIKit.Picture(portrait, shop.Portrait, Vector2.zero, new Vector2(240, 240));
         if (picture != null) picture.preserveAspect = true;
-        detail = UIKit.Text(panel, shop.IsMerchant ? "Mira, mira... i compra." : "Només articles de cura.", new Vector2(-500, -150), new Vector2(280, 180), 22, TextAlignmentOptions.Top, UIKit.Muted);
+        if (!shop.IsMerchant)
+        {   // vendre: la cura triada o l'arma de la mà
+            UIKit.Text(panel, "VENDRE", new Vector2(-500, -208), new Vector2(280, 28), 20, TextAlignmentOptions.Center, UIKit.Gold);
+            sellHeal = UIKit.Button(panel, "VENDRE CURA", new Vector2(-500, -255), new Vector2(290, 48), () => Shop.SellHeal(), UIKit.Style.Normal, 17);
+            sellWeapon = UIKit.Button(panel, "VENDRE ARMA", new Vector2(-500, -313), new Vector2(290, 48), () => Shop.SellWeapon(), UIKit.Style.Normal, 17);
+        }
+        detail = UIKit.Text(panel, shop.IsMerchant ? "Mira, mira... i compra." : "Cures. També compra el que no vulgues.", new Vector2(-500, -150), new Vector2(280, 180), 22, TextAlignmentOptions.Top, UIKit.Muted);
 
         cards = UIKit.Empty(panel, "Targetes");
-        coins = UIKit.Text(panel, "", new Vector2(-200, -315), new Vector2(380, 50), 30, TextAlignmentOptions.MidlineLeft, UIKit.Gold);
+        coins = UIKit.Text(panel, "", new Vector2(-130, -315), new Vector2(380, 50), 30, TextAlignmentOptions.MidlineLeft, UIKit.Gold);
         buy = UIKit.Button(panel, "COMPRAR", new Vector2(200, -315), new Vector2(300, 64), () => { if (selected >= 0) shop.Buy(selected); }, UIKit.Style.Success, 30);
         UIKit.Button(panel, "TANCAR (Esc)", new Vector2(520, -315), new Vector2(240, 64), Close, UIKit.Style.Normal, 24);
         selected = -1;
@@ -66,15 +72,25 @@ public class ShopUI : MonoBehaviour
             else UIKit.Text(card, s.repair ? "+" : "?", new Vector2(0, 40), new Vector2(110, 110), 80, TextAlignmentOptions.Center, UIKit.Gold);
             UIKit.Text(card, s.title, new Vector2(0, -42), new Vector2(262, 40), 22, TextAlignmentOptions.Center, s.sold ? UIKit.Dim : UIKit.TextColor);
             int price = shop.PriceOf(s);
-            bool afford = RunState.Coins >= price;
+            bool afford = Shop.Wallet >= price;
             string label = s.sold ? "VENUT" : s.repair && price <= 0 ? "—" : price + " ●";
             UIKit.Text(card, label, new Vector2(0, -85), new Vector2(262, 40), 28, TextAlignmentOptions.Center, s.sold ? UIKit.Dim : afford ? UIKit.Gold : UIKit.Red);
             if (s.offer && !s.sold) UIKit.Text(card, "OFERTA", new Vector2(85, 90), new Vector2(110, 30), 18, TextAlignmentOptions.Center, UIKit.Green);
         }
         if (selected >= 0 && selected < n) detail.text = shop.slots[selected].info;
-        coins.text = "Monedes: " + RunState.Coins;
+        coins.text = "Monedes: " + Shop.Wallet;
+        if (sellHeal != null)
+        {
+            var player = GameObject.FindWithTag("Player");
+            var item = player != null ? player.GetComponent<HealInventory>()?.SelectedItem : null;
+            var weapon = player != null ? player.GetComponent<PlayerAttack>()?.SellableWeapon : null;
+            sellHeal.SetLabel(item != null ? item.itemName + "  +" + Shop.SellValue(item) : "Cap cura per vendre");
+            sellHeal.SetInteractable(item != null);
+            sellWeapon.SetLabel(weapon != null ? weapon.weaponName + "  +" + Shop.SellValue(weapon) : "Cap arma per vendre");
+            sellWeapon.SetInteractable(weapon != null);
+        }
         var chosen = selected >= 0 && selected < n ? shop.slots[selected] : null;
-        bool canBuy = chosen != null && !chosen.sold && RunState.Coins >= shop.PriceOf(chosen) && !(chosen.repair && shop.PriceOf(chosen) <= 0);
+        bool canBuy = chosen != null && !chosen.sold && Shop.Wallet >= shop.PriceOf(chosen) && !(chosen.repair && shop.PriceOf(chosen) <= 0);
         buy.button.interactable = canBuy;
     }
 
@@ -82,7 +98,7 @@ public class ShopUI : MonoBehaviour
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.Escape) || (shop != null && ClosePlayer())) { Close(); return; }
-        if (lastCoins != RunState.Coins) { lastCoins = RunState.Coins; Fill(); } // les monedes poden canviar mentre està oberta
+        if (lastCoins != Shop.Wallet) { lastCoins = Shop.Wallet; Fill(); } // les monedes poden canviar mentre està oberta
     }
 
     // Si t'allunyes del mercader (o et peguen i et dus lluny), la botiga es tanca

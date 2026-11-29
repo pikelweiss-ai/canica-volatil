@@ -162,7 +162,7 @@ public static class BlockCatalogBuilder
                name.StartsWith("llit_") || name.StartsWith("sofà_") || name.StartsWith("sofa_") ||
                name.StartsWith("banc_") || name.StartsWith("taula_llarga_") || name.StartsWith("taula_reunions_") ||
                name.StartsWith("mostrador_") || name.StartsWith("contenidor_") || name.StartsWith("banyera_") ||
-               name.StartsWith("barca_");
+               name.StartsWith("barca_") || name.StartsWith("cotxe"); // v1.7: cotxes (esq+dre i cap+peus)
     }
 
     static bool IsSmallObject(string name)

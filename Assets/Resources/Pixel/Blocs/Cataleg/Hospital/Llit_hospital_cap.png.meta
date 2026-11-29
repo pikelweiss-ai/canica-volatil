@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Llit_hospital_cap_0: -8438794023454308308
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

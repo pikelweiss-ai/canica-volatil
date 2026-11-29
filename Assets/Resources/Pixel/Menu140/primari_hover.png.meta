@@ -1,0 +1,1105 @@
+fileFormatVersion: 2
+guid: e69b5cabb5a39a84999d5af78481f4ed
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5117250673558158341
+    second: primari_hover_0
+  - first:
+      213: 6653928484037602824
+    second: primari_hover_1
+  - first:
+      213: 4234555553025594307
+    second: primari_hover_2
+  - first:
+      213: 6808092659579454612
+    second: primari_hover_3
+  - first:
+      213: -7182709669106665580
+    second: primari_hover_4
+  - first:
+      213: -3214861938342267841
+    second: primari_hover_5
+  - first:
+      213: -2230272696729668097
+    second: primari_hover_6
+  - first:
+      213: 9131293526672974762
+    second: primari_hover_7
+  - first:
+      213: 3945942558648314390
+    second: primari_hover_8
+  - first:
+      213: -267784211153041631
+    second: primari_hover_9
+  - first:
+      213: 4386055874070083114
+    second: primari_hover_10
+  - first:
+      213: -813343857066867348
+    second: primari_hover_11
+  - first:
+      213: -2331568463797524537
+    second: primari_hover_12
+  - first:
+      213: 816813028952133269
+    second: primari_hover_13
+  - first:
+      213: -8876970988051346350
+    second: primari_hover_14
+  - first:
+      213: -2887942834740865064
+    second: primari_hover_15
+  - first:
+      213: -7079819806570855880
+    second: primari_hover_16
+  - first:
+      213: 8603116859094183581
+    second: primari_hover_17
+  - first:
+      213: 881378205849290242
+    second: primari_hover_18
+  - first:
+      213: -7958312539261637334
+    second: primari_hover_19
+  - first:
+      213: -5596352597217461877
+    second: primari_hover_20
+  - first:
+      213: -8201211503900629005
+    second: primari_hover_21
+  - first:
+      213: 1544523074834523891
+    second: primari_hover_22
+  - first:
+      213: -599635124043921314
+    second: primari_hover_23
+  - first:
+      213: 7850105194288013632
+    second: primari_hover_24
+  - first:
+      213: 5975966779107544307
+    second: primari_hover_25
+  - first:
+      213: 7076774183693443647
+    second: primari_hover_26
+  - first:
+      213: -1226770086307323986
+    second: primari_hover_27
+  - first:
+      213: 2068871903824743193
+    second: primari_hover_28
+  - first:
+      213: 1355643311398074936
+    second: primari_hover_29
+  - first:
+      213: 5300811541540298340
+    second: primari_hover_30
+  - first:
+      213: -5876173922326411356
+    second: primari_hover_31
+  - first:
+      213: 3801813827428376468
+    second: primari_hover_32
+  - first:
+      213: 2620814526673725367
+    second: primari_hover_33
+  - first:
+      213: -5955764969743559395
+    second: primari_hover_34
+  - first:
+      213: 6020403061865281009
+    second: primari_hover_35
+  - first:
+      213: -5772294916808297982
+    second: primari_hover_36
+  - first:
+      213: -5706919127345034595
+    second: primari_hover_37
+  - first:
+      213: 97569667635205980
+    second: primari_hover_38
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: primari_hover_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 2163
+        height: 721
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf300ffef9fdbf8b0800000000000000
+      internalID: -5117250673558158341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_1
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 717
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80e2ae3c3b0875c50800000000000000
+      internalID: 6653928484037602824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_2
+      rect:
+        serializedVersion: 2
+        x: 1699
+        y: 719
+        width: 16
+        height: 5
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c39fbff6d924ca30800000000000000
+      internalID: 4234555553025594307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_3
+      rect:
+        serializedVersion: 2
+        x: 1902
+        y: 712
+        width: 31
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4948d2cf3343b7e50800000000000000
+      internalID: 6808092659579454612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_4
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 681
+        width: 47
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49732209c93e15c90800000000000000
+      internalID: -7182709669106665580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_5
+      rect:
+        serializedVersion: 2
+        x: 1914
+        y: 701
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f347f23a9148263d0800000000000000
+      internalID: -3214861938342267841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_6
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 683
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff5fc2f7cca7c01e0800000000000000
+      internalID: -2230272696729668097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_7
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 686
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa3aa25351fd8be70800000000000000
+      internalID: 9131293526672974762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_8
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 685
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61a2450c9ddc2c630800000000000000
+      internalID: 3945942558648314390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_9
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 681
+        width: 25
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 127c3c1cda3a84cf0800000000000000
+      internalID: -267784211153041631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_10
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 683
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2676f244966edc30800000000000000
+      internalID: 4386055874070083114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_11
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 680
+        width: 22
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c65884f321c66b4f0800000000000000
+      internalID: -813343857066867348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_12
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 677
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c768d9d5da94afd0800000000000000
+      internalID: -2331568463797524537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_13
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 683
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59e4a964f17e55b00800000000000000
+      internalID: 816813028952133269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_14
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 675
+        width: 31
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25c40c72be9aec480800000000000000
+      internalID: -8876970988051346350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_15
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 659
+        width: 35
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d7d2a3fa47fbe7d0800000000000000
+      internalID: -2887942834740865064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_16
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 682
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 832c19b756d6fbd90800000000000000
+      internalID: -7079819806570855880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_17
+      rect:
+        serializedVersion: 2
+        x: 1142
+        y: 683
+        width: 13
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9eab7bb339646770800000000000000
+      internalID: 8603116859094183581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_18
+      rect:
+        serializedVersion: 2
+        x: 1156
+        y: 683
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2060b68fec84b3c00800000000000000
+      internalID: 881378205849290242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_19
+      rect:
+        serializedVersion: 2
+        x: 1616
+        y: 677
+        width: 38
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2de5c519e46e8190800000000000000
+      internalID: -7958312539261637334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_20
+      rect:
+        serializedVersion: 2
+        x: 1724
+        y: 682
+        width: 17
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b89b40da6f2c552b0800000000000000
+      internalID: -5596352597217461877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_21
+      rect:
+        serializedVersion: 2
+        x: 1850
+        y: 677
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f7e72ec6917f2e80800000000000000
+      internalID: -8201211503900629005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_22
+      rect:
+        serializedVersion: 2
+        x: 1856
+        y: 675
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f6e7e6ad8f3f6510800000000000000
+      internalID: 1544523074834523891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_23
+      rect:
+        serializedVersion: 2
+        x: 1941
+        y: 679
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e58c38c180bada7f0800000000000000
+      internalID: -599635124043921314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_24
+      rect:
+        serializedVersion: 2
+        x: 2037
+        y: 685
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0416cf2251d21fc60800000000000000
+      internalID: 7850105194288013632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_25
+      rect:
+        serializedVersion: 2
+        x: 1927
+        y: 673
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3fc8d32af16eee250800000000000000
+      internalID: 5975966779107544307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_26
+      rect:
+        serializedVersion: 2
+        x: 1190
+        y: 660
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f32e3be20a0c53260800000000000000
+      internalID: 7076774183693443647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_27
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 634
+        width: 16
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eaf93903b13a9fee0800000000000000
+      internalID: -1226770086307323986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 415
+        width: 5
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91b8241090c16bc10800000000000000
+      internalID: 2068871903824743193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_29
+      rect:
+        serializedVersion: 2
+        x: 979
+        y: 71
+        width: 14
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83a3402c86630d210800000000000000
+      internalID: 1355643311398074936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_30
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 33
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46edcca1304409940800000000000000
+      internalID: 5300811541540298340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_31
+      rect:
+        serializedVersion: 2
+        x: 1227
+        y: 23
+        width: 37
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a7025173f2a37ea0800000000000000
+      internalID: -5876173922326411356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_32
+      rect:
+        serializedVersion: 2
+        x: 1279
+        y: 37
+        width: 25
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49f590e7881c2c430800000000000000
+      internalID: 3801813827428376468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_33
+      rect:
+        serializedVersion: 2
+        x: 1824
+        y: 21
+        width: 27
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b722942de00f5420800000000000000
+      internalID: 2620814526673725367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_34
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 23
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1558b4a05fd85da0800000000000000
+      internalID: -5955764969743559395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_35
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 23
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f57723ffa4cc8350800000000000000
+      internalID: 6020403061865281009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_36
+      rect:
+        serializedVersion: 2
+        x: 1030
+        y: 21
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20239d82b50b4efa0800000000000000
+      internalID: -5772294916808297982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_37
+      rect:
+        serializedVersion: 2
+        x: 1166
+        y: 25
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9a87bc4a43fcc0b0800000000000000
+      internalID: -5706919127345034595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: primari_hover_38
+      rect:
+        serializedVersion: 2
+        x: 1291
+        y: 15
+        width: 27
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c57df348813aa5100800000000000000
+      internalID: 97569667635205980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {}
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

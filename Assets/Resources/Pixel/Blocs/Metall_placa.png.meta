@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Metall_placa_0: 4522338171532303981
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

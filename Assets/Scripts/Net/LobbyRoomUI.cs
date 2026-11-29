@@ -12,7 +12,7 @@ public class LobbyRoomUI : MonoBehaviour
     TextMeshProUGUI roomTitle, roomSub, codeText, playersTitle, countdown, hint;
     RectTransform playerList, hostBox, addressRow;
     TextMeshProUGUI addressText;
-    UIKit.UIButton mainButton, modeDungeon, modeFree, modeCustom, copyAddressButton;
+    UIKit.UIButton mainButton, modeDungeon, modeFree, modeCustom, copyAddressButton, modeRoyale, modeNexus, modeFlag;
     float nextRefresh;
     int lastCountdown = -1;
 
@@ -20,6 +20,7 @@ public class LobbyRoomUI : MonoBehaviour
     {
         var go = UIKit.Canvas("Sala online", 80);
         go.AddComponent<LobbyRoomUI>();
+        TeamSelectUI.Ensure();
     }
 
     void Start()
@@ -59,16 +60,19 @@ public class LobbyRoomUI : MonoBehaviour
         // Panell de jugadors (dreta)
         var panel = UIKit.Box(root, new Vector2(600, 20), new Vector2(380, 680), new Color(.04f, .08f, .11f, .92f), "Jugadors");
         playersTitle = UIKit.Text(panel, "", new Vector2(0, 305), new Vector2(340, 40), 23, TextAlignmentOptions.MidlineLeft, UIKit.TextColor);
-        var listHolder = UIKit.Empty(panel, "Llista"); listHolder.anchorMin = new Vector2(0, 1); listHolder.anchorMax = new Vector2(1, 1); listHolder.pivot = new Vector2(.5f, 1); listHolder.sizeDelta = new Vector2(-20, 420); listHolder.anchoredPosition = new Vector2(0, -58);
+        var listHolder = UIKit.Empty(panel, "Llista"); listHolder.anchorMin = new Vector2(0, 1); listHolder.anchorMax = new Vector2(1, 1); listHolder.pivot = new Vector2(.5f, 1); listHolder.sizeDelta = new Vector2(-20, 372); listHolder.anchoredPosition = new Vector2(0, -58);
         var vl = listHolder.gameObject.AddComponent<VerticalLayoutGroup>(); vl.spacing = 6; vl.childControlHeight = true; vl.childControlWidth = true; vl.childForceExpandHeight = false;
         playerList = listHolder;
 
         hostBox = UIKit.Empty(panel, "Amfitrio");
-        UIKit.Text(hostBox, "MODE DE JOC", new Vector2(0, -158), new Vector2(340, 28), 17, TextAlignmentOptions.MidlineLeft, UIKit.Muted);
-        modeDungeon = UIKit.Button(hostBox, "MASMORRA", new Vector2(-88, -192), new Vector2(166, 42), () => s.SetMode(RoomMode.Dungeon), UIKit.Style.Normal, 19);
-        modeFree = UIKit.Button(hostBox, "MAPA LLIURE", new Vector2(88, -192), new Vector2(166, 42), () => s.SetMode(RoomMode.FreeMap), UIKit.Style.Normal, 19);
+        UIKit.Text(hostBox, "MODE DE JOC", new Vector2(0, -90), new Vector2(340, 24), 17, TextAlignmentOptions.MidlineLeft, UIKit.Muted);
+        modeRoyale = UIKit.Button(hostBox, "BATTLE ROYALE", new Vector2(-116, -168), new Vector2(108, 40), () => s.SetMode(RoomMode.BattleRoyale), UIKit.Style.Normal, 13);
+        modeNexus = UIKit.Button(hostBox, "NEXE", new Vector2(0, -168), new Vector2(108, 40), () => s.SetMode(RoomMode.Nexus), UIKit.Style.Normal, 15);
+        modeFlag = UIKit.Button(hostBox, "BANDERA", new Vector2(116, -168), new Vector2(108, 40), () => s.SetMode(RoomMode.Flag), UIKit.Style.Normal, 15);
+        modeDungeon = UIKit.Button(hostBox, "MASMORRA", new Vector2(-88, -122), new Vector2(166, 40), () => s.SetMode(RoomMode.Dungeon), UIKit.Style.Normal, 19);
+        modeFree = UIKit.Button(hostBox, "MAPA LLIURE", new Vector2(88, -122), new Vector2(166, 40), () => s.SetMode(RoomMode.FreeMap), UIKit.Style.Normal, 19);
         modeCustom = UIKit.Button(hostBox, "MAPA CREAT", Vector2.zero, new Vector2(108, 42), () => s.SetMode(RoomMode.CustomMap), UIKit.Style.Normal, 15);
-        modeCustom.rect.anchoredPosition = new Vector2(0, -192);
+        modeCustom.rect.anchoredPosition = new Vector2(0, -122);
         modeCustom.rect.gameObject.SetActive(false);
 
         mainButton = UIKit.Button(panel, "", new Vector2(0, -250), new Vector2(340, 60), MainAction, UIKit.Style.Primary, 23);
@@ -106,6 +110,7 @@ public class LobbyRoomUI : MonoBehaviour
         if (NetSession.IsHost)
         {
             if (s.Room.phase == RoomPhase.Countdown) s.CancelCountdown("L'amfitrió ha aturat el compte enrere.");
+            else if (RoomModes.IsPvp(s.Room.mode)) s.OpenTeamSelect(); // equips, bots i mapa abans del compte enrere
             else s.StartCountdown();
         }
         else
@@ -214,24 +219,28 @@ public class LobbyRoomUI : MonoBehaviour
             modeCustom.rect.gameObject.SetActive(customAvailable);
             if (customAvailable)
             {
-                modeDungeon.rect.anchoredPosition = new Vector2(-116, -192); modeDungeon.rect.sizeDelta = new Vector2(108, 42);
-                modeFree.rect.anchoredPosition = new Vector2(0, -192); modeFree.rect.sizeDelta = new Vector2(108, 42);
-                modeCustom.rect.anchoredPosition = new Vector2(116, -192);
+                modeDungeon.rect.anchoredPosition = new Vector2(-116, -122); modeDungeon.rect.sizeDelta = new Vector2(108, 40);
+                modeFree.rect.anchoredPosition = new Vector2(0, -122); modeFree.rect.sizeDelta = new Vector2(108, 40);
+                modeCustom.rect.anchoredPosition = new Vector2(116, -122);
                 modeDungeon.SetLabel("MASMORRA"); modeFree.SetLabel("MAPA LLIURE");
             }
             else
             {
-                modeDungeon.rect.anchoredPosition = new Vector2(-88, -192); modeDungeon.rect.sizeDelta = new Vector2(166, 42);
-                modeFree.rect.anchoredPosition = new Vector2(88, -192); modeFree.rect.sizeDelta = new Vector2(166, 42);
+                modeDungeon.rect.anchoredPosition = new Vector2(-88, -122); modeDungeon.rect.sizeDelta = new Vector2(166, 40);
+                modeFree.rect.anchoredPosition = new Vector2(88, -122); modeFree.rect.sizeDelta = new Vector2(166, 40);
                 modeDungeon.SetLabel("MASMORRA"); modeFree.SetLabel("MAPA LLIURE");
             }
             modeDungeon.SetStyle(room.mode == RoomMode.Dungeon ? UIKit.Style.Primary : UIKit.Style.Normal);
             modeFree.SetStyle(room.mode == RoomMode.FreeMap ? UIKit.Style.Primary : UIKit.Style.Normal);
             modeCustom.SetStyle(room.mode == RoomMode.CustomMap ? UIKit.Style.Primary : UIKit.Style.Normal);
             bool lobby = room.phase == RoomPhase.Lobby;
+            modeRoyale.SetStyle(room.mode == RoomMode.BattleRoyale ? UIKit.Style.Primary : UIKit.Style.Normal);
+            modeNexus.SetStyle(room.mode == RoomMode.Nexus ? UIKit.Style.Primary : UIKit.Style.Normal);
+            modeFlag.SetStyle(room.mode == RoomMode.Flag ? UIKit.Style.Primary : UIKit.Style.Normal);
+            modeRoyale.SetInteractable(lobby); modeNexus.SetInteractable(lobby); modeFlag.SetInteractable(lobby);
             modeDungeon.SetInteractable(lobby); modeFree.SetInteractable(lobby); modeCustom.SetInteractable(lobby && customAvailable);
             if (room.phase == RoomPhase.Countdown) { mainButton.SetStyle(UIKit.Style.Normal); mainButton.SetLabel("ATURAR"); mainButton.SetInteractable(true); }
-            else if (s.EveryoneReady) { mainButton.SetStyle(UIKit.Style.Primary); mainButton.SetLabel(s.Players.Count == 1 ? "COMENÇAR (SOLO)" : "COMENÇAR PARTIDA"); mainButton.SetInteractable(true); }
+            else if (s.EveryoneReady) { mainButton.SetStyle(UIKit.Style.Primary); mainButton.SetLabel(RoomModes.IsPvp(room.mode) ? "EQUIPS I MAPA" : s.Players.Count == 1 ? "COMENÇAR (SOLO)" : "COMENÇAR PARTIDA"); mainButton.SetInteractable(true); }
             else { mainButton.SetStyle(UIKit.Style.Normal); mainButton.SetLabel("ESPERANT " + s.ReadyCount + "/" + s.Players.Count + " LLESTOS"); mainButton.SetInteractable(false); }
             hint.text = MobileInput.Active ? "Joystick per moure't · Toca COMENÇAR · Codi " + room.code : "WASD per moure't · " + GameControls.Label(GameControls.OpenChat) + " per xatejar · R per començar · Comparteix el codi " + room.code;
         }

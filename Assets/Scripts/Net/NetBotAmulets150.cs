@@ -24,6 +24,7 @@ public partial class NetBot
         {
             for (int i = 0; i < RunAmulets.Slots; i++)
                 RunAmulets.Apply(0, RunAmulets.Action.Discard, i, 0);
+            foreach (var lying in FindObjectsByType<AmuletPickup>(FindObjectsSortMode.None)) DestroyImmediate(lying.gameObject);
         }
 
         bool Equip(Amulet id)
@@ -163,8 +164,15 @@ public partial class NetBot
         if (failed) yield break;
         if (RunAmulets.Local.Equipped[0] == Amulet.None || RunAmulets.Local.Equipped[1] != Amulet.None)
         { Fail("les ranures de l'amfitrió s’han barrejat amb les del client"); yield break; }
-        yield return WaitFor(() => RunAmulets.Get(peer.id).Equipped[1] == Amulet.None, 15,
-            "l’amfitrió valida el descart del client");
+        var chosen = RunAmulets.Get(peer.id).Equipped[1];
+        yield return WaitFor(() => RunAmulets.Get(peer.id).Equipped[1] == Amulet.None &&
+            FindObjectsByType<AmuletPickup>(FindObjectsSortMode.None).Any(a => a.amulet == chosen), 15,
+            "l’amulet que tira el client apareix a terra a l'amfitrió");
+        if (failed) yield break;
+        yield return WaitFor(() => RunAmulets.Get(peer.id).Has(chosen) &&
+            !FindObjectsByType<AmuletPickup>(FindObjectsSortMode.None).Any(a => a.amulet == chosen), 20,
+            "el client l'arreplega i l'amfitrió li l'equipa");
+        yield return new WaitForSeconds(2f);
     }
 
     IEnumerator JoinAmulets150()
@@ -176,8 +184,15 @@ public partial class NetBot
             RunAmulets.Party.Any(entry => entry.Key != RunAmulets.LocalId && entry.Value.Equipped[0] != Amulet.None),
             12, "inventaris sincronitzats i independents");
         if (failed) yield break;
+        var chosen = RunAmulets.Local.Equipped[1];
         RunAmulets.Request(RunAmulets.Action.Discard, 1);
-        yield return WaitFor(() => RunAmulets.Local.Equipped[1] == Amulet.None, 12, "el client rep el descart validat");
+        AmuletPickup Lying() => FindObjectsByType<AmuletPickup>(FindObjectsSortMode.None).FirstOrDefault(a => a.amulet == chosen);
+        yield return WaitFor(() => RunAmulets.Local.Equipped[1] == Amulet.None && Lying() != null, 12, "el client veu a terra l'amulet que ha tirat");
+        if (failed) yield break;
+        yield return new WaitForSeconds(1.5f);
+        if (RunAmulets.Local.Has(chosen) || Lying() == null) { Fail("el client l'ha tornat a agafar a soles"); yield break; }
+        MovePhase0Player(Lying().transform.position);
+        yield return WaitFor(() => RunAmulets.Local.Has(chosen) && Lying() == null, 15, "el client torna a tindre l'amulet");
     }
 }
 

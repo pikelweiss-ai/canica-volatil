@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Taula_reunions_mig_0: 3018202732085901896
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

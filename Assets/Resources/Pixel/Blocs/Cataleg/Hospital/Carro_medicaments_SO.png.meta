@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Carro_medicaments_SO_0: 7323154068196281678
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

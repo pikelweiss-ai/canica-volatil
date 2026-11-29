@@ -25,13 +25,13 @@ public partial class NetBot
             foreach (var kind in new[] { CosmeticKind.Skins, CosmeticKind.Hats, CosmeticKind.Trails })
             {
                 Save(CosmeticStore.Key(kind));
-                int index = Mathf.Clamp(2, 0, CosmeticStore.Count(kind) - 1);
+                int index = kind == CosmeticKind.Trails ? 3 : 2; // l'estela 2 («Foc») està retirada
                 Save(OwnerKey(kind, index));
                 PlayerPrefs.DeleteKey(OwnerKey(kind, index));
                 PlayerPrefs.SetInt(CosmeticStore.Key(kind), index);
             }
             foreach (var kind in new[] { CosmeticKind.Skins, CosmeticKind.Hats, CosmeticKind.Trails })
-                if (!CosmeticStore.Owned(kind, 2) || CosmeticStore.Equipped(kind) != 2)
+                if (!CosmeticStore.Owned(kind, kind == CosmeticKind.Trails ? 3 : 2) || CosmeticStore.Equipped(kind) != (kind == CosmeticKind.Trails ? 3 : 2))
                 { Fail("la tenda ha perdut la tria antiga de " + kind); yield break; }
             Ok("conserva les claus i tries antigues de canica, barret i estela");
 
@@ -44,6 +44,7 @@ public partial class NetBot
                 (ChestRarity.PocComu, 25, new[] { "Bombolla", "Glaçó", "Ninja" }),
                 (ChestRarity.Rar, 55, new[] { "Coure", "Caramel", "Llima" }),
                 (ChestRarity.Epic, 120, new[] { "Robot", "Aurora", "Cosmos", "Canica d'or", "Canica de vidre" }),
+                (ChestRarity.Llegendari, 260, new[] { MarbleAuras.Frost, MarbleAuras.Ember, MarbleAuras.Eclipse }),
             };
             foreach (var (quality, price, names) in qualities)
                 foreach (string name in names)
@@ -52,6 +53,16 @@ public partial class NetBot
                     if (index < 0 || CosmeticStore.Quality(skins, index) != quality || CosmeticStore.Price(skins, index) != price)
                     { Fail("qualitat o preu incorrecte: " + name); yield break; }
                 }
+
+            foreach (string name in new[] { MarbleAuras.Frost, MarbleAuras.Ember, MarbleAuras.Eclipse })
+            {
+                var skin = CosmeticsDatabase.Instance.skins[SkinIndex(name)];
+                var frames = skin.auraFrames;
+                if (!Expect(frames != null && frames.Length == MarbleAuras.FrameCount &&
+                            MarbleAuras.Frame(frames, 0f) != MarbleAuras.Frame(frames, .6f) &&
+                            MarbleAuras.Frame(frames, 0f) == MarbleAuras.Frame(frames, MarbleAuras.CycleSeconds),
+                    name + ": aura animada en bucle")) yield break;
+            }
 
             int capvespre = SkinIndex("Capvespre");
             if (capvespre < 0)
@@ -71,7 +82,8 @@ public partial class NetBot
 
             foreach (var kind in new[] { CosmeticKind.Skins, CosmeticKind.Hats, CosmeticKind.Trails })
             {
-                int index = CosmeticStore.Count(kind) - 1;
+                int index = Enumerable.Range(0, CosmeticStore.Count(kind))
+                    .Last(i => CosmeticStore.Price(kind, i) > 0 && !CosmeticStore.IsExclusive(kind, i));
                 var key = OwnerKey(kind, index);
                 Save(key);
                 PlayerPrefs.DeleteKey(key);
@@ -120,13 +132,13 @@ public partial class NetBot
                 button.GetComponentInChildren<TMPro.TMP_Text>()?.text == "TOTS");
             all.onClick.Invoke();
             yield return null;
-            ui.GetComponentsInChildren<UnityEngine.UI.Button>().Single(button => button.name == "Carta " + capvespre).onClick.Invoke();
-            yield return null;
-            var exclusive = ui.GetComponentsInChildren<UnityEngine.UI.Button>().Single(button =>
-                !button.name.StartsWith("Carta ") && button.GetComponentInChildren<TMPro.TMP_Text>()?.text == "EXCLUSIVA");
-            if (exclusive.interactable)
-            { Fail("el botó de compra de Capvespre s'ha d'amagar o desactivar"); yield break; }
-            yield return Shot("fase4-capvespre-exclusiva");
+            int secret = SkinIndex(SemeInxoSkin.Name);
+            var cards = ui.GetComponentsInChildren<UnityEngine.UI.Button>().Select(button => button.name).ToHashSet();
+            foreach (int hidden in new[] { capvespre, secret })
+                if (hidden < 0 || (CosmeticStore.Hidden(skins, hidden) && cards.Contains("Carta " + hidden)))
+                { Fail("una exclusiva sense guanyar ix a la tenda"); yield break; }
+            Ok("les exclusives sense guanyar no ixen a la tenda");
+            yield return Shot("fase4-tenda-sense-exclusives");
             Destroy(ui.gameObject);
 
             var avatar = new NetPlayer { id = 2, name = "Bot", skin = 3, hat = 4, trail = 5, ready = true, ping = 17 };

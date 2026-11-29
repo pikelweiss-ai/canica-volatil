@@ -17,24 +17,24 @@ public partial class NetBot
         var selector = FindFirstObjectByType<MapSelectUI>();
         var cards = selector.GetComponentsInChildren<Button>().Where(b => b.name.StartsWith("Mapa ")).ToArray();
         var creator = cards.FirstOrDefault(b => b.name == "Mapa Creador");
-        if (cards.Length != 4 || creator == null || !creator.GetComponentsInChildren<TMP_Text>().Any(t => t.text == "PRÒXIMAMENT"))
-        { Fail("falta la targeta apagada de Creador"); yield break; }
+        if (cards.Length != 4 || creator == null || !creator.interactable)
+        { Fail("falta la targeta activa de Creador"); yield break; }
         yield return Shot("fase5-selector");
         creator.onClick.Invoke();
-        yield return null;
-        if (Scene != "MainMenu" || GameObject.Find("Avís Creador") == null)
-        { Fail("la targeta Creador ha de mostrar un avís i quedar-se al menú"); yield break; }
-        Ok("Creador diu Pròximament sense obrir cap escena");
-        selector.Hide();
+        yield return WaitFor(() => Scene == "Creador" && FindFirstObjectByType<MapEditor>() != null, 8, "la targeta obri el Creador");
+        if (failed) yield break;
+        SceneManager.LoadScene("MainMenu");
+        yield return WaitFor(() => Scene == "MainMenu" && FindFirstObjectByType<MapEditor>() == null, 8, "tornada al menú principal");
+        if (failed) yield break;
 
         var blocks = BlockCatalog.Instance?.blocks;
-        if (blocks == null || blocks.Length != 626 || blocks.Select(b => b.id).Distinct().Count() != 626 ||
+        if (blocks == null || blocks.Length != 642 || blocks.Select(b => b.id).Distinct().Count() != 642 ||
             blocks.Select(b => b.family).Distinct().Count() != 15 ||
             blocks.Any(b => b.sprite == null || !b.passable && b.hitbox.width <= 0f))
         { Fail("falten blocs, famílies, identificadors o hitboxes"); yield break; }
         if (!blocks.Where(b => b.family == "Objectes" && !b.passable).Select(b => b.hitbox).Distinct().Skip(1).Any())
         { Fail("els objectes comparteixen una sola hitbox"); yield break; }
-        Ok("626 fitxes, 15 famílies i hitboxes individuals");
+        Ok("642 fitxes, 15 famílies i hitboxes individuals");
 
         int previous = blocks.Count(b => Almanac.HasBlock(b.id));
         BlockData sample = blocks.First(b => !Almanac.HasBlock(b.id));

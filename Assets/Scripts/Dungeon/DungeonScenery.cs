@@ -310,7 +310,7 @@ public partial class DungeonGenerator
         go.transform.position = pos; go.transform.SetParent(transform);
         var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = sprite; sr.color = kit.tint;
         if (decal) { sr.sortingLayerName = "Shadows"; sr.sortingOrder = 2; if (rng.Next(2) == 0) sr.flipX = true; return; }
-        sr.sortingLayerName = "Player"; sr.sortingOrder = Mathf.Clamp(Mathf.RoundToInt(-pos.y * 8f), -30000, 30000);
+        sr.sortingLayerName = "Player"; sr.sortingOrder = PlayerCosmetics.BodyOrder(pos.y);
         // Ombra semitransparent al peu (bolets, roques, troncs...), igual que la resta d objectes
         var shadow = Fx.MakeSprite("Ombra", pos + new Vector3(0f, -.24f, 0f), Fx.Disc, new Color(0f, 0f, 0f, .32f), "Shadows", 1);
         shadow.transform.SetParent(go.transform, true); shadow.transform.localScale = new Vector3(name.StartsWith("Tronc") || name.StartsWith("Roca_gran") ? .85f : .6f, .24f, 1f);

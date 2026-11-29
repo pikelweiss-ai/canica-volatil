@@ -6,6 +6,12 @@ public class HudLayout : MonoBehaviour
 {
     public static readonly string[] Positions={"Dalt a l'esquerra","Davall del mapa","Baix a l'esquerra","Damunt de la hotbar"};
     public static int HealthPosition { get=>Mathf.Clamp(PlayerPrefs.GetInt("HUD_Health",0),0,3);set{PlayerPrefs.SetInt("HUD_Health",Mathf.Clamp(value,0,3));PlayerPrefs.Save();} }
+    // v1.7: la barra de vida dels modes PvP també es pot moure
+    public const int DefaultPvpBarPosition = 4;
+    public static readonly string[] PvpBarPositions = { "Davall del marcador", "Damunt de la hotbar", "Baix a l'esquerra", "Davall del minimapa", "Davall del nom, amb número", "Fina davall teu, com els rivals" };
+    public const int PvpBarLikeRivals = 5;
+    const string PvpBarPreference = "HUD_PvpBar_v2";
+    public static int PvpBarPosition { get => Mathf.Clamp(PlayerPrefs.GetInt(PvpBarPreference, DefaultPvpBarPosition), 0, PvpBarPositions.Length - 1); set { PlayerPrefs.SetInt(PvpBarPreference, Mathf.Clamp(value, 0, PvpBarPositions.Length - 1)); PlayerPrefs.Save(); } }
     public static int CoinPosition { get=>Mathf.Clamp(PlayerPrefs.GetInt("HUD_Coins",0),0,3);set{PlayerPrefs.SetInt("HUD_Coins",Mathf.Clamp(value,0,3));PlayerPrefs.Save();} }
     GameObject canvas;
     RectTransform safe,healthGroup,coinGroup;
@@ -46,6 +52,16 @@ public class HudLayout : MonoBehaviour
         if(safe==null)return;var area=Screen.safeArea;
         safe.anchorMin=new Vector2(area.xMin/Screen.width,area.yMin/Screen.height);safe.anchorMax=new Vector2(area.xMax/Screen.width,area.yMax/Screen.height);safe.offsetMin=safe.offsetMax=Vector2.zero;
         Anchor(healthGroup,HealthPosition,false);Anchor(coinGroup,CoinPosition,true);
+        if (PvpMatch.Active && CoinPosition == 0)
+        {
+            coinGroup.anchorMin = coinGroup.anchorMax = coinGroup.pivot = Vector2.one;
+            coinGroup.anchoredPosition = new Vector2(-176, -12);
+        }
+        if (PvpMatch.Active && CoinPosition == 1 && PvpMatch.Instance.MiniMap != null)
+        {
+            coinGroup.anchorMin = coinGroup.anchorMax = coinGroup.pivot = new Vector2(0, 1);
+            coinGroup.anchoredPosition = new Vector2(PvpMiniMap.Margin, -PvpMatch.Instance.MiniMap.Bottom - 116);
+        }
         if(hotbar==null)hotbar=Object.FindFirstObjectByType<HotbarUI>();
         if(hotbar!=null)
         {

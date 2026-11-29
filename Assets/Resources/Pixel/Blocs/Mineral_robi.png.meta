@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Mineral_robi_0: -8928851438669277370
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

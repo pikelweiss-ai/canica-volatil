@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Desert_TerraA_0: -3435123911684639590
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

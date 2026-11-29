@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Estanteria_snacks_0: -8166916356504365384
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

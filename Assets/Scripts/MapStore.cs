@@ -24,7 +24,7 @@ public static class MapStore
         if (cells.Length > map.width * map.height * 3 || map.spawns == null || map.chests == null)
         { error = "Nombre de blocs no vàlid."; return false; }
         if (cells.Any(c => string.IsNullOrWhiteSpace(c.blockId) || c.x < 0 || c.y < 0 ||
-            c.x >= map.width || c.y >= map.height || c.rot < 0 || c.rot > 3))
+            c.x >= map.width || c.y >= map.height || c.rot < 0 || c.rot > 3 || c.mode < MapCell.AsBlock || c.mode > MapCell.Floor))
         { error = "Hi ha una cel·la no vàlida."; return false; }
         foreach (var layer in new[] { map.layers.ground, map.layers.objects, map.layers.overlay })
             if (layer.Select(c => c.x + c.y * map.width).Distinct().Count() != layer.Length)

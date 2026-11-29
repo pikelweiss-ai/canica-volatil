@@ -1,5 +1,6 @@
 public static class GameVersion
 {
-    public const string Label="Alpha v1.6.2 V3";
-    public const string Package="1.6.2-alpha-v3";
+    public const string Label="Alpha v1.7";
+    public const string WindowTitle="Canica Volàtil Alpha 1.7"; // títol de la finestra: canvia'l en cada versió
+    public const string Package="1.7.0-alpha";
 }

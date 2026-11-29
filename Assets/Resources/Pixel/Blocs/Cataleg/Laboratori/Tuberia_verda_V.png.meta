@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Tuberia_verda_V_0: 1664952570656476002
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

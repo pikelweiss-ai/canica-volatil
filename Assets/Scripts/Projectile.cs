@@ -28,6 +28,8 @@ public class Projectile : MonoBehaviour
         radius = weapon.projectileSize * 0.5f;
         owner = shooter;
         startPosition = transform.position;
+        segmentStart = startPosition;
+        segmentTravelled = 0f;
         firingPosition = shooter != null ? (Vector2)shooter.position : startPosition;
         pierceLeft = weapon.pierce;
         var remote = shooter != null ? shooter.GetComponent<RemoteAvatar>() : null;
@@ -60,9 +62,29 @@ public class Projectile : MonoBehaviour
     static readonly System.Collections.Generic.List<RaycastHit2D> hits = new();
     static readonly ContactFilter2D AllContacts = new ContactFilter2D().NoFilter();
 
+    // Les bales que volen ara (els bots les miren per a esquivar-les)
+    public static readonly System.Collections.Generic.HashSet<Projectile> Live = new System.Collections.Generic.HashSet<Projectile>();
+    void OnEnable() => Live.Add(this);
+    void OnDisable() => Live.Remove(this);
+    public Vector2 Direction => direction;
+    public int ShooterId
+    {
+        get
+        {
+            if (owner == null) return 0;
+            var remote = owner.GetComponent<RemoteAvatar>();
+            return remote != null ? remote.playerId : owner.CompareTag("Player") && NetSession.Instance != null ? NetSession.Instance.LocalId : 0;
+        }
+    }
+
     public static bool CanHit(Collider2D hit, Transform shooter)
     {
         if (shooter != null && hit.transform.IsChildOf(shooter)) return false;
+        var dummy = hit.GetComponent<PvpTarget>(); // v1.7: rivals i nexe en PvP (va abans de descartar els avatars)
+        if (dummy != null) return dummy.Targetable;
+        // De prop, la bala naixia tocant el pedestal sòlid abans que la diana i es perdia (un tir sí i un no)
+        var pedestal = hit.GetComponent<PvpNexusBody>();
+        if (pedestal != null && pedestal.target != null && pedestal.target.Targetable) return false;
         if (NetCoop.Online && (hit.GetComponentInParent<PlayerHealth>() != null || hit.GetComponentInParent<RemoteAvatar>() != null))
             return false;
         var enemy = hit.GetComponentInParent<EnemyHealth>();
@@ -70,12 +92,21 @@ public class Projectile : MonoBehaviour
         return !hit.isTrigger || hit.GetComponentInParent<Breakable>() != null;
     }
 
+    // Una paret que ja es toca en eixir només para la bala si va cap a ella (disparar fregant-la no la mata)
+    public static bool Grazing(RaycastHit2D contact, Vector2 origin, Vector2 direction)
+    {
+        var collider = contact.collider;
+        if (contact.distance > .0001f || collider.isTrigger || collider.GetComponentInParent<EnemyHealth>() != null) return false;
+        Vector2 toward = collider.ClosestPoint(origin) - origin;
+        return toward.sqrMagnitude > .000001f && Vector2.Dot(toward.normalized, direction) < .1f; // dins de la paret: sí que xoca
+    }
+
     public static Vector2 SafeMuzzle(Vector2 center, Vector2 muzzle, float radius, Transform shooter)
     {
         Vector2 offset = muzzle - center;
         Physics2D.CircleCast(center, radius, offset.normalized, AllContacts, hits, offset.magnitude);
         foreach (var hit in hits)
-            if (CanHit(hit.collider, shooter)) return center;
+            if (CanHit(hit.collider, shooter) && !Grazing(hit, center, offset.normalized)) return center;
         return muzzle;
     }
 
@@ -99,15 +130,39 @@ public class Projectile : MonoBehaviour
         return true;
     }
 
+    // On comença el tram recte actual (des d'ací es calcula el rebot, igual que fa la línia d'apuntat)
+    Vector2 segmentStart;
+    float segmentTravelled;
+
+    // El colp contra el que s'ha rebotat, calculat com el calcula l'aim: des del principi del tram i d'una vegada.
+    // En un cantó, un tir de prova d'un sol pas donava una normal lleugerament distinta i la bola se n'anava d'on apuntaves.
+    void PlannedContact(ref Vector2 origin, ref RaycastHit2D contact)
+    {
+        float along = travelled - segmentTravelled + contact.distance, left = maxDistance - segmentTravelled;
+        foreach (var hit in Physics2D.CircleCastAll(segmentStart, radius, direction, left))
+        {
+            var collider = hit.collider;
+            if (collider == null || !CanHit(collider, owner) || Grazing(hit, segmentStart, direction) || collider.GetComponentInParent<EnemyHealth>() != null) continue;
+            if (collider != contact.collider || Mathf.Abs(hit.distance - along) > .35f) return; // ha aparegut una altra cosa pel mig
+            origin = segmentStart; contact = hit; travelled = segmentTravelled;
+            return;
+        }
+    }
+
     bool Bounce(Vector2 origin, RaycastHit2D contact)
     {
-        if (wallBouncesLeft <= 0 || !TryBounce(origin, direction, contact, out _, out var next, out var reflected)) return false;
+        if (wallBouncesLeft <= 0) return false;
+        PlannedContact(ref origin, ref contact);
+        if (!TryBounce(origin, direction, contact, out _, out var next, out var reflected)) return false;
         wallBouncesLeft--;
         bouncesDone++;
+        if (weapon.rainbowBalls) Fx.Burst(origin + direction * contact.distance, ballColor, 4, 1.6f);
         maxDistance += weapon.range * weapon.bounceRangeBonus;
         travelled += contact.distance;
         transform.position = next;
         direction = reflected;
+        segmentStart = next;
+        segmentTravelled = travelled;
         return true;
     }
 
@@ -132,21 +187,26 @@ public class Projectile : MonoBehaviour
         }
 
         // Teledirigit: gira poc a poc cap a l'enemic més pròxim de davant
-        if (weapon.name == "Vareta")
+        // v1.7: la Vareta màgica torna a perseguir els enemics que té a la vista (si no en veu cap, s'ajusta als cantons).
+        // A PvP també persegueix els rivals que veu, i es calcula igual en tots els PCs (també en la còpia que veu el rival).
+        bool wand = weapon.name == "Vareta";
+        Vector2? chase = null;
+        if (weapon.homing > 0f)
         {
-            AdjustWandAtCorner();
-        }
-        else if (weapon.homing > 0f)
-        {
-            EnemyHealth target = NearestEnemy();
-            if (target != null)
+            if (wand && PvpMatch.Active)
             {
-                Vector2 want = ((Vector2)target.transform.position - (Vector2)transform.position).normalized;
-                direction = Vector3.RotateTowards(direction, want, weapon.homing * dt, 0f).normalized;
-                if (weapon.spinSpeed == 0f)
-                    transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+                if (owner != null && PvpMatch.Instance.WandTarget(ShooterId, owner.position, transform.position, direction, radius, out var rival)) chase = rival;
             }
+            else if (NearestEnemy(wand) is EnemyHealth enemy) chase = enemy.transform.position;
         }
+        if (chase != null)
+        {
+            Vector2 want = (chase.Value - (Vector2)transform.position).normalized;
+            direction = Vector3.RotateTowards(direction, want, weapon.homing * dt, 0f).normalized;
+            if (weapon.spinSpeed == 0f)
+                transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+        }
+        else if (wand) AdjustWandAtCorner();
 
         // Avança, però sense passar-se del final (l'últim pas es retalla just al final)
         float step = speed * dt;
@@ -157,7 +217,7 @@ public class Projectile : MonoBehaviour
         foreach (var contact in hits)
         {
             Collider2D hit = contact.collider;
-            if (!CanHit(hit, owner)) continue;
+            if (!CanHit(hit, owner) || Grazing(contact, start, direction)) continue;
             transform.position = start + direction * contact.distance;
 
             EnemyHealth enemy = hit.GetComponentInParent<EnemyHealth>();
@@ -206,7 +266,8 @@ public class Projectile : MonoBehaviour
     int ImpactDamage()
     {
         float range = weapon.closeDamageRange;
-        int bounceBonus = bouncesDone * weapon.bounceDamage; // Disc: +1 a cada rebot
+        // Boles del Rebotador: +1 una sola vegada si ja han rebotat (tirant seguit, sumar a cada rebot seria massa)
+        int bounceBonus = (weapon.rainbowBalls ? Mathf.Min(1, bouncesDone) : bouncesDone) * weapon.bounceDamage;
         return bounceBonus + (range > 0f && ((Vector2)transform.position - firingPosition).sqrMagnitude < range * range
             ? damage + 1 : damage);
     }
@@ -232,7 +293,9 @@ public class Projectile : MonoBehaviour
     void HitEnemy(EnemyHealth enemy)
     {
         RunStats.HitBy = weapon.weaponName;
-        enemy.TakeProjectileHit(ImpactDamage(), direction * knockbackForce, weapon.projectileEffect);
+        int impact = ImpactDamage();
+        int pvpImpact = bouncesDone > 0 && weapon.name == "DiscCometa" ? 8 : 0;
+        enemy.TakeProjectileHit(impact, direction * knockbackForce, weapon.projectileEffect, pvpImpact);
         RunStats.HitBy = null;
     }
 
@@ -285,7 +348,17 @@ public class Projectile : MonoBehaviour
         transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
     }
 
-    EnemyHealth NearestEnemy()
+    // Cert si entre el projectil i l'enemic no hi ha cap paret ni obstacle
+    bool ClearShot(EnemyHealth enemy)
+    {
+        Vector2 from = transform.position, to = (Vector2)enemy.transform.position - from;
+        Physics2D.CircleCast(from, radius, to.normalized, AllContacts, hits, to.magnitude);
+        foreach (var contact in hits)
+            if (CanHit(contact.collider, owner)) return contact.collider.GetComponentInParent<EnemyHealth>() != null;
+        return true;
+    }
+
+    EnemyHealth NearestEnemy(bool onlyVisible = false)
     {
         EnemyHealth best = null;
         float bestD = 6f;
@@ -295,7 +368,7 @@ public class Projectile : MonoBehaviour
             if (e == null || e.IsDead || !e.CanBeTargeted || alreadyHit.Contains(e)) continue;
             Vector2 to = (Vector2)e.transform.position - (Vector2)transform.position;
             if (Vector2.Dot(to.normalized, direction) < 0.2f) continue; // Només els de davant
-            if (to.magnitude < bestD) { bestD = to.magnitude; best = e; }
+            if (to.magnitude < bestD && (!onlyVisible || ClearShot(e))) { bestD = to.magnitude; best = e; }
         }
         return best;
     }
@@ -321,6 +394,52 @@ public class Projectile : MonoBehaviour
     private bool ended;
     private int pierceLeft;
     private int wallBouncesLeft, bouncesDone;
+
+    // ---------- Boles de colors (v1.7) ----------
+    static readonly Color[] BallColors =
+    {
+        new Color(1f, .27f, .31f), new Color(1f, .6f, .15f), new Color(1f, .88f, .2f), new Color(.35f, .88f, .36f),
+        new Color(.2f, .85f, .95f), new Color(.35f, .52f, 1f), new Color(.72f, .42f, 1f), new Color(1f, .45f, .78f)
+    };
+    static readonly System.Collections.Generic.Dictionary<int, int> shotCount = new System.Collections.Generic.Dictionary<int, int>();
+    static Sprite ballSprite, shineSprite;
+    Color ballColor = Color.white;
+    public Color BallColor => ballColor;
+
+    void PaintBall(Transform shooter, int sortingLayerID, int sortingOrder)
+    {
+        int key = shooter != null ? shooter.GetInstanceID() : 0;
+        shotCount.TryGetValue(key, out int number);
+        shotCount[key] = number + 1;
+        ballColor = BallColors[number % BallColors.Length];
+        if (ballSprite == null)
+        {   // bola amb contorn fosc i un punt de llum, en píxel art
+            ballSprite = Ball(c => c == '#' ? new Color(.08f, .06f, .12f) : c == 'o' ? Color.white : c == 's' ? new Color(.72f, .72f, .72f) : Color.clear,
+                "..####..", ".#oooo#.", "#oooooo#", "#oooooo#", "#ooooos#", "#oooosS#", ".#osss#.", "..####..");
+            shineSprite = Ball(c => c == 'w' ? Color.white : Color.clear,
+                "........", "..ww....", ".ww.....", ".w......", "........", "........", "........", "........");
+        }
+        var body = GetComponent<SpriteRenderer>();
+        body.sprite = ballSprite; body.color = ballColor;
+        var shine = new GameObject("Llum").AddComponent<SpriteRenderer>();
+        shine.transform.SetParent(transform, false);
+        shine.sprite = shineSprite; shine.sortingLayerID = sortingLayerID; shine.sortingOrder = sortingOrder + 1;
+        var trail = gameObject.AddComponent<TrailRenderer>();
+        trail.time = .12f; trail.startWidth = transform.localScale.x * .75f; trail.endWidth = 0f; trail.minVertexDistance = .05f;
+        trail.sharedMaterial = body.sharedMaterial;
+        trail.sortingLayerID = sortingLayerID; trail.sortingOrder = sortingOrder - 1;
+        var start = ballColor; start.a = .65f; var end = ballColor; end.a = 0f;
+        trail.startColor = start; trail.endColor = end;
+    }
+
+    static Sprite Ball(System.Func<char, Color> ink, params string[] rows)
+    {
+        var tex = new Texture2D(rows[0].Length, rows.Length, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+        for (int y = 0; y < rows.Length; y++)
+            for (int x = 0; x < rows[y].Length; x++) tex.SetPixel(x, rows.Length - 1 - y, rows[y][x] == 'S' ? ink('s') : ink(rows[y][x]));
+        tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), Vector2.one * .5f, tex.width);
+    }
     private readonly System.Collections.Generic.List<EnemyHealth> alreadyHit = new System.Collections.Generic.List<EnemyHealth>();
 
     // ---- Boleta generada per codi, per a armes sense prefab ----
@@ -403,6 +522,7 @@ public class Projectile : MonoBehaviour
         Projectile p = go.GetComponent<Projectile>();
         if (p == null)
             p = go.AddComponent<Projectile>();
+        if (weapon.rainbowBalls) p.PaintBall(shooter, sortingLayerID, sortingOrder);
 
         p.Init(dir, weapon, shooter, endPoint);
         return p;

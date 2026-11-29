@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Bosc_Mur_0: 3144306480662722081
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

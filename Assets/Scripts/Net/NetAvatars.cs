@@ -32,6 +32,8 @@ public class NetAvatars : MonoBehaviour
                 avatars[pl.id] = av;
             }
             av.Refresh(pl, s.Room.phase != RoomPhase.InGame);
+            if (pl.bot && PvpMatch.Instance != null && PvpMatch.Instance.TryCountdownSpawn(pl.id, out var spawn))
+                av.SnapTo(spawn);
         }
         var drop = new List<int>();
         foreach (var kv in avatars) if (kv.Value == null || !keep.Contains(kv.Key)) drop.Add(kv.Key);
@@ -147,6 +149,12 @@ public class RemoteAvatar : MonoBehaviour
         }
     }
 
+    internal void SnapTo(Vector2 position)
+    {
+        target = new Vector3(position.x, position.y, transform.position.z);
+        transform.position = target;
+    }
+
     void Update()
     {
         if (NetCoop.GroupPaused) return;
@@ -154,7 +162,12 @@ public class RemoteAvatar : MonoBehaviour
         // Si ha saltat molt (portal, teletransport), apareix directament; si no, llisca suau
         if ((target - p).sqrMagnitude > 16f) transform.position = target;
         else transform.position = Vector3.Lerp(p, target, 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime));
-        UpdateHand();
+    }
+
+    // v1.7: l'arma després que el cos tinga la posició i la capa d'este fotograma (vegeu PlayerAttack)
+    void LateUpdate()
+    {
+        if (!NetCoop.GroupPaused) UpdateHand();
     }
 
     void UpdateHand()
@@ -183,7 +196,9 @@ public class RemoteAvatar : MonoBehaviour
         hand.sprite = weapon.icon;
         hand.flipY = dir.x < 0f;
         hand.sortingLayerID = body.sortingLayerID;
-        hand.sortingOrder = PlayerCosmetics.BodyOrder(transform.position.y) + (dir.y > 0.35f ? -1 : 2);
+        int bodyOrder = PlayerCosmetics.BodyOrder(transform.position.y);
+        body.sortingOrder = bodyOrder;
+        hand.sortingOrder = bodyOrder + (dir.y > 0.35f ? -2 : 2);
         hand.transform.position = transform.position + (Vector3)(dir * 0.45f + Vector2.down * 0.08f);
         hand.transform.rotation = Quaternion.Euler(0f, 0f, aim);
         float parent = Mathf.Max(0.01f, transform.lossyScale.x);

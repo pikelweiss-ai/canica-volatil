@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Aigua_fosca_0: 4385364978598678583
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

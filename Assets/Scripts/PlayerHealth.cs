@@ -47,6 +47,7 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(int damage, EnemyHealth contact = null)
     {
+        if (PvpMatch.Active) return; // v1.7: en PvP la vida (100) la porta l'amfitrió
         if (damage <= 0 || IsInvulnerable || currentHealth <= 0) return;
 
         if (RunAmulets.Defend(RunAmulets.Action.Glass))
@@ -156,12 +157,12 @@ public class PlayerHealth : MonoBehaviour
         StartCoroutine(nameof(Blink));
     }
 
-    public void RefreshAmuletHealth()
+    public void RefreshAmuletHealth(bool grantHearts = true)
     {
         if (baseMaxHealth <= 0) return;
         int previous = maxHealth;
         maxHealth = Mathf.Max(1, baseMaxHealth + RunAmulets.ExtraHealth);
-        if (currentHealth > 0) currentHealth = Mathf.Min(maxHealth, currentHealth + Mathf.Max(0, maxHealth - previous));
+        if (currentHealth > 0) currentHealth = Mathf.Min(maxHealth, currentHealth + (grantHearts ? Mathf.Max(0, maxHealth - previous) : 0));
         UpdateHealthUI();
     }
 

@@ -134,6 +134,12 @@ public static class TileNav
             if (!CircleFree(candidate, 0.12f)) break;
             safe = candidate;
         }
+        // v1.7: si queda pegat a una paret no es pot arreplegar (botí del boss). El centre de la casella sempre hi cap.
+        if (!CircleFree(safe, 0.3f))
+        {
+            Vector2 middle = Center(Cell(safe));
+            if (CircleFree(middle, 0.3f)) safe = new Vector3(middle.x, middle.y, safe.z);
+        }
         return safe;
     }
 

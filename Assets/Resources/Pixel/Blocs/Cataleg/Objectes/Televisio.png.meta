@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Televisio_0: -212516926099933847
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

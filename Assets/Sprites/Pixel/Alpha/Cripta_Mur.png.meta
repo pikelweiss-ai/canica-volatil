@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Cripta_Mur_0: 8882692762254801989
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

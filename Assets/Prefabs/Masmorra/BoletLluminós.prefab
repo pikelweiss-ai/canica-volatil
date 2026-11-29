@@ -148,6 +148,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   health: 2
+  meleeOrMineOnly: 0
   debrisColor: {r: 0.5, g: 1, b: 0.8, a: 1}
   explodes: 0
   explosionRadius: 1.7

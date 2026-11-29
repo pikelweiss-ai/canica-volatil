@@ -341,19 +341,25 @@ public static class DungeonBuilder
 
     static void BuildHealItems()
     {
-        void Item(string file, string name, int heal, ChestRarity rarity)
+        void Item(string file, string name, int heal, ChestRarity rarity, float speed = 1f, float seconds = 0f, int regen = 0, float delay = 0f)
         {
             HealItem i = LoadOrCreate<HealItem>(ItemDir + "/" + file + ".asset");
             i.itemName = name;
             i.icon = S("Items/" + file);
             i.healAmount = heal;
             i.rarity = rarity;
+            i.speedMultiplier = speed;
+            i.speedSeconds = seconds;
+            i.regenAmount = regen;
+            i.regenDelay = delay;
             EditorUtility.SetDirty(i);
         }
         Item("Poma", "Poma", 1, ChestRarity.Comu);
         Item("Bena", "Bena", 2, ChestRarity.Rar);
         Item("PocioVida", "Poció de vida", 3, ChestRarity.Epic);
         Item("Farmaciola", "Farmaciola", 5, ChestRarity.Llegendari);
+        Item("Lean", "Lean", 1, ChestRarity.Epic, 1.3f, 5f); // cura com una poma i dona velocitat
+        Item("BatutVerd", "Batut verd", 1, ChestRarity.PocComu, 1f, 0f, 1, 3f); // especial: 1 cor ara i 1 més als 3 s
     }
 
     static void BuildWeapons()

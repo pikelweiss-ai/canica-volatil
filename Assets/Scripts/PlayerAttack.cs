@@ -124,7 +124,6 @@ public partial class PlayerAttack : MonoBehaviour
         }
         sharedAttackCooldown = Mathf.Max(0f, sharedAttackCooldown - Time.deltaTime);
         UpdateAim();
-        UpdateHand();
 
         if (GameControls.Down(6) && !HealInventory.DropOnePressed)
             DropCurrentWeapon();
@@ -133,7 +132,7 @@ public partial class PlayerAttack : MonoBehaviour
             ? !GameControls.Blocked && MobileInput.Firing
             : ReadDesktopAttack(Input.GetMouseButtonDown(0), Input.GetMouseButton(0), Input.mousePosition,
                 GameControls.Key(4) == KeyCode.Mouse0 || GameControls.Key(4, 1) == KeyCode.Mouse0, GameControls.AttackHeld(true));
-        TickAttack(attackPressed);
+        TickAttack(attackPressed && !PvpMatch.Frozen);
         TickShieldEnergy(); // v1.4.1: recàrrega de l escut
         for (int i = 0; i < hotbarSlots.Length; i++)
         {
@@ -377,7 +376,7 @@ public partial class PlayerAttack : MonoBehaviour
             foreach (var hit in Physics2D.CircleCastAll(pos, projectileRadius, dir, remaining))
             {
                 var c = hit.collider;
-                if (c == null || !Projectile.CanHit(c, transform) || c.GetComponentInParent<EnemyHealth>() != null) continue;
+                if (c == null || !Projectile.CanHit(c, transform) || Projectile.Grazing(hit, pos, dir) || c.GetComponentInParent<EnemyHealth>() != null) continue;
                 wall = hit; found = true; break;
             }
             if (!found) { points.Add(pos + dir * remaining); break; }
@@ -492,6 +491,27 @@ public partial class PlayerAttack : MonoBehaviour
         }
     }
 
+    // Per a vendre-la a la màquina: l'arma de la mà (mai l'última que et queda)
+    public WeaponData SellableWeapon
+    {
+        get
+        {
+            if (hotbarSlots == null || CurrentWeapon == null) return null;
+            int carried = 0;
+            foreach (var w in hotbarSlots) if (w != null) carried++;
+            return carried > 1 ? CurrentWeapon : null;
+        }
+    }
+
+    public WeaponData TakeCurrentWeapon()
+    {
+        var weapon = SellableWeapon;
+        if (weapon == null) return null;
+        hotbarSlots[selectedSlot] = null; slotCooldown[selectedSlot] = 0f; conditions[selectedSlot] = default;
+        hotbarUI.Refresh(hotbarSlots, selectedSlot);
+        return weapon;
+    }
+
     // Per si en el futur vols recollir armes del terra
     public bool HasFreeSlot { get { if (hotbarSlots == null) return false; foreach (var w in hotbarSlots) if (w == null) return true; return false; } }
 
@@ -551,7 +571,8 @@ public partial class PlayerAttack : MonoBehaviour
     Vector2 ShotOrigin(WeaponData weapon)
     {
         Vector2 center = transform.position;
-        Vector2 muzzle = center + aimDirection * Mathf.Max(0f, MuzzleDistance(weapon) - 0.2f) + Vector2.down * 0.08f;
+        // Sobre la mateixa línia que l'aim (abans naixia 0,08 més avall i passava per davall d'on apuntaves)
+        Vector2 muzzle = center + aimDirection * Mathf.Max(0f, MuzzleDistance(weapon) - 0.2f);
         return Projectile.SafeMuzzle(center, muzzle, weapon.projectileSize * 0.5f, transform);
     }
 
@@ -689,6 +710,13 @@ public partial class PlayerAttack : MonoBehaviour
 
     // L'arma segueix el jugador i apunta cap al ratolí.
     // Quan apuntes cap a l'esquerra es gira en espill (si no, es veuria cap per avall).
+    // v1.7: bug de capes en apuntar i caminar cap amunt. L'arma es col·loca al final del fotograma,
+    // amb la mateixa posició i la mateixa capa que el cos (abans podia anar un pas per davant o per darrere).
+    void LateUpdate()
+    {
+        if (Time.timeScale != 0f) UpdateHand();
+    }
+
     void UpdateHand()
     {
         if (handSprite == null) return;
@@ -708,7 +736,10 @@ public partial class PlayerAttack : MonoBehaviour
         if (playerSprite != null)
         {
             handSprite.sortingLayerID = playerSprite.sortingLayerID;
-            handSprite.sortingOrder = PlayerCosmetics.BodyOrder(transform.position.y) + (aimDirection.y > 0.35f ? -1 : 2);
+            int bodyOrder = PlayerCosmetics.BodyOrder(transform.position.y);
+            playerSprite.sortingOrder = bodyOrder;
+            // Darrere: dos passos, perquè no empate amb l'ombra ni amb la línia d'apuntat. Davant: per damunt del barret.
+            handSprite.sortingOrder = bodyOrder + (aimDirection.y > 0.35f ? -2 : 2);
         }
 
         recoil = Mathf.MoveTowards(recoil, 0f, Time.deltaTime * 0.6f);
@@ -743,7 +774,7 @@ public partial class PlayerAttack : MonoBehaviour
     }
 
     // Online: en caure, totes les armes queden al terra al voltant (els companys les poden agafar)
-    public void DropAllOnDeath()
+    public void DropAllOnDeath(System.Predicate<WeaponData> keep = null)
     {
         for (int i = 0; i < hotbarSlots.Length; i++)
         {
@@ -751,6 +782,7 @@ public partial class PlayerAttack : MonoBehaviour
             float remaining = slotCooldown[i];
             slotCooldown[i] = 0f;
             if (weapon == null) continue;
+            if (keep != null && keep(weapon)) continue;
             hotbarSlots[i] = null;
             float a = (i / (float)hotbarSlots.Length) * Mathf.PI * 2f + Random.Range(-0.3f, 0.3f);
             Vector3 from = transform.position;

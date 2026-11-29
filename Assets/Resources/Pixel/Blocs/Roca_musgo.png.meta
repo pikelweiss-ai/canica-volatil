@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Roca_musgo_0: 7454129877432695000
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

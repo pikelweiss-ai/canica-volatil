@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Caixa_fusta_SE_0: -521418211275614673
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

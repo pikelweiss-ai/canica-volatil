@@ -18,7 +18,7 @@ MonoBehaviour:
   handScale: 0.75
   damage: 2
   closeDamageRange: 0
-  cooldown: 0.6
+  cooldown: 0.631579
   knockbackForce: 2.5
   projectilePrefab: {fileID: 0}
   projectileSprite: {fileID: 21300000, guid: 6a2fe5bf838e68a4fa921edff2b8f82e, type: 3}
@@ -55,6 +55,7 @@ MonoBehaviour:
   explosionDamage: 3
   pierce: 3
   wallBounces: 0
+  rainbowBalls: 0
   returns: 0
   homing: 0
   spinSpeed: 0

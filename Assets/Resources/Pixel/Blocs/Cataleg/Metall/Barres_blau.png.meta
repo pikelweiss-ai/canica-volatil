@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Barres_blau_0: 3513776221736008669
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

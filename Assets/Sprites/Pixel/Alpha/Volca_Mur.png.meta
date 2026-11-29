@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Volca_Mur_0: -7072944491643182470
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

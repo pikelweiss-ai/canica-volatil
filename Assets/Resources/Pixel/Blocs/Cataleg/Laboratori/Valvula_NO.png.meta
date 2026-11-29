@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Valvula_NO_0: -5926221622655871043
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

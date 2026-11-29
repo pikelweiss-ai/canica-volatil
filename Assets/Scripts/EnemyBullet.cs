@@ -82,6 +82,7 @@ public class EnemyBullet : MonoBehaviour
         if (TileNav.Ground != null && TileNav.IsBlocked(TileNav.Cell(transform.position), ignoreWater: true, overHazardousLiquid: overHazardousLiquid)) { Pop(); return; }
 
         if (NetCoop.AllyShieldBlocksLocal(transform.position, velocity)) { Pop(); return; }
+        if (TurretUnit.All.Count > 0 && TurretUnit.BlockEnemyBullet(transform.position, 0.12f * transform.localScale.x)) { Pop(); return; }
 
         foreach (Collider2D hit in Physics2D.OverlapCircleAll(transform.position, 0.12f * transform.localScale.x))
         {

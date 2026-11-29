@@ -96,7 +96,7 @@ public partial class PlayerAttack
         var go = new GameObject("Torreta");
         go.transform.position = SpotInFront(TurretDistance);
         turret = go.AddComponent<TurretUnit>();
-        turret.Setup(w, transform, Mathf.Max(3f, w.specialValue));
+        turret.Setup(w, transform);
         NetCoop.TurretPlaced(w, go.transform.position);
     }
 
@@ -295,18 +295,35 @@ public partial class PlayerAttack
 }
 
 // ---------------------------------------------------------------- Torreta
+// v1.7: ja no caduca. Té 5 cors, els enemics l'ataquen i només desapareix si la destrueixen
+// o si el seu amo en col·loca una altra. La vida la decidix l'amfitrió i la replica a tots.
 public class TurretUnit : MonoBehaviour
 {
+    public const int MaxHealth = 5;
+    const float HitProtection = 0.35f;   // una ràfega no li lleva els 5 cors de colp
+    const float ContactEvery = 1f;       // enemic pegat a la torreta: 1 cor per segon
+
+    static readonly List<TurretUnit> all = new List<TurretUnit>();
+    public static IReadOnlyList<TurretUnit> All => all;
+    static Sprite heartFull, heartEmpty;
+
     WeaponData weapon; Transform owner;
-    float life, nextShot;
+    float nextShot, protectedUntil, nextContact;
+    bool dead;
+    public int Health { get; private set; } = MaxHealth;
     public int VisualOwner { get; set; }
     SpriteRenderer body, light;
+    readonly SpriteRenderer[] hearts = new SpriteRenderer[MaxHealth];
 
     SpriteRenderer barrel;
 
-    public void Setup(WeaponData w, Transform ownerTransform, float seconds)
+    void OnEnable() { all.Add(this); }
+    void OnDisable() { all.Remove(this); }
+
+    public void Setup(WeaponData w, Transform ownerTransform)
     {
-        weapon = w; owner = ownerTransform; life = seconds;
+        weapon = w; owner = ownerTransform;
+        BuildHearts();
         if (w.specialSprite != null)
         {
             // Sprite propi: cúpula fixa i canó que gira cap a l'enemic
@@ -330,14 +347,90 @@ public class TurretUnit : MonoBehaviour
 
     public void Expire()
     {
+        if (dead) return;
+        dead = true;
+        all.Remove(this); // abans de Destroy: ningú l'ha de tornar a triar com a objectiu este fotograma
         Fx.Burst(transform.position, new Color(0.7f, 0.75f, 0.85f), 6, 2f);
         Destroy(gameObject);
     }
 
+    // Només l'amfitrió (o el joc en solitari) lleva cors
+    public void Hit()
+    {
+        if (dead || NetCoop.IsClient || Time.time < protectedUntil) return;
+        protectedUntil = Time.time + HitProtection;
+        SetHealth(Health - 1);
+        NetCoop.TurretHealthChanged(this);
+        if (Health <= 0) Expire();
+    }
+
+    public void SetHealth(int value)
+    {
+        value = Mathf.Clamp(value, 0, MaxHealth);
+        if (value < Health) Fx.Burst(transform.position, new Color(1f, 0.45f, 0.35f), 5, 2f);
+        Health = value;
+        for (int i = 0; i < hearts.Length; i++)
+            if (hearts[i] != null) hearts[i].sprite = i < Health ? heartFull : heartEmpty;
+    }
+
+    // Una bala enemiga que toca la torreta es trenca. Torna true si l'ha parada.
+    public static bool BlockEnemyBullet(Vector2 position, float radius)
+    {
+        for (int i = all.Count - 1; i >= 0; i--)
+        {
+            var turret = all[i];
+            if (turret == null || turret.dead) continue;
+            if (((Vector2)turret.transform.position - position).sqrMagnitude > (0.36f + radius) * (0.36f + radius)) continue;
+            turret.Hit();
+            return true;
+        }
+        return false;
+    }
+
+    void BuildHearts()
+    {
+        if (heartFull == null)
+        {
+            heartFull = Heart(new Color(0.92f, 0.22f, 0.27f), new Color(1f, 0.62f, 0.6f));
+            heartEmpty = Heart(new Color(0.24f, 0.2f, 0.24f), new Color(0.34f, 0.3f, 0.34f));
+        }
+        for (int i = 0; i < hearts.Length; i++)
+        {
+            var heart = Fx.MakeSprite("Cor de torreta", transform.position + new Vector3((i - 2) * 0.2f, 0.62f, 0f), heartFull, Color.white, "Player", 12);
+            heart.transform.SetParent(transform, true);
+            hearts[i] = heart;
+        }
+    }
+
+    static Sprite Heart(Color fill, Color shine)
+    {
+        string[] pixels = { ".##.##.", "#*o#oo#", "#ooooo#", ".#ooo#.", "..#o#..", "...#..." };
+        var tex = new Texture2D(7, 6) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+        for (int y = 0; y < 6; y++)
+            for (int x = 0; x < 7; x++)
+            {
+                char c = pixels[y][x];
+                tex.SetPixel(x, 5 - y, c == '#' ? new Color(0.12f, 0.06f, 0.08f) : c == 'o' ? fill : c == '*' ? shine : Color.clear);
+            }
+        tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, 7, 6), new Vector2(0.5f, 0.5f), 36f);
+    }
+
     void Update()
     {
-        life -= Time.deltaTime;
-        if (life <= 0f) { Expire(); return; }
+        if (dead || NetCoop.GroupPaused) return;
+        if (!NetCoop.IsClient && Time.time >= nextContact)
+        {
+            foreach (var c in Physics2D.OverlapCircleAll(transform.position, 0.6f))
+            {
+                var enemy = c.GetComponentInParent<EnemyHealth>();
+                if (enemy == null || enemy.IsDead || !enemy.CanBeTargeted || enemy.pvp != null) continue;
+                nextContact = Time.time + ContactEvery;
+                Hit();
+                if (dead) return;
+                break;
+            }
+        }
         if (Time.time < nextShot) return;
 
         EnemyHealth target = null; float best = 7f * 7f;

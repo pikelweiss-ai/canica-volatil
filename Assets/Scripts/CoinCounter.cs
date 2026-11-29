@@ -53,6 +53,13 @@ public class CoinCounter : MonoBehaviour
         return true;
     }
 
+    // v1.7: el que et paguen per vendre una cosa a la màquina (no suma al total per a cosmètics)
+    public static void Refund(int amount)
+    {
+        if (instance == null || amount <= 0) return;
+        instance.currentCoins += amount; RunState.Coins = instance.currentCoins; instance.UpdateText();
+    }
+
     public void AddCoin()
     {
         int value = RunAmulets.CoinValue();
@@ -67,6 +74,14 @@ public class CoinCounter : MonoBehaviour
     void UpdateText()
     {
         if (coinText != null) coinText.text = currentCoins.ToString();
+    }
+
+    // La bossa de PvP la porta l'amfitrió. El comptador només la mostra.
+    public void ShowPvpCoins(int value)
+    {
+        if (coinText == null) return;
+        string shown = value.ToString();
+        if (coinText.text != shown) coinText.text = shown;
     }
 }
 

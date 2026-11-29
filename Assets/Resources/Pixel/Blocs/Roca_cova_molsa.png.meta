@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Roca_cova_molsa_0: -4565602660980558880
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -279,6 +279,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHealth: 85
   currentHealth: 0
+  arenaPart: 0
   damageAudioSource: {fileID: 8290067222617758501}
   damageSounds:
   - {fileID: 8300000, guid: 0b910f8fc1e77254aa5e7809e54eb107, type: 3}
@@ -343,6 +344,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88d71e71d90cc344f830c5d83893123d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  arenaKind: 0
+  arenaPartPrefab: {fileID: 0}
+  arenaProp: {fileID: 0}
   bossName: Rei de Gel
   minionPrefab: {fileID: 2847130976800753693, guid: 6802641d1284673459d29ac18618585f, type: 3}
   timeBetweenAttacks: 1.4

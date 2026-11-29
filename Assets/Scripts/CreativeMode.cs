@@ -160,7 +160,7 @@ public class CreativeMode : MonoBehaviour
                 if (w != null) e.Add(new Entry { name = w.weaponName, info = RarityName(w.rarity) + " · " + w.damage + " de dany", icon = w.icon, tint = ItemGraphics.RarityColor(w.rarity), weapon = w });
         if (tab == Tab.Menjar)
             foreach (var hi in HealItem.All)
-                if (hi != null) e.Add(new Entry { name = hi.itemName, info = "+" + hi.healAmount + (hi.healAmount == 1 ? " cor" : " cors"), icon = hi.icon, tint = ItemGraphics.RarityColor(hi.rarity), heal = hi });
+                if (hi != null) e.Add(new Entry { name = hi.itemName, info = hi.IsMatcha ? "+2 cors en 3 s" : "+" + hi.healAmount + (hi.healAmount == 1 ? " cor" : " cors"), icon = hi.icon, tint = ItemGraphics.RarityColor(hi.rarity), heal = hi });
         if (tab == Tab.Enemics && catalog.enemies != null)
             foreach (var go in catalog.enemies)
             {

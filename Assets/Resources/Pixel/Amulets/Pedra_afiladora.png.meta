@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Pedra_afiladora_0: -1652366338254316731
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

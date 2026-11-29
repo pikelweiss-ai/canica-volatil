@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Lavabo_centre_0: 8523420424008102581
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

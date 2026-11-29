@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Cor_de_drago_0: 8502867488976579515
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Ferran_Bolas_1_0: -1751466202512514995
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

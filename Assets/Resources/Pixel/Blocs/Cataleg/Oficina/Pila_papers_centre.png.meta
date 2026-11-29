@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Pila_papers_centre_0: 806147726120749749
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

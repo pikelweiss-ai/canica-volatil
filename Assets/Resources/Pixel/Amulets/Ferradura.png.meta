@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Ferradura_0: 4844649976108203847
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

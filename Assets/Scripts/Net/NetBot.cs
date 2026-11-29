@@ -57,6 +57,12 @@ public partial class NetBot : MonoBehaviour
 
     void Start()
     {
+        if (role == "maps170") { StartCoroutine(Maps170()); StartCoroutine(Watchdog()); return; }
+        if ((role == "bots170" || role == "fix170")) { StartCoroutine(Bots170()); StartCoroutine(Watchdog()); return; }
+        if (role == "look170") { StartCoroutine(Look170()); StartCoroutine(Watchdog()); return; }
+        if (role == "masmorra170") { StartCoroutine(Masmorra170()); StartCoroutine(Watchdog()); return; }
+        if (role == "creator170") { StartCoroutine(Creator170()); StartCoroutine(Watchdog()); return; }
+        if (role.EndsWith("170")) { StartCoroutine(Run170()); StartCoroutine(Watchdog()); return; }
         StartCoroutine(role == "relaydisc162" ? RelayDisc162() : role == "ipclass161" ? IpClass161() : role == "share160" ? Share160() : role == "tile160" ? Tile160() : role == "editor160" ? Editor160() : role == "perf160" ? Perf160() : role == "mapdata160" ? MapData160() : role == "catalog160" ? Catalog160() : role == "almanac150" ? Almanac150() : role == "store150" ? Store150() : role == "amulets150" ? Amulets150() : role == "keys150" ? Keys150() : role == "bosses150" ? Bosses150() : role == "phase0" ? Phase0() : role == "audio140" ? Audio140() : role == "scenery" ? Scenery141() : role == "v141" ? V141() : role == "dungeon140" ? Dungeon140() : role == "solo" ? SoloCombat() : role == "menushot" ? MenuShots() : role == "weaponshots" ? WeaponShots() : role == "trails" ? TrailGallery() : role == "host" ? Host() : Join());
         StartCoroutine(Watchdog());
     }
@@ -66,7 +72,7 @@ public partial class NetBot : MonoBehaviour
     void Fail(string s) { if (failed) return; failed = true; Log("FAIL: " + s); Application.Quit(1); }
     void Pass() { Log("PASS"); Application.Quit(0); }
 
-    IEnumerator Watchdog() { yield return new WaitForSecondsRealtime(240); Fail("temps esgotat (240 s)"); }
+    IEnumerator Watchdog() { yield return new WaitForSecondsRealtime(role == "maps170" || role == "masmorra170" ? 420 : 240); Fail("temps esgotat"); }
 
     IEnumerator WaitFor(Func<bool> cond, float seconds, string what)
     {
@@ -1086,7 +1092,7 @@ public partial class NetBot : MonoBehaviour
                 var fixture = fixtures[i];
                 var hat = db.hats[i + 1];
                 Transform fitted = fixture.transform.Find("Barret");
-                if (fitted == null || (!hat.fullHelmet && fitted.localPosition.y <= 0f) ||
+                if (fitted == null || (!hat.fullHelmet && hat.fitSize == 0 && fitted.localPosition.y <= 0f) ||
                     (fixture.GetComponent<TrailRenderer>() == null && fixture.GetComponent<TrailParticleEmitter>() == null))
                 {
                     Fail("barret o rastre mal aplicat: " + db.skins[skin].name + " / " + hat.name);
@@ -1394,7 +1400,7 @@ public partial class NetBot : MonoBehaviour
     {
         var disc = NetCoop.Weapon("DiscCometa");
         var boomerang = NetCoop.Weapon("Bumerang");
-        if (disc == null || disc.returns || disc.wallBounces != 3 || boomerang == null || !boomerang.returns)
+        if (disc == null || disc.returns || disc.wallBounces != 4 || boomerang == null || !boomerang.returns) // v1.7: ara és el Rebotador
         {
             Fail("el Disc i el Bumerang no tenen el comportament esperat");
             yield break;
@@ -1413,14 +1419,14 @@ public partial class NetBot : MonoBehaviour
         var remaining = typeof(Projectile).GetField("wallBouncesLeft", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
         try
         {
-            for (int bounce = 1; bounce <= 3; bounce++)
+            for (int bounce = 1; bounce <= 4; bounce++)
             {
-                int expected = 3 - bounce;
+                int expected = 4 - bounce;
                 yield return WaitFor(() => shot != null && (int)remaining.GetValue(shot) == expected,
                     2, "rebot " + bounce + " del Disc de cometa");
                 if (failed) yield break;
             }
-            yield return WaitFor(() => shot == null, 2, "el Disc desapareix al quart impacte contra la paret");
+            yield return WaitFor(() => shot == null, 2, "la bola desapareix al cinqué impacte contra la paret");
         }
         finally
         {

@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Ancora_SO_0: -2146275168352227342
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

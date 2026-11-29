@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Lava_127_0: -8294409423112857488
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
