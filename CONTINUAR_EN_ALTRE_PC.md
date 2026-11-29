@@ -1,53 +1,96 @@
-# Continuar Canica Volàtil en un altre PC
+# Canica Volàtil · Alpha 1.7 · LLIG-ME PER A CONTINUAR EN UN ALTRE PC
 
-**Estat a les 19:50 del 29/11:** vareta teledirigida també contra rivals i vida pegada a la hotbar, programades (els scripts compilen, **sense provar en partida**). `productName` torna a ser «Canica Alpha». **Windows compilat i empaquetat** amb el pedaç. **Android i Linux s'estaven compilant** quan Ferran se'n va anar: el resultat està en `Builds\V170-final` d'este PC; no dones per fet que han acabat bé sense mirar-ho.
+Escrit el 29/11/2026 cap a les 19:55.
 
-Estat: **Alpha v1.7** (29/11/2026), branca `alpha/v1.7`, protocol online 35. Encara **no hi ha release ni etiqueta**, i `main` no s'ha tocat.
+## 0. Resum en 1 minut
+- **Què és:** joc 2D pixel art de caniques fet amb **Unity 6000.0.53f1** (projecte «Canica Alpha»). Té masmorra procedural, cooperatiu online, modes PvP, creador de mapes i personalització.
+- **Versió:** Alpha v1.7 (`1.7.0-alpha`), **protocol online 35**. Tots els jugadors necessiten la mateixa versió.
+- **Branca:** `alpha/v1.7` en `github.com/pikelweiss-ai/canica-volatil` (**repo públic**). Sense etiqueta, sense release i sense tocar `main`.
+- **Notes:** `github.com/pikelweiss-ai/memoria-claude` (privat), branca `main`.
+- **Windows:** compilat i empaquetat amb el pedaç de seguretat. **Android i Linux:** s'estaven compilant quan es va fer el ZIP, **no hi van dins**.
 
-## 1. Instal·lar
-- **Git** i **GitHub CLI** (`gh auth login` amb el teu compte; ho has de fer tu).
-- **Unity Hub** amb sessió iniciada i llicència personal, i l'editor **6000.0.53f1** amb els mòduls **Windows**, **Linux Build Support (Mono)** i **Android Build Support** (SDK, NDK i OpenJDK).
-- **Node.js** (eines de `Tools/`). Per a regenerar els dibuixos de les skins, també ffmpeg.
-- **Obsidian** per a les notes.
+## 1. Què hi ha dins del ZIP `CanicaVolatil-1.7-per-a-emportar.zip`
+| Fitxer | Què és |
+|---|---|
+| `LLEGIR-PRIMER.md` | Esta guia. |
+| `codi.zip` | Tot el projecte d'Unity (Assets, Packages, ProjectSettings, Tools, Docs), tal com està al git. **Sense** `Library`, `Builds` ni historial de git. |
+| `notes-obsidian.zip` | El vault d'Obsidian. **Notes personals: no compartisques l'enllaç del Drive.** |
+| `CanicaVolatil-Alpha-v1.7-Windows-x86_64.zip` | El joc per a Windows, llest per a jugar o passar a Carles. |
 
-## 2. Baixar
-**Millor amb Git** (així pots tornar a pujar canvis). Si vas amb el ZIP `CanicaVolatil-1.7-per-a-emportar.zip`, extrau-lo: `codi.zip` és el projecte (sense `.git`) i `notes-obsidian.zip` el vault. El ZIP servix per a obrir i compilar, però per a continuar amb historial fes el `clone`.
+**No hi va:** el progrés del joc (monedes, skins, opcions), els mapes que has creat (`%USERPROFILE%\AppData\LocalLow\DefaultCompany\Canica Alpha\Mapes`; copia'ls a mà si els vols), la memòria de Claude, l'eina del pedaç de seguretat, cap clau de signatura, i les compilacions d'Android i Linux.
 
+## 2. Només jugar
+Extrau `CanicaVolatil-Alpha-v1.7-Windows-x86_64.zip` en una carpeta nova i obri `CanicaAlphaReview.exe`. Per a jugar junts: JUGAR > ONLINE; un crea la sala i l'altre entra amb el codi.
+
+## 3. Continuar desenvolupant
+
+### 3.1 Instal·lar
+- **Git** i **GitHub CLI**. Inicia sessió tu amb `gh auth login`.
+- **Unity Hub** amb sessió iniciada i llicència personal, i l'editor **6000.0.53f1** amb els mòduls **Windows**, **Linux Build Support (Mono)** i **Android Build Support** (SDK, NDK, OpenJDK).
+- **Node.js** (eines de `Tools/`). Per a regenerar els dibuixos de les skins, també ffmpeg (les rutes d'eixes eines són les d'este PC i s'han de canviar).
+- **Obsidian**.
+
+### 3.2 Baixar (opció bona: Git)
 ```powershell
 git clone --branch alpha/v1.7 https://github.com/pikelweiss-ai/canica-volatil.git "Canica Alpha"
 ```
 ```powershell
 gh repo clone pikelweiss-ai/memoria-claude "$env:USERPROFILE\memoria-claude"
 ```
-Obri la carpeta del joc des d'Unity Hub (**Add → Add project from disk**). La primera vegada tarda: Unity ha de crear `Library`. Obri `memoria-claude` com a vault d'Obsidian.
+**Sense Internet (només amb el ZIP):** extrau `codi.zip` en una carpeta nova «Canica Alpha» i `notes-obsidian.zip` en `memoria-claude`. Podràs obrir i compilar, però sense historial: no treballes així si després has de pujar canvis; fes el `clone`.
 
-## 3. Compilar
-Amb Unity tancat, des de la carpeta del joc:
+### 3.3 Obrir
+Unity Hub → **Add → Add project from disk** → carpeta «Canica Alpha». La primera vegada tarda molt perquè crea `Library`. En Obsidian, obri la carpeta `memoria-claude` com a vault. Usa sempre este projecte, mai «Canica 1».
+
+### 3.4 Si treballes amb Claude o un altre assistent
+Digues-li: **«Llig CONTINUAR_EN_ALTRE_PC.md, TRASPAS_CODEX_V170.md (apartat 0) i PILOT_V170.md abans de tocar res.»**
+
+### 3.5 Compilar
+Amb Unity tancat, des de la carpeta del joc (canvia `Windows` per `Android` o `Linux`; fes Android abans que Linux, perquè Linux deixa el projecte en mode PC):
 ```powershell
 .\Tools\Build\build-alpha.ps1 -Target Windows -BuildRoot Builds\V170
 ```
-Per a les altres versions, canvia `Windows` per `Android` i després `Linux` (en eixe orde: Linux deixa el projecte en mode PC).
-
-- Comprovació ràpida dels scripts, després d'haver obert el projecte una vegada (Git Bash): `bash Tools/V170/check.sh`.
+En este PC: Windows va tardar 4 minuts. **Canviar a Android va tardar molt més de 20 minuts**; compta-ho.
+- Comprovació ràpida dels scripts (Git Bash, després d'obrir el projecte una vegada): `bash Tools/V170/check.sh`.
 - Proves amb bots: `Tools\V170\test-bots.ps1 -Exe <exe> -Out <carpeta> -Role masmorra170 -Cases @('solo:0')`.
-- ⚠️ **Les proves amb bots escriuen en les preferències del joc** (`HKCU\Software\DefaultCompany\Canica Alpha`). Abans, exporta la clau, o canvia temporalment `productName` per a provar en un perfil a banda. No ho deixes canviat en una versió per a publicar.
+- ⚠️ **Les proves escriuen en les preferències del joc** (`HKCU\Software\DefaultCompany\Canica Alpha`). Exporta la clau abans, o prova amb un `productName` distint i torna'l a «Canica Alpha» abans de repartir res.
 
-## 4. Abans de repartir un paquet
-- **Pedaç de seguretat d'Unity (CVE-2025-59489)** en Windows i Android, amb *Unity Application Patcher* (es baixa de security-patches.unity.com; no està al repo). Linux no en necessita.
+### 3.6 Abans de repartir
+- **Pedaç CVE-2025-59489** en Windows i Android amb *Unity Application Patcher* (de security-patches.unity.com). Linux no en necessita.
   - Windows: `UnityApplicationPatcherCLI.exe -windows -unityPlayerLibrary <UnityPlayer.dll>`
   - Android: `UnityApplicationPatcherCLI.exe -android -applicationPath <apk> -versionCode 0`
-- L'APK se signa amb la **clau de depuració de cada PC**. Un APK compilat en l'altre PC pot no instal·lar-se damunt d'un d'este: caldrà desinstal·lar l'anterior (es perd el progrés del mòbil). No puges cap clau al repo.
-- Els paquets d'este PC estan en `Builds\V170-final\Paquets` i **no estan al git**.
+- L'APK se signa amb la clau de depuració de cada PC: el compilat en l'altre PC pot no instal·lar-se damunt d'un d'este (caldria desinstal·lar i es perdria el progrés del mòbil).
 
-## 5. On està la informació
-- [PILOT_V170.md](PILOT_V170.md): què porta la 1.7 i què s'ha provat.
-- [TRASPAS_CODEX_V170.md](TRASPAS_CODEX_V170.md): detalls tècnics; l'apartat 0 mana.
-- [Docs/ROADMAP.md](Docs/ROADMAP.md) i `Docs/Consell/`.
-- Vault: «Canica Volàtil - Alpha 1.7.md».
+### 3.7 Guardar la faena
+`git add` només dels teus canvis, `git commit` i `git push`. Unity canvia molts fitxers sol en compilar: mira `git status` abans. En el vault: `git pull --rebase` abans, i `commit` + `push` després.
 
-## 6. Pendent
-- Provar la 1.7 final: vareta teledirigida al PvP (també vista des del rival), la vida damunt de la hotbar, i repetir la regressió i l'online amb protocol 35.
-- Provar Android en un mòbil i Linux en un Mint o Ubuntu.
-- Propostes del consell en `Docs/Consell/2026-11-29-interficie`.
-- Abans de la release: confirmar que es poden usar el vídeo del menú i els dibuixos trets del vídeo (el repositori és **públic**).
-- Publicar: etiqueta i `gh release create`, només quan Ferran ho demane.
+## 4. Com està el joc
+
+### Què porta la 1.7
+- **PvP:** battle royale, destruir el nexe i atrapa la bandera, 10 mapes per mode, bots, botigues, 100 de vida. Barra dels rivals davall de la canica. La teua vida es pot col·locar en 6 llocs (AJUSTOS → INTERFÍCIE). Potenciadors actius amb icona i barra de temps.
+- **Masmorra:** clau del boss dins d'un cofre (flota), emboscades que tanquen les portes, amulets que es poden tirar; Matcha i Lean només al PvP; ombres que no cauen al buit.
+- **Vareta màgica:** persegueix enemics i, al PvP, els rivals que veu (no els amagats; els bots no tenen eixa persecució).
+- **Cosmètics:** barrets, esteles i caniques noves, amb preu; skins secretes (com s'aconseguixen: `PILOT_V170.md`), una d'elles animada i compatible amb tots els barrets.
+- Creador de mapes refet, menú nou amb vídeo, castellà, anglés i hebreu (en proves).
+
+### Què està provat
+- **En Windows, amb bots, sobre compilacions anteriors del mateix dia:** masmorra nova, 30 mapes, Creador, online de clau i amulets amb dos jocs en un PC (protocol 34), i després barres, icona de velocitat, skin amb barret i estela i preus (protocol 35).
+- Dos partides PvP van fallar una vegada i van passar les repeticions; **causa desconeguda**. La prova `solo` és inestable.
+- **Sense provar en partida:** la vareta contra jugadors i la vida pegada a la hotbar (només es va comprovar que compilen). Al Windows final no s'ha passat cap prova.
+- **No provat:** Linux, mòbil, partides amb persones, Internet entre dues cases, Batoi.
+
+## 5. Pendent
+1. **Bug:** alguns enemics ixen més grans que altres.
+2. **Canviar la textura del tronc.**
+3. Provar la vareta al PvP (també des del rival) i la vida damunt de la hotbar.
+4. Repetir la regressió i l'online amb protocol 35.
+5. Compilar i provar Android i Linux.
+6. Propostes del consell: `Docs/Consell/2026-11-29-interficie/SINTESI.md`.
+7. Abans de fer la release: confirmar que es poden usar el vídeo del menú i els dibuixos trets d'un vídeo (el repo és públic).
+8. Etiqueta i release de GitHub, només quan Ferran ho demane.
+
+## 6. Més informació
+`PILOT_V170.md` (què porta i proves) · `TRASPAS_CODEX_V170.md` (detalls tècnics; mana l'apartat 0) · `Docs/ROADMAP.md` · `Docs/PENDENTS_APUNTATS.md` · `RELEASE_NOTES.md` · al vault, «Canica Volàtil - Alpha 1.7.md».
+
+## 7. El que es queda en el PC de casa de la mare
+`C:\Users\Usuario\Documents\Unity\Canica Alpha\Builds`: les compilacions i paquets (`V170-final`), el ZIP pilot antic i còpies de seguretat. El worktree de treball és `Builds\V162V2-worktree`. `Builds\SecurityPatch` té l'eina del pedaç.
