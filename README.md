@@ -1,20 +1,20 @@
 # Canica Volàtil
 
-**Última publicació:** Alpha v1.6.0, protocol **24** ([release](https://github.com/pikelweiss-ai/canica-volatil/releases/tag/v1.6.0-alpha)). Afig el **mode Creador de mapes** (només a PC); els mapes en online es reserven per a la v1.7. De moment hi ha el paquet de **Windows**; **Linux i Android s'afegiran a la mateixa release**. Tots els participants han d'usar una compilació amb el mateix protocol. La [v1.5.0](https://github.com/pikelweiss-ai/canica-volatil/releases/tag/v1.5.0-alpha) continua disponible.
+**Última publicació:** Alpha v1.7.0, protocol **35** ([release](https://github.com/pikelweiss-ai/canica-volatil/releases/tag/v1.7.0-alpha)), per a Windows, Linux i Android. Porta els **modes PvP**, el Creador de mapes refet i cosmètics nous. Tots els participants han d'usar la mateixa versió.
 
 Joc 2D de caniques, combat i masmorres fet amb Unity. Explora huit ambients, combina armes i juga en solitari o en cooperatiu **per Internet sense escriure cap IP**.
 
 ## Descarregar i jugar
 
-[**Descarregar Alpha v1.4.2**](https://github.com/pikelweiss-ai/canica-volatil/releases/tag/v1.4.2-alpha)
+[**Descarregar Alpha v1.7.0**](https://github.com/pikelweiss-ai/canica-volatil/releases/tag/v1.7.0-alpha)
 
 | Sistema | Paquet | Com començar |
 |---|---|---|
-| Windows x86_64 | [ZIP](https://github.com/pikelweiss-ai/canica-volatil/releases/download/v1.4.2-alpha/CanicaVolatil-Alpha-v1.4.2-Windows-x86_64.zip) | Extraure tota la carpeta i obrir `CanicaVolatil.exe`. |
-| Ubuntu / Linux x86_64 | [TAR.GZ](https://github.com/pikelweiss-ai/canica-volatil/releases/download/v1.4.2-alpha/CanicaVolatil-Alpha-v1.4.2-Ubuntu-Linux-x86_64.tar.gz) | Extraure i executar `./Jugar.sh`; alternativa: `bash Jugar.sh`. |
-| Android 8+ ARM64/ARMv7 | [APK](https://github.com/pikelweiss-ai/canica-volatil/releases/download/v1.4.2-alpha/CanicaVolatil-Alpha-v1.4.2-Android.apk) | Instal·lar l'APK i jugar en horitzontal amb dos joysticks. |
+| Windows x86_64 | [ZIP](https://github.com/pikelweiss-ai/canica-volatil/releases/download/v1.7.0-alpha/CanicaVolatil-Alpha-v1.7.0-Windows-x86_64.zip) | Extraure tota la carpeta i obrir `CanicaAlphaReview.exe`. |
+| Ubuntu / Linux x86_64 | [TAR.GZ](https://github.com/pikelweiss-ai/canica-volatil/releases/download/v1.7.0-alpha/CanicaVolatil-Alpha-v1.7.0-Linux-x86_64.tar.gz) | Extraure i executar `bash Jugar.sh`. |
+| Android 8+ ARM64/ARMv7 | [APK](https://github.com/pikelweiss-ai/canica-volatil/releases/download/v1.7.0-alpha/CanicaVolatil-Alpha-v1.7.0-Android.apk) | Instal·lar l'APK i jugar en horitzontal amb dos joysticks. |
 
-No cal instal·lar Unity. Mantín l'executable de PC amb les seues carpetes i biblioteques. La publicació inclou [les sumes SHA256](https://github.com/pikelweiss-ai/canica-volatil/releases/download/v1.4.2-alpha/SHA256SUMS.txt). Els paquets «Source code» contenen el projecte Unity.
+No cal instal·lar Unity. Mantín l'executable de PC amb les seues carpetes i biblioteques. La publicació inclou [les sumes SHA256](https://github.com/pikelweiss-ai/canica-volatil/releases/download/v1.7.0-alpha/SHA256SUMS.txt). Els paquets «Source code» contenen el projecte Unity.
 
 ## Jugar amb amics (sense IP)
 
@@ -28,6 +28,8 @@ Per a jugar a la mateixa wifi amb menys retard, hi ha la pestanya **XARXA LOCAL*
 
 ## Què inclou
 
+- **Modes PvP:** battle royale, destruir el nexe i atrapa la bandera, amb 10 mapes per mode, bots i botigues.
+- **Creador de mapes** (només a PC), castellà, anglés i hebreu (en proves, només una part dels textos).
 - Masmorres procedurals, huit ambients, enemics, onades, bosses més durs a cada planta, sala d'elit i cambra de ressonància.
 - Sales amb formes noves, rutes alternatives, emboscades, arenes de tres onades i sales secretes. Sis enemics nous i portes que s'animen en acostar-t'hi.
 - 29 armes, rareses, armes cos a cos, dash i projectils de retorn. L'historial s'obri amb el botó **Novetats**.
@@ -49,12 +51,13 @@ Tres barres o Esc: menú de partida. F11: pantalla completa. Nom i cosmètics en
 
 És una **Alpha**, amb contingut i equilibri en desenvolupament.
 
-- **Compilació:** Windows, Linux i Android compilen sense errors i comparteixen protocol, codi i catàlegs.
+- **Compilació (v1.7.0):** Windows, Linux i Android compilen sense errors i comparteixen protocol, codi i catàlegs.
+- **Sense provar en la v1.7.0:** Linux i Android en aparells reals, la vareta contra jugadors, la vida damunt de la hotbar i partides amb persones. Les proves amb bots es van passar en Windows sobre compilacions anteriors a la publicada.
 - **Proves de la candidata v1.5.0:** bots de Windows superats, manifests de les tres plataformes coincidents i 6/6 online amb directori de prova local i túnel real. [Resultat amb el directori públic](ONLINE.md).
 - **Proves automàtiques de la v1.4.0:** el menú, una masmorra sencera i el bot individual complet han passat en Windows. La passada online amb client mòbil simulat ha donat **6/6**. [Historial de proves](ONLINE.md)
 - **Prova real en una versió anterior:** Ferran i un amic han jugat per Internet des de dues cases diferents, sense escriure cap IP.
 
-**Pendent:** millorar la connexió (el túnel gratuït afig retard) i executar el binari en Ubuntu/Mint. Sense migració d'amfitrió: si ix, es tanca la sala. [Notes de la release](RELEASE_NOTES.md).
+**Pendent:** millorar la connexió (el túnel gratuït afig retard) i provar el joc en Ubuntu/Mint i en mòbil. Sense migració d'amfitrió: si ix, es tanca la sala. [Notes de la release](RELEASE_NOTES.md).
 
 ## Desenvolupament
 

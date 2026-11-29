@@ -1,15 +1,36 @@
-# Alpha v1.7 · candidata (29/11/2026)
+# Alpha v1.7.0 · publicada
+
+Paquets disponibles per a **Windows x86_64**, **Ubuntu/Linux x86_64** i **Android 8+**.
 
 Protocol online **35**: tots els jugadors necessiten esta versió.
 
+### Novetats
 - **Modes PvP:** battle royale, destruir el nexe i atrapa la bandera, amb bots, botigues i 10 mapes per mode.
 - **La teua vida al PvP** es pot col·locar en sis llocs. Els potenciadors actius ixen amb la icona i una barra de temps.
 - **Vareta màgica:** persegueix els enemics i, al PvP, els rivals que veu (no els amagats als matolls).
 - **Masmorra:** la clau del boss està dins d'un cofre, les emboscades tanquen les portes i els amulets es poden tirar. El Matcha i el Lean són només del PvP.
 - **Cosmètics:** barrets, esteles i caniques noves. Hi ha skins secretes.
-- Creador de mapes refet, menú i icona nous, i castellà, anglés i hebreu (en proves).
+- Creador de mapes refet, menú i icona nous, i castellà, anglés i hebreu (en proves, només una part dels textos).
 
-**Verificació:** les proves amb bots es van passar en Windows sobre compilacions anteriors del mateix dia. **Els últims canvis (vareta al PvP i vida damunt de la hotbar) només estan compilats, sense provar en partida.** Linux i Android no s'han executat en cap dispositiu.
+### Descàrregues
+| Sistema | Fitxer | Com s'obri |
+|---|---|---|
+| Windows | `...Windows-x86_64.zip` | Extraure-ho tot i obrir `CanicaAlphaReview.exe` |
+| Ubuntu / Linux | `...Linux-x86_64.tar.gz` | Extraure-ho i executar `bash Jugar.sh` |
+| Android 8+ (ARM64/ARMv7) | `...Android.apk` | Instal·lar l'APK |
+
+L'APK està signat amb una clau de depuració. Si no s'instal·la damunt d'una versió anterior, cal desinstal·lar-la primer, i **es perd el progrés del mòbil**.
+
+### Verificació
+- Windows, Linux i Android han compilat amb Unity 6000.0.53f1. El manifest de compatibilitat coincideix en les tres: protocol 35, el mateix codi compartit, 29 armes i 6 cures.
+- Pegat de seguretat CVE-2025-59489 aplicat a Windows i Android. L'APK té firmes v2 i v3 vàlides i està alineat.
+- Les proves amb bots es van passar en Windows sobre compilacions anteriors del mateix dia. Sobre els paquets publicats no s'han repetit.
+
+### Límits coneguts
+- La vareta contra jugadors i la vida damunt de la hotbar estan sense provar en partida.
+- Linux i Android no s'han executat en cap dispositiu.
+- No s'ha provat amb persones, per Internet entre dues cases ni a Batoi.
+- Alguns enemics ixen més grans que altres.
 
 # Alpha v1.6.2 V3 · candidata (26/11/2026)
 
