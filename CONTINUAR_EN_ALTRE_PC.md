@@ -1,5 +1,7 @@
 # Continuar Canica Volàtil en un altre PC
 
+**Estat a les 19:50 del 29/11:** vareta teledirigida també contra rivals i vida pegada a la hotbar, programades (els scripts compilen, **sense provar en partida**). `productName` torna a ser «Canica Alpha». **Windows compilat i empaquetat** amb el pedaç. **Android i Linux s'estaven compilant** quan Ferran se'n va anar: el resultat està en `Builds\V170-final` d'este PC; no dones per fet que han acabat bé sense mirar-ho.
+
 Estat: **Alpha v1.7** (29/11/2026), branca `alpha/v1.7`, protocol online 35. Encara **no hi ha release ni etiqueta**, i `main` no s'ha tocat.
 
 ## 1. Instal·lar
@@ -9,6 +11,8 @@ Estat: **Alpha v1.7** (29/11/2026), branca `alpha/v1.7`, protocol online 35. Enc
 - **Obsidian** per a les notes.
 
 ## 2. Baixar
+**Millor amb Git** (així pots tornar a pujar canvis). Si vas amb el ZIP `CanicaVolatil-1.7-per-a-emportar.zip`, extrau-lo: `codi.zip` és el projecte (sense `.git`) i `notes-obsidian.zip` el vault. El ZIP servix per a obrir i compilar, però per a continuar amb historial fes el `clone`.
+
 ```powershell
 git clone --branch alpha/v1.7 https://github.com/pikelweiss-ai/canica-volatil.git "Canica Alpha"
 ```

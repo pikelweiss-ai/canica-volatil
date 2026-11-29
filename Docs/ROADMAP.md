@@ -46,6 +46,11 @@ Decisions D1–D10 resoltes per Ferran el 2026-11-22 amb les propostes per defec
 - **Mode 1v1.** Es trien les **armes** de la partida; qui **no és l'amfitrió** pot **suggerir** les que vol (l'amfitrió decidix).
 - Amb **mapes** propis del mode (triables com als altres modes PvP) «i el que siga»: cal concretar-ho amb Ferran (rondes, marcador, cures, amulets, si es pot jugar contra un bot).
 
+## Pendent després de la 1.7
+- Bug: alguns enemics ixen més grans que altres.
+- Canviar la textura del tronc.
+- Provar en partida la vareta al PvP i la vida damunt de la hotbar; Android i Linux en aparells reals.
+
 ## v1.7 · pilot en marxa (29/11/2026, sense commit ni release) · [Traspàs](../TRASPAS_CODEX_V170.md) · [Pilot](../PILOT_V170.md)
 - Vesprada: 10 mapes per mode, clau dins de cofre, emboscades que tanquen, amulets tirables, Matcha i Lean només a PvP, vareta teledirigida a la masmorra, skins secretes (Capvespre i Seme Inxo) amb avís d'assoliment. Protocol 34. Compilat i provat amb bots a Windows (també online en un sol PC). Pendent: compilar com a **Alpha v1.7 oficial** quan Ferran ho diga (Windows, Linux i Android), i publicar. 29/11 nit, programat sense compilar: barres de vida, efectes amb icona, Seme Inxo amb barrets, preus i protocol 35.
 - Fet (vegeu el traspàs per a què està provat): modes PvP (battle royale, nexe, bandera) amb 15 mapes, bots, cures, amulets, monedes i botigues; entrada tardana; Creador refet; Rebotador; cures Lean i Batut verd.

@@ -20,6 +20,8 @@ Claude passa el treball a Codex. Llig açò sencer abans de tocar res. El que ve
 - ⚠️ No uses `rm` sobre rutes dubtoses i parteix els scripts llargs en fitxers: les ordres molt llargues arriben tallades.
 - Proves: les preferències d'abans i després són a `Builds\V170-vesprada\copia-preferencies` (personals, no pujar). Única diferència: `store150` va deixar l'estela Espurnes com a «teua».
 
+> **Estat a les 19:50 del 29/11:** vareta teledirigida també contra rivals i vida pegada a la hotbar, programades (els scripts compilen, **sense provar en partida**). `productName` torna a ser «Canica Alpha». **Windows compilat i empaquetat** amb el pedaç. **Android i Linux s'estaven compilant** quan Ferran se'n va anar: el resultat està en `Builds\V170-final` d'este PC; no dones per fet que han acabat bé sense mirar-ho. Guia: [CONTINUAR_EN_ALTRE_PC.md](CONTINUAR_EN_ALTRE_PC.md). Esta nota mana sobre els punts anteriors de l'apartat 0 (el nom del producte ja està arreglat; el codi està pujat a `origin/alpha/v1.7`).
+
 ## 1. On és
 | | |
 |---|---|
