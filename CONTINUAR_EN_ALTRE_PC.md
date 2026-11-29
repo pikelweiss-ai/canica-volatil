@@ -7,7 +7,7 @@ Escrit el 29/11/2026 cap a les 19:55.
 - **Versió:** Alpha v1.7 (`1.7.0-alpha`), **protocol online 35**. Tots els jugadors necessiten la mateixa versió.
 - **Branca:** `alpha/v1.7` en `github.com/pikelweiss-ai/canica-volatil` (**repo públic**). Sense etiqueta, sense release i sense tocar `main`.
 - **Notes:** `github.com/pikelweiss-ai/memoria-claude` (privat), branca `main`.
-- **Windows:** compilat i empaquetat amb el pedaç de seguretat. **Android i Linux:** s'estaven compilant quan es va fer el ZIP, **no hi van dins**.
+- **Windows:** compilat i empaquetat amb el pedaç de seguretat; també pujat a GitHub en una **release en esborrany** «Alpha v1.7» (sense publicar). **Android i Linux:** Ferran va parar la compilació a les 20:0x; **s'han de compilar a l'altre PC** (§3.5) i afegir-los a l'esborrany amb `gh release upload v1.7.0-alpha <fitxers> --repo pikelweiss-ai/canica-volatil`.
 
 ## 1. Què hi ha dins del ZIP `CanicaVolatil-1.7-per-a-emportar.zip`
 | Fitxer | Què és |
@@ -84,7 +84,7 @@ En este PC: Windows va tardar 4 minuts. **Canviar a Android va tardar molt més 
 2. **Canviar la textura del tronc.**
 3. Provar la vareta al PvP (també des del rival) i la vida damunt de la hotbar.
 4. Repetir la regressió i l'online amb protocol 35.
-5. Compilar i provar Android i Linux.
+5. Compilar, pedaçar, afegir a l'esborrany i provar Android i Linux. Generar `SHA256SUMS.txt` amb les tres.
 6. Propostes del consell: `Docs/Consell/2026-11-29-interficie/SINTESI.md`.
 7. Abans de fer la release: confirmar que es poden usar el vídeo del menú i els dibuixos trets d'un vídeo (el repo és públic).
 8. Etiqueta i release de GitHub, només quan Ferran ho demane.
