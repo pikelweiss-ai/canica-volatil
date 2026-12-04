@@ -61,6 +61,7 @@ public partial class NetBot : MonoBehaviour
     void Start()
     {
         if (role == "maps170") { StartCoroutine(Maps170()); StartCoroutine(Watchdog()); return; }
+        if (role == "mapsduel172") { StartCoroutine(MapsDuel172()); StartCoroutine(Watchdog()); return; }
         if ((role == "bots170" || role == "fix170")) { StartCoroutine(Bots170()); StartCoroutine(Watchdog()); return; }
         if (role == "look170") { StartCoroutine(Look170()); StartCoroutine(Watchdog()); return; }
         if (role == "masmorra170") { StartCoroutine(Masmorra170()); StartCoroutine(Watchdog()); return; }
@@ -75,7 +76,7 @@ public partial class NetBot : MonoBehaviour
     void Fail(string s) { if (failed) return; failed = true; Log("FAIL: " + s); Application.Quit(1); }
     void Pass() { Log("PASS"); Application.Quit(0); }
 
-    IEnumerator Watchdog() { yield return new WaitForSecondsRealtime(role == "maps170" || role == "masmorra170" ? 420 : 240); Fail("temps esgotat"); }
+    IEnumerator Watchdog() { yield return new WaitForSecondsRealtime(role == "maps170" || role == "masmorra170" || role == "mapsduel172" ? 420 : 240); Fail("temps esgotat"); }
 
     IEnumerator WaitFor(Func<bool> cond, float seconds, string what)
     {
