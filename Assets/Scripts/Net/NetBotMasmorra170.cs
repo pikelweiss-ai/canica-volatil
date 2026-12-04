@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Collections;
 using System.Linq;
 using System.Reflection;
@@ -50,6 +51,7 @@ public partial class NetBot
     {
         // ---------- 1. Moltes masmorres generades: clau, emboscades, botigues i ombres ----------
         int keys = 0, ambushes = 0, shopHeals = 0, shadows = 0, ambushSeed = 0, ambushFloor = 0;
+        var bossOrder = new Dictionary<int, List<string>>(); // v1.7.1: els bosses d'una mateixa partida no es repetixen
         for (int seed = 1; seed <= 6 && !failed; seed++)
             for (int floor = 1; floor <= 6 && !failed; floor++)
             {
@@ -57,6 +59,8 @@ public partial class NetBot
                 if (failed) yield break;
                 var g = DungeonGenerator.Instance;
                 string where = " (llavor " + seed * 31 + ", pis " + floor + ")";
+                if (!bossOrder.TryGetValue(seed, out var seen)) bossOrder[seed] = seen = new List<string>();
+                seen.Add(g.SelectedBoss != null ? g.SelectedBoss.name : "cap");
                 if (g.BossKeyLocked)
                 {
                     if (!g.BossKeyInChest || g.BossKeyChest == null) { Fail("la clau no està dins d'un cofre" + where); yield break; }
@@ -97,6 +101,9 @@ public partial class NetBot
             }
         if (keys == 0 || ambushes == 0 || shopHeals == 0) { Fail("mostra massa curta: " + keys + " claus, " + ambushes + " emboscades, " + shopHeals + " cures de botiga"); yield break; }
         Ok("36 pisos: " + keys + " claus dins de cofre, " + ambushes + " emboscades amb un cofre, " + shopHeals + " cures de botiga sense Matcha ni Lean, " + shadows + " ombres i cap al buit");
+        foreach (var entry in bossOrder)
+            if (entry.Value.Distinct().Count() != entry.Value.Count) { Fail("bosses repetits als pisos 1-6 amb la llavor " + entry.Key * 31 + ": " + string.Join(", ", entry.Value)); yield break; }
+        Ok("bosses sense repetir als pisos 1-6 (" + string.Join(" | ", bossOrder.Values.Take(3).Select(v => string.Join(",", v))) + ")");
 
         // ---------- 2. Cures a l'atzar ----------
         foreach (ChestRarity rarity in System.Enum.GetValues(typeof(ChestRarity)))

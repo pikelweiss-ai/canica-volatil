@@ -6,6 +6,7 @@ public static class NetContentBuilder
 {
     public static void Build()
     {
+        ChestPrefabCreator.CreateAll(); // v1.7.1: cofres (també el verd) amb les armes de la seua qualitat, abans de fer el catàleg
         const string path = "Assets/Resources/NetContent.asset";
         var catalog = AssetDatabase.LoadAssetAtPath<NetContentCatalog>(path);
         if (catalog == null)
@@ -21,7 +22,7 @@ public static class NetContentBuilder
         // Mode Creatiu: tots els enemics (bosses inclosos) i els quatre cofres
         catalog.enemies = Prefabs("Assets/Prefabs/Enemics").Where(g => g.GetComponent<EnemyHealth>() != null).ToArray();
         catalog.chests = Prefabs("Assets/Prefabs/Cofres").Where(g => g.GetComponent<Chest>() != null)
-            .OrderBy(g => (int)g.GetComponent<Chest>().rarity).ToArray();
+            .OrderBy(g => ChestTier.Tier(g.GetComponent<Chest>().rarity)).ToArray();
         EditorUtility.SetDirty(catalog);
         AssetDatabase.SaveAssets();
     }

@@ -137,7 +137,13 @@ public static class Fx
             Vector2 push = ((Vector2)hit.transform.position - pos).normalized * 6f;
 
             EnemyHealth enemy = hit.GetComponentInParent<EnemyHealth>();
-            if (enemy != null && done.Add(enemy)) { enemy.TakeHit(enemyDamage, push); continue; }
+            if (enemy != null && done.Add(enemy))
+            {
+                // v1.7.1: l'explosió d'una mina contra un rival en PvP fa el mal fixat del Llançamines (15), no el de l'arma x6
+                if (mine && enemy.pvp != null) enemy.TakeProjectileHit(enemyDamage, push, ProjectileEffect.None, PvpMatch.WeaponPvpDamage("Llancamines"));
+                else enemy.TakeHit(enemyDamage, push);
+                continue;
+            }
 
             PlayerHealth player = hit.GetComponentInParent<PlayerHealth>();
             if (player != null && done.Add(player)) { if (playerDamage > 0) player.TakeDamage(playerDamage); continue; }

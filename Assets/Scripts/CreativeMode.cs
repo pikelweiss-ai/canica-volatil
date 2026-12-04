@@ -22,8 +22,8 @@ public class CreativeMode : MonoBehaviour
     public static bool PointerOverPanel => Instance != null && Instance.panel != null && Instance.panel.activeInHierarchy &&
         RectTransformUtility.RectangleContainsScreenPoint((RectTransform)Instance.panel.transform, Input.mousePosition, null);
 
-    enum Tab { Armes, Menjar, Enemics, Cofres }
-    class Entry { public string name, info; public Sprite icon; public Color tint = Color.white; public WeaponData weapon; public HealItem heal; public GameObject prefab; public bool chest; }
+    enum Tab { Armes, Menjar, Amulets, Enemics, Cofres }
+    class Entry { public string name, info; public Sprite icon; public Color tint = Color.white; public WeaponData weapon; public HealItem heal; public Amulet amulet; public GameObject prefab; public bool chest; }
 
     Tab tab = Tab.Armes;
     GameObject canvas, panel, ghost;
@@ -67,11 +67,14 @@ public class CreativeMode : MonoBehaviour
         }
     }
 
-    public void ApplyRequest(byte action, string prefab, Vector2 position)
+    public void ApplyRequest(byte action, string prefab, Vector2 position, int from = -1)
     {
         if (!NetCoop.IsHost || catalog == null) return;
         switch (action)
         {
+            case 5: // v1.7.1: amulet (posa'l o lleva'l)
+                if (from >= 0 && System.Enum.TryParse(prefab, out Amulet wanted)) RunAmulets.CreativeToggle(from, wanted);
+                break;
             case 0:
             case 1:
                 if (float.IsNaN(position.x) || float.IsNaN(position.y) ||
@@ -92,8 +95,8 @@ public class CreativeMode : MonoBehaviour
         }
     }
 
-    void Awake() { Instance = this; }
-    void OnDestroy() { if (Instance == this) Instance = null; if (canvas != null) Destroy(canvas); if (ghost != null) Destroy(ghost); }
+    void Awake() { Instance = this; RunAmulets.Changed += OnAmuletsChanged; }
+    void OnDestroy() { RunAmulets.Changed -= OnAmuletsChanged; if (Instance == this) Instance = null; if (canvas != null) Destroy(canvas); if (ghost != null) Destroy(ghost); }
 
     void Start()
     {
@@ -131,14 +134,21 @@ public class CreativeMode : MonoBehaviour
         p.gameObject.AddComponent<Outline>().effectColor = new Color(.25f, .42f, .48f);
         panel = p.gameObject;
         UIKit.Text(p, "MODE CREATIU", new Vector2(0, 280), new Vector2(420, 40), 28, TextAlignmentOptions.Center, UIKit.Gold);
-        UIKit.Text(p, "Res es guarda: en eixir de la partida s'oblida tot.", new Vector2(0, 250), new Vector2(420, 26), 15, TextAlignmentOptions.Center, UIKit.Muted);
+        bool hostOnline = NetSession.Active && !NetCoop.IsClient; // v1.7.1: a la dreta de la fila hi ha el botó PVP
+        UIKit.Text(p, hostOnline ? "Res es guarda en eixir." : "Res es guarda: en eixir de la partida s'oblida tot.", new Vector2(hostOnline ? -95 : 0, 250), new Vector2(hostOnline ? 230 : 420, 26), 15, TextAlignmentOptions.Center, UIKit.Muted);
         UIKit.Button(p, "X", new Vector2(195, 282), new Vector2(36, 34), Toggle, UIKit.Style.Ghost, 18, false);
-        string[] names = { "ARMES", "MENJAR", "ENEMICS", "COFRES" };
+        // v1.7.1: PVP lliure (només l'amfitrió d'una sala): els jugadors es fan mal entre ells
+        if (NetSession.Active && !NetCoop.IsClient)
+        {
+            pvpButton = UIKit.Button(p, "PVP: NO", new Vector2(150, 250), new Vector2(120, 32), TogglePvp, UIKit.Style.Normal, 14, false);
+            UpdatePvpButton();
+        }
+        string[] names = { "ARMES", "MENJAR", "AMULETS", "ENEMICS", "COFRES" };
         tabButtons = new UIKit.UIButton[names.Length];
         for (int i = 0; i < names.Length; i++)
         {
             int t = i;
-            tabButtons[i] = UIKit.Button(p, names[i], new Vector2(-159 + i * 106, 205), new Vector2(100, 40), () => { tab = (Tab)t; Fill(); }, UIKit.Style.Normal, 16);
+            tabButtons[i] = UIKit.Button(p, names[i], new Vector2(-168 + i * 84, 205), new Vector2(80, 40), () => { tab = (Tab)t; Fill(); }, UIKit.Style.Normal, 14);
         }
         list = UIKit.ScrollList(p, new Vector2(0, -35), new Vector2(420, 420), out _, 4);
         hint = UIKit.Text(p, "", new Vector2(0, -268), new Vector2(420, 40), 15, TextAlignmentOptions.Center, UIKit.Muted);
@@ -161,6 +171,12 @@ public class CreativeMode : MonoBehaviour
         if (tab == Tab.Menjar)
             foreach (var hi in HealItem.All)
                 if (hi != null) e.Add(new Entry { name = hi.itemName, info = hi.IsMatcha ? "+2 cors en 3 s" : "+" + hi.healAmount + (hi.healAmount == 1 ? " cor" : " cors"), icon = hi.icon, tint = ItemGraphics.RarityColor(hi.rarity), heal = hi });
+        if (tab == Tab.Amulets)
+            foreach (var am in RunAmulets.Catalog)
+            {
+                bool worn = RunAmulets.Local.Has(am.id);
+                e.Add(new Entry { name = am.name, info = worn ? "EQUIPAT" : RarityName(am.rarity), icon = am.Icon, tint = worn ? UIKit.Gold : ItemGraphics.RarityColor(am.rarity), amulet = am.id });
+            }
         if (tab == Tab.Enemics && catalog.enemies != null)
             foreach (var go in catalog.enemies)
             {
@@ -175,7 +191,7 @@ public class CreativeMode : MonoBehaviour
             {
                 if (go == null) continue;
                 var c = go.GetComponent<Chest>();
-                e.Add(new Entry { name = go.name.Replace("Cofre_", "Cofre "), info = c != null ? RarityName(c.rarity) + " · arma aleatòria" : "", icon = c != null && c.closedSprite != null ? c.closedSprite : SpriteOf(go), tint = c != null ? ItemGraphics.RarityColor(c.rarity) : UIKit.TextColor, prefab = go, chest = true });
+                e.Add(new Entry { name = c != null ? "Cofre " + ChestTier.Label(c.rarity).ToLowerInvariant() : go.name.Replace("Cofre_", "Cofre "), info = c != null ? (c.rarity == ChestRarity.PocComu ? "Verda" : RarityName(c.rarity)) + " · arma aleatòria" : "", icon = c != null && c.closedSprite != null ? c.closedSprite : SpriteOf(go), tint = c != null ? ItemGraphics.RarityColor(c.rarity) : UIKit.TextColor, prefab = go, chest = true });
             }
         return e;
     }
@@ -205,7 +221,7 @@ public class CreativeMode : MonoBehaviour
     {
         if (hint == null) return;
         if (placing != null) hint.text = "<color=#EBB347>" + placing.name + "</color>: clic al mapa per a posar-ne\nClic dret o Q per a parar";
-        else hint.text = tab == Tab.Armes ? "Clica una arma i va a la teua hotbar" : tab == Tab.Menjar ? "Clica'l i va a la bossa de cures (tecles 5-8)" :MobileInput.Active ? "Toca'l i apareix davant teu" : "Clica'l i després clica on el vols al mapa";
+        else hint.text = tab == Tab.Armes ? "Clica una arma i va a la teua hotbar" : tab == Tab.Menjar ? "Clica'l i va a la bossa de cures (tecles 5-8)" : tab == Tab.Amulets ? "Clica per posar-te'l o llevar-te'l (3 ranures)" : MobileInput.Active ? "Toca'l i apareix davant teu" : "Clica'l i després clica on el vols al mapa";
     }
 
     // ---------- Accions ----------
@@ -213,6 +229,7 @@ public class CreativeMode : MonoBehaviour
     {
         if (e.weapon != null) { GiveWeapon(e.weapon); return; }
         if (e.heal != null) { GiveHeal(e.heal); return; }
+        if (e.amulet != Amulet.None) { ToggleAmulet(e.amulet); return; }
         if (MobileInput.Active)
         {
             // En el mòbil no hi ha ratolí: apareix dos blocs davant de la canica
@@ -242,6 +259,24 @@ public class CreativeMode : MonoBehaviour
             Fx.Text(from, "Hotbar plena: al terra", UIKit.Muted);
         }
     }
+
+    // v1.7.1: el client ho demana a l'amfitrió; quan l'estat torna, el panell es refà (Changed)
+    void ToggleAmulet(Amulet amulet)
+    {
+        if (NetCoop.IsClient) { NetCoop.RequestCreative(5, amulet.ToString()); return; }
+        RunAmulets.CreativeToggle(RunAmulets.LocalId, amulet);
+    }
+
+    UIKit.UIButton pvpButton;
+    void TogglePvp() { FreePvp.SetOn(!FreePvp.On); UpdatePvpButton(); }
+    void UpdatePvpButton()
+    {
+        if (pvpButton == null) return;
+        pvpButton.SetLabel(FreePvp.On ? "PVP: SÍ" : "PVP: NO");
+        pvpButton.SetStyle(FreePvp.On ? UIKit.Style.Danger : UIKit.Style.Normal);
+    }
+
+    void OnAmuletsChanged() { if (panel != null && panel.activeSelf && tab == Tab.Amulets) Fill(); }
 
     void GiveHeal(HealItem item)
     {
@@ -348,7 +383,7 @@ public class CreativeMode : MonoBehaviour
         bool show = !panel.activeSelf;
         panel.SetActive(show);
         if (!show) StopPlacing();
-        else Fill();
+        else { Fill(); UpdatePvpButton(); }
     }
 
     void StopPlacing()
@@ -401,6 +436,7 @@ public class CreativeMode : MonoBehaviour
     {
         if (MobileInput.Active) PlaceButton();
         if (Time.timeScale == 0f) return; // pausa: el menú ☰ mana
+        RunAmulets.Tick(); // l'Estrella caiguda (a la masmorra ho fa el generador)
         if (!GameControls.Blocked && Input.GetKeyDown(ToggleKey)) Toggle();
         if (placing == null) return;
 

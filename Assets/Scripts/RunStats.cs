@@ -9,6 +9,7 @@ public static class RunStats
 {
     public static float Seconds;
     public static int Kills, BossKills, CoinsEarned, RoomsCleared, ChestsOpened;
+    public static int DamageTaken, HealthRecovered, HealsUsed; // v1.7.1: més estadístiques a la pantalla de mort
     static int maxFloor = 1;
     public static int MaxFloor => Mathf.Max(maxFloor, RunState.Floor);
     static readonly Dictionary<string, int> weaponKills = new();
@@ -25,6 +26,7 @@ public static class RunStats
     {
         Seconds = 0f;
         Kills = BossKills = CoinsEarned = RoomsCleared = ChestsOpened = 0;
+        DamageTaken = HealthRecovered = HealsUsed = 0;
         maxFloor = 1;
         weaponKills.Clear();
         committed = false;
@@ -38,6 +40,9 @@ public static class RunStats
     public static void Coin() { if (Counting) CoinsEarned++; }
     public static void RoomCleared() { if (Counting) RoomsCleared++; }
     public static void ChestOpened() { if (Counting) ChestsOpened++; }
+    public static void Damaged(int amount) { if (Counting && amount > 0) DamageTaken += amount; }
+    public static void Recovered(int amount) { if (Counting && amount > 0) HealthRecovered += amount; }
+    public static void HealUsed() { if (Counting) HealsUsed++; }
 
     // hitByPlayer: algun jugador l'ha colpejat. Un kamikaze que esclata sol no compta.
     public static void EnemyKilled(EnemyHealth enemy, string lastHitBy, bool hitByPlayer)

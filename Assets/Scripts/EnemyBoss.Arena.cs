@@ -366,8 +366,10 @@ public partial class EnemyBoss
             for (int i = 0; i < desks.Length; i++)
                 if (i != safe) marks.Add(MarkAttack("Pupitre de l'examen", desks[i], 2.4f, 2.6f));
             yield return Telegraph(2.5f);
+            // v1.7.1: només fa mal a qui està damunt d'un pupitre marcat en roig (abans en feia a tothom, estiga on estiga, menys al pupitre segur)
             foreach (var player in ArenaPlayers())
-                if (Vector2.Distance(player.position, desks[safe]) > 1.3f) NetCoop.DamagePlayer(player, 2);
+                for (int i = 0; i < desks.Length; i++)
+                    if (i != safe && Vector2.Distance(player.position, desks[i]) <= 1.25f) { NetCoop.DamagePlayer(player, 2); break; }
             foreach (var mark in marks) RemoveMark(mark);
             yield break;
         }

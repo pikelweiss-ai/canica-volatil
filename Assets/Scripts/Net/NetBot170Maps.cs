@@ -17,7 +17,7 @@ public partial class NetBot
         yield return new WaitForSecondsRealtime(.8f);
         yield return Shot("selector-" + mode);
         int count = PvpArena.MapCount(roomMode);
-        if (!Expect(count == 10, "10 mapes de " + RoomModes.Short(roomMode))) yield break;
+        if (!Expect(count >= 10, count + " mapes de " + RoomModes.Short(roomMode))) yield break;
         var problems = new List<string>();
         int first = expect >= 6 && expect <= count ? expect : 1;
         for (int number = first; number <= count && !failed; number++)
@@ -65,6 +65,14 @@ public partial class NetBot
                 if (gen.liquid.HasTile(cell)) { if (gen.IsOriginalWater(gen.liquid.GetTile(cell))) wet++; else otherLiquid++; }
             int chests = FindObjectsByType<Chest>(FindObjectsSortMode.None).Length;
             Log("OK: " + map.name + " · aigua original a " + wet + " caselles · " + chests + " cofres");
+            if (roomMode == RoomMode.BattleRoyale && PvpMaps.IsNew171(map))
+            {   // v1.7.1: com a la 1.7, UNA llegendària al mig i la resta de cofres d'altres qualitats
+                var legendary = FindObjectsByType<Chest>(FindObjectsSortMode.None).Where(c => c.rarity == ChestRarity.Llegendari).ToArray();
+                Log("OK: " + map.name + " · " + legendary.Length + " llegendàries");
+                if (legendary.Length != 1) problems.Add(map.name + ": " + legendary.Length + " llegendàries (n'hi ha d'haver una)");
+                else if (Vector2.Distance(legendary[0].transform.position, gen.ground.GetCellCenterWorld(new Vector3Int(map.Width / 2, map.Height / 2, 0))) > map.Width * .22f)
+                    problems.Add(map.name + ": la llegendària no és al mig");
+            }
             if (roomMode != RoomMode.BattleRoyale && chests != 4) problems.Add(map.name + ": " + chests + " cofres");
             if (otherLiquid > 0) problems.Add(map.name + ": " + otherLiquid + " caselles d'aigua sense els dibuixos originals");
             if (roomMode != RoomMode.BattleRoyale && FindObjectsByType<HealPickup>(FindObjectsSortMode.None).Length < 2) problems.Add(map.name + ": no hi ha cures a terra");

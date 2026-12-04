@@ -63,6 +63,7 @@ public static partial class NetCoop
         S.SendAll(NetProtocol.Frame(Msg.PauseState, w => { w.Write(Token); w.Write(allPaused); }));
     }
     public static bool CanUseCreative(int id) => creativeAllowed.Contains(id);
+    public static int AmuletHitFxCount; // v1.7.1: números de mal real rebuts (per a les proves)
 
     public static void ToggleCreative(int id)
     {
@@ -123,6 +124,22 @@ public static partial class NetCoop
         var visual = go.AddComponent<TurretUnit>();
         visual.VisualOwner = owner;
         visual.Setup(weapon, null);
+    }
+
+    // v1.7.1: una torreta PvP dispara: l'amo ho diu i els altres veuen la bala (i el canó que gira cap a ells)
+    public static void TurretShot(Vector2 from, Vector2 to, int targetId)
+    {
+        if (!Online) return;
+        var frame = NetProtocol.Frame(Msg.TurretShot, w => { w.Write(Token); w.Write(S.LocalId); w.Write(from.x); w.Write(from.y); w.Write(to.x); w.Write(to.y); w.Write(targetId); });
+        if (IsHost) S.SendAll(frame);
+        else S.SendToHost(frame);
+    }
+
+    static void ShowTurretShot(int owner, Vector2 from, Vector2 to, int targetId)
+    {
+        if (owner == S.LocalId) return;
+        foreach (var turret in TurretUnit.All)
+            if (turret != null && turret.VisualOwner == owner) { turret.ShowShot(from, to, targetId); break; }
     }
 
     // v1.7: l'amfitrió diu quants cors li queden a la torreta de cada jugador
@@ -422,8 +439,11 @@ public static partial class NetCoop
         if (IsHost) S.SendAll(NetProtocol.Frame(Msg.ExplodeFx, w => { w.Write(Token); w.Write(pos.x); w.Write(pos.y); w.Write(radius); }));
     }
 
-    static byte[] BossKeyFrame(int token, int owner) =>
-        NetProtocol.Frame(Msg.BossKeyState, w => { w.Write(token); w.Write(owner); });
+    static byte[] BossKeyFrame(int token, int owner)
+    {
+        var at = DungeonGenerator.Instance != null ? DungeonGenerator.Instance.BossKeyPosition : Vector3.zero;
+        return NetProtocol.Frame(Msg.BossKeyState, w => { w.Write(token); w.Write(owner); w.Write(at.x); w.Write(at.y); });
+    }
 
     public static void BossKeyChanged(int owner)
     {
@@ -808,7 +828,7 @@ public static partial class NetCoop
                 string prefab = r.ReadString();
                 var position = new Vector2(r.ReadSingle(), r.ReadSingle());
                 if (token == Token && from.scene == Token && CanUseCreative(from.id) && CreativeMode.Instance != null)
-                    CreativeMode.Instance.ApplyRequest(action, prefab, position);
+                    CreativeMode.Instance.ApplyRequest(action, prefab, position, from.id);
                 break;
             }
             case Msg.TurretPlaceReq:
@@ -860,12 +880,18 @@ public static partial class NetCoop
                     int damage = Mathf.Clamp(dmg, 0, 10000);
                     Vector2 knockback = Vector2.ClampMagnitude(kb, 40f);
                     RunAmulets.RemoteAttacker = from.id;
+                    RunAmulets.LastHitFinal = -1;
+                    Vector2 hitAt = h.transform.position;
                     try
                     {
                         if (projectile) h.TakeProjectileHit(damage, knockback, effect);
                         else h.TakeHit(damage, knockback);
                     }
                     finally { RunAmulets.RemoteAttacker = null; }
+                    // El client només veu el mal de l'arma: li diem el mal real quan els amulets l'han canviat
+                    int real = RunAmulets.LastHitFinal; RunAmulets.LastHitFinal = -1;
+                    if (real >= 0 && real != damage)
+                        S.SendTo(from.id, NetProtocol.Frame(Msg.CoopHitFx, w => { w.Write(Token); w.Write(hitAt.x); w.Write(hitAt.y); w.Write((short)Mathf.Clamp(real, 0, short.MaxValue)); }));
                     RunStats.HitBy = null;
                 }
                 break;
@@ -946,6 +972,22 @@ public static partial class NetCoop
                 if (token == Token && PvpMatch.Instance != null) PvpMatch.Instance.ApplyHeal(from.id, points, seconds, later, delay);
                 break;
             }
+            case Msg.TurretShot: // d'un client: l'amfitrió la mostra i la reenvia als altres
+            {
+                int token = r.ReadInt32(); r.ReadInt32(); // el propietari és qui ho envia
+                var a = new Vector2(r.ReadSingle(), r.ReadSingle()); var b = new Vector2(r.ReadSingle(), r.ReadSingle()); int tid = r.ReadInt32();
+                if (token != Token) break;
+                ShowTurretShot(from.id, a, b, tid);
+                var relay = NetProtocol.Frame(Msg.TurretShot, w => { w.Write(Token); w.Write(from.id); w.Write(a.x); w.Write(a.y); w.Write(b.x); w.Write(b.y); w.Write(tid); });
+                S.SendAllExcept(from.id, relay);
+                break;
+            }
+            case Msg.FreePvpHitReq:
+            {
+                int token = r.ReadInt32(), target = r.ReadInt32(), damage = r.ReadInt32();
+                FreePvp.OnHitRequest(from.id, token, target, damage);
+                break;
+            }
             case Msg.PvpHitReq:
             {
                 int token = r.ReadInt32(), target = r.ReadInt32(), damage = r.ReadInt32();
@@ -971,6 +1013,7 @@ public static partial class NetCoop
                 if (DungeonGenerator.Instance != null) S.SendTo(fid, BossKeyFrame(token, DungeonGenerator.Instance.BossKeyOwner));
                 if (RunAmulets.Enabled)
                     foreach (int id in S.Players.Keys) S.SendTo(fid, AmuletFrame(id));
+                if (FreePvp.On) { S.SendTo(fid, FreePvp.StateFrame()); S.SendTo(fid, FreePvp.HpFrame()); }
                 foreach (var entry in roomStates)
                     S.SendTo(fid, RoomStateFrame(token, entry.Key, entry.Value.state, entry.Value.arenaWave));
                 foreach (var ch in extraChests) { var c = ch; S.SendTo(fid, NetProtocol.Frame(Msg.ChestSpawn, w => { w.Write(token); w.Write(c.rarity); w.Write(c.cell.x); w.Write(c.cell.y); })); }
@@ -1082,6 +1125,44 @@ public static partial class NetCoop
                 if (token == Token && PvpMatch.Active) PvpMatch.ShowPoisonNumber(position, dealt);
                 break;
             }
+            case Msg.TurretShot: // de l'amfitrió (o reenviada per ell)
+            {
+                int token = r.ReadInt32(), owner = r.ReadInt32();
+                var a = new Vector2(r.ReadSingle(), r.ReadSingle()); var b = new Vector2(r.ReadSingle(), r.ReadSingle()); int tid = r.ReadInt32();
+                if (token == Token) ShowTurretShot(owner, a, b, tid);
+                break;
+            }
+            case Msg.FreePvpHp:
+            {
+                int token = r.ReadInt32();
+                FreePvp.OnHp(token, r);
+                break;
+            }
+            case Msg.FreePvpState:
+            {
+                int token = r.ReadInt32(); bool on = r.ReadBoolean();
+                if (token == Token) FreePvp.OnState(on);
+                break;
+            }
+            case Msg.CoopHitFx:
+            {
+                int token = r.ReadInt32(); var at = new Vector2(r.ReadSingle(), r.ReadSingle()); int real = r.ReadInt16();
+                if (token == Token) { AmuletHitFxCount++; Fx.Text((Vector3)at + Vector3.up * .45f, real.ToString(), UIKit.Gold, 4.5f); }
+                break;
+            }
+            case Msg.PvpHitFx:
+            {
+                int token = r.ReadInt32(); byte kind = r.ReadByte();
+                var at = new Vector2(r.ReadSingle(), r.ReadSingle()); int value = r.ReadInt16();
+                if (token == Token && PvpMatch.Instance != null) PvpMatch.Instance.ShowHitFx(kind, at, value);
+                break;
+            }
+            case Msg.PvpAmulet:
+            {
+                int token = r.ReadInt32(); var amulet = (Amulet)r.ReadByte(); string text = r.ReadString();
+                if (token == Token && PvpMatch.Instance != null) PvpMatch.Instance.ShowAmuletProc(amulet, text);
+                break;
+            }
             case Msg.TurretHp:
             {
                 int token = r.ReadInt32(), owner = r.ReadInt32(), health = r.ReadInt32();
@@ -1161,13 +1242,13 @@ public static partial class NetCoop
             case Msg.AmuletState:
             {
                 int token = r.ReadInt32();
-                if (token == Token && gen != null) RunAmulets.Read(r);
+                if (token == Token && (gen != null || RunAmulets.FreeMap)) RunAmulets.Read(r);
                 break;
             }
             case Msg.BossKeyState:
             {
-                int token = r.ReadInt32(); int owner = r.ReadInt32();
-                if (token == Token && gen != null) gen.NetBossKeyState(owner);
+                int token = r.ReadInt32(); int owner = r.ReadInt32(); float keyX = r.ReadSingle(), keyY = r.ReadSingle();
+                if (token == Token && gen != null) gen.NetBossKeyState(owner, new Vector3(keyX, keyY));
                 break;
             }
             case Msg.RoomState:

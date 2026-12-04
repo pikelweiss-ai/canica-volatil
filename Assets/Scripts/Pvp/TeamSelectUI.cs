@@ -31,7 +31,7 @@ public class TeamSelectUI : MonoBehaviour
             return;
         }
         // Només es torna a dibuixar quan canvia alguna cosa
-        var signature = new StringBuilder().Append((int)s.Room.mode).Append('|').Append(s.PvpMapChoice).Append('|').Append(s.EveryoneReady);
+        var signature = new StringBuilder().Append((int)s.Room.mode).Append('|').Append(s.PvpMapChoice).Append('|').Append(s.EveryoneReady).Append('|').Append(s.DuelPicks).Append('|').Append(s.DuelSuggest);
         foreach (var p in s.Players.Values) signature.Append('|').Append(p.id).Append(p.team).Append(p.name).Append(p.ready);
         if (shown == signature.ToString() && canvas != null) return;
         shown = signature.ToString();
@@ -48,6 +48,8 @@ public class TeamSelectUI : MonoBehaviour
         var panel = UIKit.Box(canvas.transform, Vector2.zero, new Vector2(880, 800), new Color(.04f, .08f, .12f, .98f), "Panell de mapes");
         UIKit.Text(panel, teams ? "TRIEU MAPA I EQUIPS" : "TRIEU EL MAPA", new Vector2(0, 362), new Vector2(900, 52), 36, TextAlignmentOptions.Center, UIKit.Gold);
         Gallery(panel, s, host);
+        if (s.Room.mode == RoomMode.Duel)
+            UIKit.Text(panel, "Les armes i el loot a terra es trien dins de la partida, abans de la ronda 1.", new Vector2(0, -322), new Vector2(840, 24), 16, TextAlignmentOptions.Center, UIKit.Muted);
 
         if (teams)
         {
@@ -112,9 +114,10 @@ public class TeamSelectUI : MonoBehaviour
             picture.transform.SetParent(panel, false);
             picture.texture = preview;
             picture.raycastTarget = false;
-            float fit = Mathf.Min(810f / selected.Width, 430f / selected.Height);
+            bool duel = false; // v1.7.1: les armes ja no es trien ací, la vista prèvia és la gran de sempre
+            float fit = Mathf.Min(810f / selected.Width, (duel ? 150f : 430f) / selected.Height);
             picture.rectTransform.sizeDelta = new Vector2(selected.Width * fit, selected.Height * fit);
-            picture.rectTransform.anchoredPosition = new Vector2(0, -91);
+            picture.rectTransform.anchoredPosition = new Vector2(0, duel ? 50 : -91);
         }
     }
 
@@ -136,7 +139,7 @@ public class TeamSelectUI : MonoBehaviour
             name.textWrappingMode = TextWrappingModes.NoWrap;
             name.overflowMode = TextOverflowModes.Ellipsis;
             int id = player.id, other = 1 - player.team;
-            if (team >= 0 && (host || player.id == s.LocalId))
+            if (team >= 0 && s.Room.mode != RoomMode.Duel && (host || player.id == s.LocalId))
                 UIKit.Button(row, team == 0 ? "A ROIG >" : "< A BLAU", new Vector2(66, 0), new Vector2(68, 32), () => s.SetTeam(id, other), UIKit.Style.Normal, 13, false);
             if (host && player.bot)
                 UIKit.Button(row, "X", new Vector2(119, 0), new Vector2(36, 32), () => s.RemoveBot(id), UIKit.Style.Danger, 15, false);
@@ -145,7 +148,7 @@ public class TeamSelectUI : MonoBehaviour
         {
             int into = team < 0 ? 0 : team;
             var add = UIKit.Button(box, "+ AFEGIR BOT", new Vector2(0, -183), new Vector2(246, 40), () => s.AddBot(into), UIKit.Style.Success, 20);
-            add.SetInteractable(s.Players.Count < 8);
+            add.SetInteractable(s.Players.Count < (s.Room.mode == RoomMode.Duel ? 2 : 8));
         }
     }
 }

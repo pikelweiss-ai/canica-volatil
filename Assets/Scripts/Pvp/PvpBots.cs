@@ -72,6 +72,12 @@ public class PvpBots : MonoBehaviour
             brain.ranged = NetCoop.Weapon(options[player.id % options.Length]);
             brain.close = brain.ranged;
         }
+        else if (match.Mode == RoomMode.Duel)
+        {   // 1 contra 1: el bot juga amb les armes triades (la primera de lluny, la segona de prop)
+            var names = S.DuelLoadout;
+            brain.ranged = NetCoop.Weapon(names[0]);
+            brain.close = NetCoop.Weapon(names[Mathf.Min(1, names.Length - 1)]);
+        }
         else
         {
             brain.ranged = NetCoop.Weapon("Pistola");
@@ -80,6 +86,18 @@ public class PvpBots : MonoBehaviour
         brain.weapon = brain.ranged;
         brains[player.id] = brain;
         return brain;
+    }
+
+    // v1.7.1: en acabar la preparació del 1 contra 1, els bots agafen les armes triades
+    public void RefreshDuelWeapons()
+    {
+        var names = S.DuelLoadout;
+        foreach (var brain in brains.Values)
+        {
+            brain.ranged = NetCoop.Weapon(names[0]);
+            brain.close = NetCoop.Weapon(names[Mathf.Min(1, names.Length - 1)]);
+            brain.weapon = brain.ranged;
+        }
     }
 
     void Update()
@@ -322,6 +340,13 @@ public class PvpBots : MonoBehaviour
             return Wander(b, match.ZoneCentre);
         }
         int mine = me.team, other = 1 - me.team;
+        if (match.Mode == RoomMode.Duel)
+        {   // 1 contra 1: a per l'altre jugador, vist o no
+            if (seesEnemy) return enemy;
+            foreach (var f in match.Fighters.Values)
+                if (f.team != mine && f.alive && match.TryPosition(f.id, out var rival)) return rival;
+            return b.position;
+        }
         if (match.Mode == RoomMode.Flag)
         {
             Vector2 home = PvpMatch.World(PvpArena.FlagCell(mine));
@@ -423,7 +448,7 @@ public class PvpBots : MonoBehaviour
     void Shoot(Brain b, Vector2 at, float distance)
     {
         var weapon = b.weapon;
-        b.nextShot = Time.time + Mathf.Max(.22f, weapon.cooldown * CooldownPenalty) / b.skill;
+        b.nextShot = Time.time + Mathf.Max(.22f, weapon.cooldown * CooldownPenalty * PvpMatch.WeaponTimeScale(weapon.name)) / b.skill;
         ShotsFired++;
         int pellets = Mathf.Max(1, weapon.pellets);
         Vector2 aim = (at - b.position).normalized;
@@ -457,7 +482,8 @@ public class BotBullet : MonoBehaviour
         var bullet = go.AddComponent<BotBullet>();
         bullet.match = match; bullet.owner = owner; bullet.direction = direction.normalized;
         bullet.speed = Mathf.Max(6f, weapon.projectileSpeed); bullet.left = weapon.range;
-        bullet.damage = PvpMatch.ScaleDamage(weapon.damage);
+        int fixedDamage = PvpMatch.WeaponPvpDamage(weapon.name, weapon.damage); // Sniper i Arc: 50, com als jugadors (abans un bot en feia 48)
+        bullet.damage = fixedDamage > 0 ? fixedDamage : PvpMatch.ScaleDamage(weapon.damage);
         bullet.poison = weapon.projectileEffect == ProjectileEffect.Poison;
     }
 

@@ -11,7 +11,7 @@ using System.Text;
 // El mateix format serveix per a parlar amb l'amfitrio (LAN/IP) i amb el servidor de sales (Internet).
 public static class NetProtocol
 {
-    public const int Version = 35; // El PvP envia quant queda de cada potenciador (abans només si el tenies).
+    public const int Version = 38; // 1.7.1: 1 contra 1 amb preparació dins de la partida (armes i loot), botí en morir o eixir, escut que para trets i número de mal real.
     public const int GamePort = 7777;      // TCP: l'amfitrio escolta ací (prova 7777..7787)
     public const int DiscoveryPort = 7778; // UDP: descobriment de sales en LAN
     public const int RelayPort = 7780;     // TCP: servidor de sales d'Internet
@@ -209,19 +209,24 @@ public enum Msg : byte
     // v1.7 (pilot): torreta amb vida, entrada a partides en marxa i modes PvP
     TurretHp = 119, JoinSpectate = 120,
     PvpState = 130, PvpHitReq = 131, PvpHurt = 132, PvpObjectiveReq = 133, TeamReq = 134, PvpHealReq = 135, PvpSellReq = 136,
+    PvpAmulet = 137, DuelPick = 138, PvpHitFx = 139,
+    FreePvpHp = 144, // v1.7.1: la vida (0-100) de cada jugador al PVP lliure
+    TurretShot = 143, // v1.7.1: la bala d'una torreta PvP (propietari, origen, destí, id de l'objectiu): perquè tothom la veja
+    FreePvpState = 141, FreePvpHitReq = 142, // v1.7.1: PVP lliure al mapa lliure (estat: amfitrió -> tots; colp: client -> amfitrió)
+    CoopHitFx = 140, // v1.7.1: l'amfitrió diu al client el mal real d'un colp seu amb amulets (el client només veu el mal de l'arma)
 }
 
-public enum RoomMode : byte { Dungeon = 0, FreeMap = 1, CustomMap = 2, BattleRoyale = 3, Nexus = 4, Flag = 5 }
+public enum RoomMode : byte { Dungeon = 0, FreeMap = 1, CustomMap = 2, BattleRoyale = 3, Nexus = 4, Flag = 5, Duel = 6 }
 public enum RoomPhase : byte { Lobby = 0, Countdown = 1, InGame = 2 }
 
 public static class RoomModes
 {
-    public static bool IsPvp(RoomMode m) => m == RoomMode.BattleRoyale || m == RoomMode.Nexus || m == RoomMode.Flag;
+    public static bool IsPvp(RoomMode m) => m == RoomMode.BattleRoyale || m == RoomMode.Nexus || m == RoomMode.Flag || m == RoomMode.Duel;
     public static string Scene(RoomMode m) => m == RoomMode.FreeMap ? "GameScene" : "Dungeon"; // el PvP munta la seua arena a Dungeon
     public static string Label(RoomMode m) => Short(m).ToUpperInvariant();
     public static string Short(RoomMode m) =>
         m == RoomMode.Dungeon ? "Masmorra" : m == RoomMode.CustomMap ? "Mapa creat" : m == RoomMode.BattleRoyale ? "Battle royale" :
-        m == RoomMode.Nexus ? "Destruir el nexe" : m == RoomMode.Flag ? "Atrapa la bandera" : "Mapa lliure";
+        m == RoomMode.Nexus ? "Destruir el nexe" : m == RoomMode.Flag ? "Atrapa la bandera" : m == RoomMode.Duel ? "1 contra 1" : "Mapa lliure";
 }
 
 // El que es veu d'una sala al navegador (LAN o Internet).

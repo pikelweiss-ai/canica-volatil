@@ -21,7 +21,7 @@ public sealed partial class MapEditor : MonoBehaviour
     RectTransform helpPanel;
     GameObject[] enemyChoices = System.Array.Empty<GameObject>();
     int enemyChoiceIndex;
-    ChestRarity[] chestChoices = { ChestRarity.Comu, ChestRarity.Rar, ChestRarity.Epic, ChestRarity.Llegendari };
+    ChestRarity[] chestChoices = { ChestRarity.Comu, ChestRarity.PocComu, ChestRarity.Rar, ChestRarity.Epic, ChestRarity.Llegendari }; // el verd = PocComu
     int chestChoiceIndex;
     int rotation;
     bool flip, eraseMode;
@@ -262,12 +262,17 @@ public sealed partial class MapEditor : MonoBehaviour
     static HashSet<string> ReadPaletteIds(string key) => new HashSet<string>(PlayerPrefs.GetString(key, "")
         .Split(new[] { '|' }, System.StringSplitOptions.RemoveEmptyEntries), System.StringComparer.Ordinal);
 
+    // v1.7.1: els blocs es veuen igual de plens en un mapa de 64x64 que en un de 16x16. Abans la separació entre caselles era sempre de 2 píxels
+    // i, amb caselles xicotetes, el bloc quedava menut dins de la casella: ara el buit i el marge són proporcionals a la mida de la casella.
+    static float Gap(float cell) => Mathf.Max(.4f, cell * .06f);
+    static float TileSize(float cell) => (cell - Gap(cell)) * .97f;
+
     // Dibuixa només l'sprite (girat/voltejat) d'una cel·la d'una capa de sota, sense hitbox ni «?».
     void DrawLayerSprite(RectTransform parent, MapCell item, float cell)
     {
         var block = BlockCatalog.Instance.blocks.FirstOrDefault(b => b != null && b.id == item.blockId);
         if (block == null) return;
-        var image = UIKit.Picture(parent, item.resolvedSprite != null ? item.resolvedSprite : block.sprite, Vector2.zero, new Vector2(cell - 3, cell - 3));
+        var image = UIKit.Picture(parent, item.resolvedSprite != null ? item.resolvedSprite : block.sprite, Vector2.zero, new Vector2(TileSize(cell), TileSize(cell)));
         image.rectTransform.localEulerAngles = new Vector3(0, 0, -90 * item.rot);
         image.rectTransform.localScale = new Vector3(item.flip ? -1 : 1, 1, 1);
         image.raycastTarget = false;
@@ -291,7 +296,7 @@ public sealed partial class MapEditor : MonoBehaviour
         {
             int cx = x, cy = y;
             var cellRect = UIKit.Box(grid, new Vector2(-150 + x * cell, 130 - (map.height - 1 - y) * cell),
-                new Vector2(cell - 2, cell - 2), gridVisible ? UIKit.ButtonColor : Color.clear, "Cel·la " + cx + "," + cy);
+                new Vector2(cell - Gap(cell), cell - Gap(cell)), gridVisible ? UIKit.ButtonColor : Color.clear, "Cel·la " + cx + "," + cy);
             var cellImage = cellRect.GetComponent<Image>();
             var input = cellRect.gameObject.AddComponent<Button>();
             input.transition = Selectable.Transition.None;
@@ -314,12 +319,12 @@ public sealed partial class MapEditor : MonoBehaviour
                 var block = BlockCatalog.Instance.blocks.FirstOrDefault(b => b.id == item.blockId);
                 if (block != null)
                 {
-                    var image = UIKit.Picture(cellRect, item.resolvedSprite != null ? item.resolvedSprite : block.sprite, Vector2.zero, new Vector2(cell - 3, cell - 3));
+                    var image = UIKit.Picture(cellRect, item.resolvedSprite != null ? item.resolvedSprite : block.sprite, Vector2.zero, new Vector2(TileSize(cell), TileSize(cell)));
                     image.rectTransform.localEulerAngles = new Vector3(0, 0, -90 * item.rot);
                     image.rectTransform.localScale = new Vector3(item.flip ? -1 : 1, 1, 1);
                     image.raycastTarget = false;
                     bool stops = MapCell.Solid(item, block);
-                    if (stops && IsWholeBlock(block)) WallFrame(cellRect, cell - 2);
+                    if (stops && IsWholeBlock(block)) WallFrame(cellRect, cell - Gap(cell));
                     if (hitboxesVisible && stops && (block.hitbox.width > 0f && block.hitbox.height > 0f || item.mode == MapCell.Wall))
                     {
                         Rect hitbox = item.mode == MapCell.Wall ? new Rect(-.5f, -.5f, 1f, 1f) : MapAutoTile160.TransformHitbox(block.hitbox, item.rot, item.flip);
@@ -331,7 +336,7 @@ public sealed partial class MapEditor : MonoBehaviour
                 else
                 {
                     cellImage.color = new Color(.55f, .18f, .55f);
-                    UIKit.Text(cellRect, "?", Vector2.zero, new Vector2(cell - 3, cell - 3), Mathf.Max(10, cell * .55f), TextAlignmentOptions.Center, Color.white);
+                    UIKit.Text(cellRect, "?", Vector2.zero, new Vector2(TileSize(cell), TileSize(cell)), Mathf.Max(10, cell * .55f), TextAlignmentOptions.Center, Color.white);
                 }
             }
             // Marcadors dels objectes de joc (spawn, enemics, cofres, final, mercader): abans es posaven però no es veien enlloc.
@@ -738,7 +743,7 @@ public sealed partial class MapEditor : MonoBehaviour
     void UpdateObjectChoices()
     {
         if (enemyChoiceLabel != null) enemyChoiceLabel.text = "Enemic: " + SelectedEnemyId();
-        if (chestChoiceLabel != null) chestChoiceLabel.text = "Cofre: " + chestChoices[chestChoiceIndex];
+        if (chestChoiceLabel != null) chestChoiceLabel.text = "Cofre: " + ChestTier.Label(chestChoices[chestChoiceIndex]);
     }
     void Playtest()
     {

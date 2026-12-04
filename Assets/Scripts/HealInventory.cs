@@ -191,6 +191,7 @@ public class HealInventory : MonoBehaviour
             if (item.GivesSpeed) GetComponent<PlayerMovement>()?.BoostSpeed(item.speedMultiplier, item.speedSeconds);
             if (item.Regenerates && !item.IsMatcha) StartCoroutine(HealLater(item.regenAmount, item.regenDelay));
         }
+        RunStats.HealUsed();
         if (healed > 0) Fx.Text(transform.position, "+" + healed, new Color(0.45f, 1f, 0.45f));
         if (item.GivesSpeed)
         {

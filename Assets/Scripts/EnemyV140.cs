@@ -615,8 +615,9 @@ public class EnemyV140 : MonoBehaviour
         var catalog = Resources.Load<NetContentCatalog>("NetContent");
         var candidates = new List<WeaponData>();
         // Mímic: una rareza més que el cofre; microbosses: sempre una arma rara (el «cofre rar» del disseny)
-        ChestRarity reward = IsMicroboss ? ChestRarity.Rar : (ChestRarity)Mathf.Min(3, (int)rewardRarity + 1);
-        foreach (var w in catalog.weapons) if (w != null && w.rarity == reward) candidates.Add(w);
+        ChestRarity reward = IsMicroboss ? ChestRarity.Rar : ChestTier.Next(rewardRarity);
+        // v1.7.1: la Vareta curativa només cura companys: en solitari no ha d'eixir mai (ni dels microbosses ni dels Mímics)
+        foreach (var w in catalog.weapons) if (w != null && w.rarity == reward && (NetCoop.Online || w.special != SpecialKind.HealBolt)) candidates.Add(w);
         if (candidates.Count > 0) ItemPickup.Spawn(candidates[Random.Range(0, candidates.Count)], transform.position, transform.position + Vector3.down);
     }
 

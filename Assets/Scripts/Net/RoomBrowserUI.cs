@@ -435,7 +435,7 @@ public class RoomBrowserUI : MonoBehaviour
             if (MapStore.Load(savedName, out var savedData, out _))
                 mapChoices.Add((savedName, RoomMode.CustomMap, savedName, savedData));
         // v1.7: modes PvP (al final: el codi de dalt compta amb l'ordre dels primers)
-        foreach (var pvp in new[] { RoomMode.BattleRoyale, RoomMode.Nexus, RoomMode.Flag })
+        foreach (var pvp in new[] { RoomMode.BattleRoyale, RoomMode.Nexus, RoomMode.Flag, RoomMode.Duel })
             mapChoices.Add(("PvP · " + RoomModes.Short(pvp), pvp, null, null));
         int selectedMap = currentMap != null ? 2 : 0;
         if (currentMap == null && !string.IsNullOrEmpty(customMapName))
@@ -453,7 +453,8 @@ public class RoomBrowserUI : MonoBehaviour
                 choice.mode == RoomMode.FreeMap ? "Escena de proves inclosa en el joc." :
                 choice.mode == RoomMode.BattleRoyale ? "Tots contra tots, 100 de vida, armes a terra i zona que es tanca." :
                 choice.mode == RoomMode.Nexus ? "Dos equips. Guanya qui destrueix el nexe rival." :
-                choice.mode == RoomMode.Flag ? "Dos equips. Guanya qui captura 3 banderes." : "El mapa seleccionat s'envia als companys en començar.";
+                choice.mode == RoomMode.Flag ? "Dos equips. Guanya qui captura 3 banderes." :
+                choice.mode == RoomMode.Duel ? "Duel de 2 jugadors al millor de 3 rondes. L'amfitrió tria les armes." : "El mapa seleccionat s'envia als companys en començar.";
         }
         var panel = Modal(820, 770);
         UIKit.Text(panel, "CREAR SALA", new Vector2(0, 335), new Vector2(700, 56), 38, TextAlignmentOptions.Center, UIKit.Gold);

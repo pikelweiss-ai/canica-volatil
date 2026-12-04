@@ -92,6 +92,7 @@ MonoBehaviour:
   - {fileID: 4565814256320467532, guid: a6c46d3dd20a37b4a8fb9dc9641556db, type: 3}
   chests:
   - {fileID: 5361594920931117466, guid: a220a701b3e30164db5904fa9e235366, type: 3}
+  - {fileID: 7600923475746223083, guid: d928a8dc07752404ea4dd58dc8801868, type: 3}
   - {fileID: 8823347188193179081, guid: c269fdbdd64535c4aaa58d0198fcdf44, type: 3}
   - {fileID: 4781880645178114049, guid: a7968ba7d3ca7c54fb06809d8db3c545, type: 3}
   - {fileID: 8588265568182562749, guid: 8fe47927dfddb004d95c974431b1f049, type: 3}

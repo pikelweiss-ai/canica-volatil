@@ -691,7 +691,9 @@ public partial class NetSession : MonoBehaviour
     {
         if (role != Role.Host || Room.phase != RoomPhase.Lobby || Room.mode == mode) return;
         if (mode == RoomMode.CustomMap && !HasCustomMap) return;
+        if (mode == RoomMode.Duel && HumanCount > 2) return; // 1 contra 1 només amb dos jugadors
         Room.mode = mode;
+        if (mode == RoomMode.Duel) { RemoveAllBots(); DuelSuggest = 0; }
         if (!RoomModes.IsPvp(mode)) RemoveAllBots();
         ChoosingTeams = false; PvpMapChoice = 0;
         AddSystem("Mode de joc: " + RoomModes.Short(mode) + ".", true);
@@ -736,6 +738,7 @@ public partial class NetSession : MonoBehaviour
     public void Leave(string messageForMenu)
     {
         if (role == Role.None) return;
+        if (role == Role.Client && PvpMatch.Active) PvpMatch.Instance.DropLocalLootOnLeave(); // v1.7.1: el botí no es perd en eixir
         if (role == Role.Host)
         {
             var bye = NetProtocol.Frame(Msg.Closed, w => w.Write("L'amfitrió ha tancat la sala."));
@@ -1024,6 +1027,7 @@ public partial class NetSession : MonoBehaviour
             if (version != NetProtocol.Version) { reject = "Versió diferent: la sala és " + GameVersion.Label + " i tu tens " + package + " (protocols " + NetProtocol.Version + " i " + version + ")."; kind = 3; }
             else if (Room.phase == RoomPhase.Countdown) { reject = "La partida està a punt de començar. Torna a provar-ho d'ací uns segons."; kind = 4; }
             else if (Room.phase == RoomPhase.InGame && RoomModes.IsPvp(Room.mode)) { reject = "Hi ha una partida PvP en marxa. Espera que tornen al lobby."; kind = 4; }
+            else if (Room.mode == RoomMode.Duel && HumanCount >= 2) { reject = "Esta sala és d'1 contra 1 i ja té els dos jugadors."; kind = 2; }
             else if (HumanCount >= Room.maxPlayers) { reject = "La sala està plena (" + Room.maxPlayers + "/" + Room.maxPlayers + ")."; kind = 2; }
             else if (passwordHash.Length > 0 && hash != passwordHash) { reject = hash.Length == 0 ? "Aquesta sala té contrasenya." : "Contrasenya incorrecta."; kind = 1; }
             if (reject != null)
@@ -1053,6 +1057,7 @@ public partial class NetSession : MonoBehaviour
             case Msg.Ready: p.player.ready = r.ReadBoolean(); roomDirty = true; break;
             case Msg.Chat: HostChat(p.player.id, r.ReadString()); break;
             case Msg.TeamReq: SetTeam(p.player.id, r.ReadByte()); break;
+            case Msg.DuelPick: HostDuelSuggestion(r.ReadByte()); break;
             case Msg.Pos:
                 p.player.ReadPosition(r, Time.realtimeSinceStartupAsDouble);
                 DungeonGenerator.Instance?.EnforceRemoteCombatDoor(p.player);

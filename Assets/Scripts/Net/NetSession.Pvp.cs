@@ -11,10 +11,65 @@ public partial class NetSession
     public int PvpMapPlayed { get; private set; }   // 1..N durant la partida
     const int MaxBots = 7;
 
-    void ResetPvpLobby() { ChoosingTeams = false; PvpMapChoice = 0; PvpMapPlayed = 0; }
+    void ResetPvpLobby() { ChoosingTeams = false; PvpMapChoice = 0; PvpMapPlayed = 0; DuelPicks = DuelDefault; DuelSuggest = 0; }
 
-    void WritePvpLobby(BinaryWriter w) { w.Write(ChoosingTeams); w.Write((byte)PvpMapChoice); }
-    void ReadPvpLobby(BinaryReader r) { ChoosingTeams = r.ReadBoolean(); PvpMapChoice = r.ReadByte(); }
+    void WritePvpLobby(BinaryWriter w) { w.Write(ChoosingTeams); w.Write((byte)PvpMapChoice); w.Write((ushort)DuelPicks); w.Write((ushort)DuelSuggest); }
+    void ReadPvpLobby(BinaryReader r) { ChoosingTeams = r.ReadBoolean(); PvpMapChoice = r.ReadByte(); DuelPicks = r.ReadUInt16(); DuelSuggest = r.ReadUInt16(); }
+
+    // ---------- 1 contra 1 (v1.7.1, versió primerenca) ----------
+    // L'amfitrió tria les armes de la partida (fins a 4). Qui no és l'amfitrió en pot SUGGERIR: ho veu l'amfitrió, que decidix.
+    public static readonly string[] DuelPool =
+    {
+        "Pistola", "Revolver", "Escopeta", "AK47", "SMG", "Sniper", "ArcLlum", "Ballesta",
+        "BallestaCristall", "Laser", "Shuriken", "DiscCometa", "SabreCorall", "EspasaVidre", "MartellOrbital", "Llancagranades"
+    };
+    public const int DuelMaxPicks = 4;
+    const int DuelDefault = (1 << 0) | (1 << 2) | (1 << 12); // Pistola, Escopeta i Sabre corall
+    public int DuelPicks { get; private set; } = DuelDefault;
+    public int DuelSuggest { get; private set; }
+
+    // v1.7.1: les armes es trien dins de la partida, a la preparació d'abans de la ronda 1 (o al lobby, si es toca)
+    bool DuelPickOpen => Room.phase == RoomPhase.Lobby || (PvpMatch.Instance != null && PvpMatch.Instance.Prep);
+    // Els clients reben les armes triades dins de l'estat de la partida
+    internal void ApplyDuelMatchState(int picks, int suggest) { DuelPicks = picks; DuelSuggest = suggest; }
+
+    public static int BitCount(int bits) { int n = 0; while (bits != 0) { n += bits & 1; bits >>= 1; } return n; }
+
+    public string[] DuelLoadout
+    {
+        get
+        {
+            var names = new List<string>();
+            for (int i = 0; i < DuelPool.Length && names.Count < DuelMaxPicks; i++)
+                if ((DuelPicks & (1 << i)) != 0) names.Add(DuelPool[i]);
+            if (names.Count == 0) names.Add("Pistola");
+            return names.ToArray();
+        }
+    }
+
+    // Amfitrió: posa o lleva una arma de la partida (mínim 1, màxim 4)
+    public void ToggleDuelPick(int index)
+    {
+        if (role != Role.Host || !DuelPickOpen || index < 0 || index >= DuelPool.Length) return;
+        int next = DuelPicks ^ (1 << index);
+        if (BitCount(next) < 1 || BitCount(next) > DuelMaxPicks) return;
+        DuelPicks = next;
+        roomDirty = true;
+    }
+
+    // L'altre jugador suggerix (o retira el suggeriment d')una arma
+    public void ToggleDuelSuggestion(int index)
+    {
+        if (index < 0 || index >= DuelPool.Length) return;
+        if (role == Role.Client) hostLink?.Send(NetProtocol.Frame(Msg.DuelPick, w => w.Write((byte)index)));
+    }
+
+    void HostDuelSuggestion(int index)
+    {
+        if (role != Role.Host || !DuelPickOpen || Room.mode != RoomMode.Duel || index < 0 || index >= DuelPool.Length) return;
+        DuelSuggest ^= 1 << index;
+        roomDirty = true;
+    }
 
     // El botó COMENÇAR en un mode PvP obri la tria d'equips (abans del compte enrere)
     public void OpenTeamSelect()
@@ -93,6 +148,7 @@ public partial class NetSession
     {
         if (role != Role.Host || Room.phase != RoomPhase.Lobby || !RoomModes.IsPvp(Room.mode)) return null;
         if (Players.Count >= 8 || BotCount >= MaxBots) return null;
+        if (Room.mode == RoomMode.Duel && Players.Count >= 2) return null; // 1 contra 1: només dos
         int number = 1;
         bool Taken(string n) { foreach (var p in Players.Values) if (p.name == n) return true; return false; }
         while (Taken("Bot " + number)) number++;
@@ -153,9 +209,29 @@ public partial class NetSession
     // Quan entra una persona i la sala està plena de bots, en deixa el lloc un
     void MakeRoomForHuman()
     {
+        if (Room.mode == RoomMode.Duel && Players.Count >= 2) { RemoveAllBots(); return; } // el rival humà pren el lloc del bot
         if (Players.Count < Room.maxPlayers) return;
         int newest = 0;
         foreach (var p in Players.Values) if (p.bot && p.id > newest) newest = p.id;
         if (newest > 0) Players.Remove(newest);
+    }
+}
+
+// v1.7.1: triar al lobby un dels teus mapes del Creador com a mapa de la sala
+public partial class NetSession
+{
+    public string CustomMapName => customMapName;
+
+    public bool SetCustomMapFromStore(string fileName, out string error)
+    {
+        error = null;
+        if (role != Role.Host || Room.phase != RoomPhase.Lobby) { error = "Només l'amfitrió pot triar el mapa, i abans de començar."; return false; }
+        if (!MapStore.Load(fileName, out var data, out error)) return false;
+        if (!MapStore.ValidateForPlay(data, out error)) return false;
+        if (!MapShare160.Encode(data, out var code, out error)) return false;
+        customMapName = fileName; customMapData = data; customMapCode = code;
+        if (Room.mode != RoomMode.CustomMap) SetMode(RoomMode.CustomMap);
+        else roomDirty = true;
+        return true;
     }
 }

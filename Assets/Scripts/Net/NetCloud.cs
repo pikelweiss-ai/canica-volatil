@@ -247,7 +247,7 @@ public static class NetCloud
             hasPassword = a.pw, isPublic = true, version = a.v, address = host, port = port, pingMs = -1
         };
     }
-    static RoomMode ModeOf(Announce a) => (RoomMode)Mathf.Clamp(a.mode, 0, (int)RoomMode.Flag);
+    static RoomMode ModeOf(Announce a) => (RoomMode)Mathf.Clamp(a.mode, 0, (int)RoomMode.Duel);
 
     // Sales del centre (cache de 9 s perquè la llista LAN s'actualitza cada 3 s)
     public static IEnumerator FetchCentre(Action<List<RoomInfo>> done)

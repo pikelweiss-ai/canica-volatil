@@ -105,7 +105,7 @@ public static class CosmeticStore
             hatQuality = Table(
                 "Cap|Gorra|Flor",
                 "Bolet|Cuiner|Explorador|Enginyer|Orelles de gat|Antenes|Cowboy|Gorra de repartidor",
-                "Banyes|Copalta|Viking|Capità|Bruixa|Con de trànsit",
+                "Banyes|Copalta|Viking|Capità|Bruixa|Con de trànsit|Kippà",
                 "Samurai|Cristall|Mag|Casc d'astronauta|Sultà|Pirata|Barret de medusa|Antena parabòlica",
                 "Corona|Aureola|Turban|Copa amb trenes|Drac de paper");
             trailQuality = Table(

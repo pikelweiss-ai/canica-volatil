@@ -19,6 +19,9 @@ public partial class DungeonGenerator
     public bool BossKeyLocked => lockedBossRoom != null && BossKeyOwner != KeySpent;
     GameObject keyObject;
     static Sprite keySprite;
+    // v1.7.1: si qui porta la clau cau o ix, la clau queda on estava ell (abans tornava al lloc d'on s'havia agafat)
+    bool keyDropped;
+    Vector3 lastCarrierAt;
 
     public bool IsKeyDoorCell(Vector3Int cell) => BossKeyLocked && lockedBossRoom.doorCells.Contains(cell);
     public Vector3Int[] KeyDoorCenters
@@ -165,7 +168,7 @@ public partial class DungeonGenerator
         if (BossKeyOwner == KeyOnGround)
         {
             if (Time.time < keyReadyAt) return; // encara està botant
-            if (keyCombatRoom != null && !keyCombatRoom.active && !keyCombatRoom.cleared) return;
+            if (!keyDropped && keyCombatRoom != null && !keyCombatRoom.active && !keyCombatRoom.cleared) return;
             if (player != null && player.gameObject.activeInHierarchy && NearKey(player.position))
             {
                 ChangeBossKeyOwner(localId);
@@ -180,23 +183,30 @@ public partial class DungeonGenerator
 
         if (BossKeyOwner == localId && player != null && player.gameObject.activeInHierarchy && !NetCoop.IsDown(localId))
         {
+            lastCarrierAt = player.position;
             if (NearBossLock(player.position)) ChangeBossKeyOwner(KeySpent);
             return;
         }
         if (NetCoop.IsHost && BossKeyOwner != localId &&
             NetSession.Instance.Players.TryGetValue(BossKeyOwner, out var carrier) && IsKeyPeerPresent(carrier))
         {
+            lastCarrierAt = new Vector3(carrier.x, carrier.y);
             if (NearBossLock(new Vector2(carrier.x, carrier.y))) ChangeBossKeyOwner(KeySpent);
             return;
         }
-        // Si qui la porta cau o ix, la clau torna a la sala on estava.
+        // Si qui la porta cau o ix, la clau queda al terra on estava ell (v1.7.1) i un company la pot agafar.
+        if (lastCarrierAt != default)
+        {
+            BossKeyPosition = TileNav.DropDestination(lastCarrierAt, lastCarrierAt + Vector3.down * .6f);
+            keyDropped = true;
+        }
         ChangeBossKeyOwner(KeyOnGround);
     }
 
     bool NearKey(Vector2 position)
     {
         var cell = ground.WorldToCell(position);
-        return (keyCombatRoom == null || (RoomAt(cell, 0) == keyCombatRoom && !keyCombatRoom.doorCells.Contains(cell))) &&
+        return (keyDropped || keyCombatRoom == null || (RoomAt(cell, 0) == keyCombatRoom && !keyCombatRoom.doorCells.Contains(cell))) &&
             Vector2.Distance(position, BossKeyPosition) < .8f;
     }
 
@@ -218,9 +228,12 @@ public partial class DungeonGenerator
         NetCoop.BossKeyChanged(owner);
     }
 
-    public void NetBossKeyState(int owner)
+    public void NetBossKeyState(int owner, Vector3? at = null)
     {
-        if (lockedBossRoom == null || owner == BossKeyOwner) return;
+        if (lockedBossRoom == null) return;
+        if (at.HasValue && owner == KeyOnGround && ((Vector2)at.Value - (Vector2)BossKeyPosition).sqrMagnitude > .0001f)
+        { BossKeyPosition = at.Value; keyDropped = true; }
+        if (owner == BossKeyOwner) { if (keyDropped && keyObject != null && owner == KeyOnGround) keyObject.transform.position = BossKeyPosition; return; }
         bool fromChest = BossKeyOwner == KeyInChest && owner == KeyOnGround;
         SetBossKeyState(owner);
         if (fromChest) ui?.ShowBanner("LA CLAU DEL BOSS!", 1.4f);
@@ -233,6 +246,11 @@ public partial class DungeonGenerator
         bool fromChest = BossKeyOwner == KeyInChest && owner == KeyOnGround;
         BossKeyOwner = owner;
         if (keyObject != null) keyObject.SetActive(owner == KeyOnGround);
+        if (owner == KeyOnGround && keyDropped && keyObject != null)
+        {
+            keyObject.transform.position = BossKeyPosition;
+            keyReadyAt = Time.time + 1.2f; // no la torna a agafar de seguida qui l'ha deixada caure
+        }
         if (fromChest && keyObject != null)
         {
             keyReadyAt = Time.time + KeyPopTime + .25f;

@@ -1,0 +1,10 @@
+from hatview import sheet
+K = [
+ ".....nnnnnn.....",
+ "...nnNMnnMNnn...",
+ "...nNMNnnNMNn...",
+ "...nlwawwawln...",
+ "....nnnnnnnn....",
+]
+for r in K: assert len(r)==16, r
+sheet(r"out/kippa-final.png", [K], S=26)

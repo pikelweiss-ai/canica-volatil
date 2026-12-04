@@ -74,27 +74,69 @@ public static class RunAmulets
     public static int? RemoteAttacker { get; set; }
     // v1.7: als modes PvP també hi ha amulets, amb efectes pensats per a la vida de 100 (els aplica PvpMatch)
     public static bool PvpGame => NetSession.Active && RoomModes.IsPvp(NetSession.Instance.Room.mode) && DungeonGenerator.Instance != null;
-    public static bool Enabled => DungeonGenerator.Instance != null && RunState.Active && (PvpGame || !PvpMatch.Active);
+    public static bool Enabled => FreeMap || (DungeonGenerator.Instance != null && RunState.Active && (PvpGame || !PvpMatch.Active));
+
+    // v1.7.1: al mapa lliure (escena del Creatiu) també hi ha amulets: es trien al panell Creatiu, sense ofertes ni cofres
+    static int freeMapScene = -1;
+    static bool freeMapCached;
+    public static bool FreeMap
+    {
+        get
+        {
+            int handle = UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;
+            if (handle != freeMapScene)
+            {
+                freeMapScene = handle;
+                freeMapCached = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == CreativeMode.Scene;
+                if (freeMapCached) Reset(); // cada visita al mapa lliure comença sense amulets
+            }
+            return freeMapCached;
+        }
+    }
+
+    // El jugador local: a la masmorra el sap el generador; al mapa lliure es busca per l'etiqueta
+    static Transform LocalPlayer => DungeonGenerator.Instance != null ? DungeonGenerator.Instance.player : GameObject.FindWithTag("Player")?.transform;
+
+    // Mode Creatiu (només l'amfitrió): posa o lleva un amulet. Si les tres ranures estan plenes, canvia l'última.
+    public static bool CreativeToggle(int id, Amulet amulet)
+    {
+        if (!FreeMap || NetCoop.IsClient || Info(amulet) == null) return false;
+        var kit = Get(id);
+        int at = Array.IndexOf(kit.Equipped, amulet);
+        if (at >= 0) Equip(kit, at, Amulet.None);
+        else
+        {
+            int free = Array.IndexOf(kit.Equipped, Amulet.None);
+            Equip(kit, free >= 0 ? free : Slots - 1, amulet);
+            if (amulet == Amulet.PhoenixFeather) kit.PhoenixUsed = false;
+            if (amulet == Amulet.GlassShield) kit.GlassReady = 0f;
+        }
+        UpdateState(id);
+        return true;
+    }
 
     static readonly Dictionary<Amulet, string> PvpText = new()
     {
         { Amulet.GlassShield, "Para un colp cada 15 s." },
-        { Amulet.Whetstone, "+6 de mal cada tercer impacte." },
+        { Amulet.Whetstone, "+5 de mal cada tercer impacte." },
         { Amulet.Hourglass, "−12 % de temps entre atacs." },
         { Amulet.Horseshoe, "+10 % de velocitat." },
         { Amulet.Magnet, "Agafes cures i potenciadors des de més lluny." },
         { Amulet.StoneHeart, "+15 de vida màxima." },
         { Amulet.HawkEye, "+20 % d’abast i +15 % de camp de visió." },
-        { Amulet.PoisonDrop, "25 % d’enverinar: 12 de mal en 3 s." },
+        { Amulet.PoisonDrop, "25 % d’enverinar: 10 de mal en 3 s." },
         { Amulet.VampireTooth, "Recuperes 30 de vida en eliminar un rival." },
         { Amulet.LuckyCoin, "15 % de millorar l’arma d’un cofre." },
-        { Amulet.Thorns, "Torna 6 de mal a qui et pega de prop." },
+        { Amulet.Thorns, "Torna 5 de mal a qui et pega de prop." },
         { Amulet.PhoenixFeather, "Una vegada per partida, no caus: et quedes amb mitja vida." },
         { Amulet.DragonHeart, "+30 % de mal amb menys del 30 % de vida." },
         { Amulet.ShatteredMirror, "Els projectils guanyen un rebot." },
         { Amulet.ForbiddenBook, "+30 % de mal i −20 de vida màxima." }
     };
-    public static string Describe(AmuletInfo info) => info == null ? "" : PvpGame && PvpText.TryGetValue(info.id, out var text) ? text : info.description;
+    // v1.7.1 (ressenya de Marc): a PvP es diu si l'amulet fa efecte SEMPRE o només QUAN PASSA alguna cosa (i llavors s'avisa en pantalla)
+    static readonly HashSet<Amulet> AlwaysOn = new() { Amulet.Horseshoe, Amulet.StoneHeart, Amulet.Hourglass, Amulet.Magnet, Amulet.HawkEye, Amulet.LuckyCoin, Amulet.ShatteredMirror };
+    public static string Describe(AmuletInfo info) => info == null ? "" : PvpGame && PvpText.TryGetValue(info.id, out var text)
+        ? (AlwaysOn.Contains(info.id) ? "SEMPRE: " : "QUAN PASSA (t'avisa): ") + text : info.description;
     // El que pot vendre un mercader a PvP (la Moneda de la sort i l'Estrella caiguda no)
     public static Amulet PickPvpStock(System.Random rng)
     {
@@ -251,9 +293,12 @@ public static class RunAmulets
         else Apply(LocalId, action, first, second);
     }
 
+    // v1.7.1: un jugador mort (espectador) no pot tocar els amulets: ni tirar-los ni canviar-los de lloc
     public static bool Apply(int id, Action action, int first, int second)
     {
         if (!Enabled || NetCoop.IsClient) return false;
+        if (action is Action.Choose or Action.Discard or Action.Swap or Action.PassOffer &&
+            PvpGame && PvpMatch.Instance != null && !PvpMatch.Instance.IsAlive(id)) return false;
         var kit = Get(id);
         switch (action)
         {
@@ -281,12 +326,35 @@ public static class RunAmulets
             case Action.Phoenix:
                 if (!kit.Has(Amulet.PhoenixFeather) || kit.PhoenixUsed) return false;
                 kit.PhoenixUsed = true;
+                // v1.7.1: la Ploma es gasta de veritat: en reviure desapareix de la ranura (abans quedava inútil)
+                for (int slot = 0; slot < Slots; slot++)
+                    if (kit.Equipped[slot] == Amulet.PhoenixFeather) { Equip(kit, slot, Amulet.None); kit.Moves++; }
                 break;
             default:
                 return false;
         }
         UpdateState(id);
         return true;
+    }
+
+    // v1.7.1 (només l'amfitrió): tots els amulets del jugador queden al terra al voltant de 'at' (en morir al battle royale o en eixir)
+    public static void DropAll(int id, Vector3 at)
+    {
+        if (!Enabled || NetCoop.IsClient) return;
+        var kit = Get(id);
+        bool any = false;
+        for (int i = 0; i < Slots; i++)
+        {
+            var amulet = kit.Equipped[i];
+            if (amulet == Amulet.None) continue;
+            Equip(kit, i, Amulet.None);
+            kit.Moves++;
+            any = true;
+            if (amulet == Amulet.PhoenixFeather && kit.PhoenixUsed) continue; // una Ploma ja gastada es trenca
+            float angle = (i / (float)Slots) * Mathf.PI * 2f + .5f;
+            AmuletPickup.Spawn(amulet, at, TileNav.DropDestination(at, at + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * 1.1f));
+        }
+        if (any) UpdateState(id);
     }
 
     static bool Drop(int id, Loadout kit, int index)
@@ -305,7 +373,7 @@ public static class RunAmulets
         position = default;
         if (id == LocalId)
         {
-            var player = DungeonGenerator.Instance?.player;
+            var player = LocalPlayer;
             if (player == null) return false;
             position = player.position;
             return true;
@@ -350,7 +418,7 @@ public static class RunAmulets
         // Tirar i arreplegar no cura: si no, el Cor de pedra o el Llibre prohibit donarien vida sense fi
         bool fromFloor = Local.Moves != Local.SeenMoves;
         Local.SeenMoves = Local.Moves;
-        var player = DungeonGenerator.Instance?.player;
+        var player = LocalPlayer;
         if (player != null) player.GetComponent<PlayerHealth>()?.RefreshAmuletHealth(!fromFloor);
     }
 
@@ -391,7 +459,11 @@ public static class RunAmulets
         if (action == Action.Glass && Local.Has(Amulet.GlassShield) && Time.time >= Local.GlassReady)
             Local.GlassReady = Time.time + 15f;
         else if (action == Action.Phoenix && Local.Has(Amulet.PhoenixFeather) && !Local.PhoenixUsed)
+        {
             Local.PhoenixUsed = true;
+            for (int slot = 0; slot < Slots; slot++)
+                if (Local.Equipped[slot] == Amulet.PhoenixFeather) Local.Equipped[slot] = Amulet.None;
+        }
         else return false;
         NetCoop.AmuletRequest(action, 0, 0);
         Changed?.Invoke();
@@ -413,8 +485,8 @@ public static class RunAmulets
 
     public static ChestRarity ChestQuality(ChestRarity rarity, int playerId, float roll)
     {
-        if (!Enabled || rarity >= Legendary || !Get(playerId).Has(Amulet.LuckyCoin) || roll >= .15f) return rarity;
-        return rarity == ChestRarity.PocComu ? Common : rarity + 1;
+        if (!Enabled || rarity == Legendary || !Get(playerId).Has(Amulet.LuckyCoin) || roll >= .15f) return rarity;
+        return ChestTier.Next(rarity); // Comú → verd → rar → èpic → llegendari
     }
 
     public static int Hit(EnemyHealth target, int damage, out int attacker)
@@ -426,14 +498,17 @@ public static class RunAmulets
         if (kit.Has(Amulet.DragonHeart) && PlayerHealthFraction(attacker) < .3f) power *= 1.3f;
         int extra = kit.Has(Amulet.Whetstone) && ++kit.Hits % 3 == 0 ? 1 : 0;
         if (kit.Has(Amulet.PoisonDrop) && UnityEngine.Random.value < .25f) target.PoisonFromAmulet(attacker);
-        return Mathf.Max(1, Mathf.RoundToInt(damage * power)) + extra;
+        return LastHitFinal = Mathf.Max(1, Mathf.RoundToInt(damage * power)) + extra;
     }
+
+    // v1.7.1: el mal que ha eixit de l'últim Hit (l'amfitrió el torna al client que ha colpejat; -1 = cap)
+    public static int LastHitFinal = -1;
 
     static float PlayerHealthFraction(int id)
     {
         if (id == LocalId)
         {
-            var hp = DungeonGenerator.Instance?.player?.GetComponent<PlayerHealth>();
+            var hp = LocalPlayer?.GetComponent<PlayerHealth>();
             if (hp != null) return hp.currentHealth / (float)hp.maxHealth;
         }
         else if (NetSession.Instance != null && NetSession.Instance.Players.TryGetValue(id, out var peer) && peer.maxHealth > 0)
@@ -447,7 +522,7 @@ public static class RunAmulets
         var kit = Get(attacker);
         if (!kit.Has(Amulet.VampireTooth) || ++kit.Kills % 12 != 0) return;
         if (NetCoop.Online) NetCoop.HealAlly(attacker);
-        else DungeonGenerator.Instance.player?.GetComponent<PlayerHealth>()?.Heal(1);
+        else LocalPlayer?.GetComponent<PlayerHealth>()?.Heal(1);
     }
 
     public static void Tick()
@@ -457,7 +532,7 @@ public static class RunAmulets
         {
             var kit = Get(id);
             if (!kit.Has(Amulet.FallenStar) || Time.time < kit.StarReady || NetCoop.IsDown(id)) continue;
-            var player = DungeonGenerator.Instance.player;
+            var player = LocalPlayer;
             Vector2 origin;
             if (id == LocalId && player != null && player.gameObject.activeInHierarchy) origin = player.position;
             else if (NetSession.Instance != null && NetSession.Instance.Players.TryGetValue(id, out var peer) &&

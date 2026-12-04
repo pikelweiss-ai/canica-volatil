@@ -116,8 +116,8 @@ public class DungeonUI : MonoBehaviour
         UIKit.Text(root, coop ? "Partida cooperativa" : "Partida en solitari", new Vector2(0, 268), new Vector2(1200, 40), 26, TextAlignmentOptions.Center, UIKit.Muted);
 
         // Resum
-        RectTransform left = UIKit.Box(root, new Vector2(-270, 10), new Vector2(500, 430), new Color(0.04f, 0.07f, 0.1f, 0.92f), "Resum");
-        UIKit.Text(left, "RESUM", new Vector2(0, 180), new Vector2(460, 44), 30, TextAlignmentOptions.Center, UIKit.Gold);
+        RectTransform left = UIKit.Box(root, new Vector2(-270, 0), new Vector2(500, 500), new Color(0.04f, 0.07f, 0.1f, 0.92f), "Resum");
+        UIKit.Text(left, "RESUM", new Vector2(0, 212), new Vector2(460, 44), 30, TextAlignmentOptions.Center, UIKit.Gold);
         string fav = RunStats.FavoriteWeapon(out int favKills);
         var rows = new (string, string)[]
         {
@@ -129,29 +129,32 @@ public class DungeonUI : MonoBehaviour
             ("Arma favorita", fav != null ? $"{fav} ({favKills})" : "—"),
             ("Sales netejades", RunStats.RoomsCleared.ToString()),
             ("Cofres oberts", RunStats.ChestsOpened.ToString()),
+            ("Dany rebut", RunStats.DamageTaken.ToString()),
+            ("Vida recuperada", RunStats.HealthRecovered.ToString()),
+            ("Cures consumides", RunStats.HealsUsed.ToString()),
         };
         for (int i = 0; i < rows.Length; i++)
         {
-            float y = 125 - i * 42;
-            UIKit.Text(left, rows[i].Item1, new Vector2(-100, y), new Vector2(260, 38), 24, TextAlignmentOptions.MidlineLeft);
-            UIKit.Text(left, rows[i].Item2, new Vector2(115, y), new Vector2(220, 38), 24, TextAlignmentOptions.MidlineRight, Color.white);
+            float y = 160 - i * 38;
+            UIKit.Text(left, rows[i].Item1, new Vector2(-100, y), new Vector2(260, 36), 23, TextAlignmentOptions.MidlineLeft);
+            UIKit.Text(left, rows[i].Item2, new Vector2(115, y), new Vector2(220, 36), 23, TextAlignmentOptions.MidlineRight, Color.white);
         }
 
         // Records
-        RectTransform right = UIKit.Box(root, new Vector2(270, 10), new Vector2(500, 430), new Color(0.04f, 0.07f, 0.1f, 0.92f), "Records");
-        UIKit.Text(right, coop ? "RÈCORDS · COOPERATIU" : "RÈCORDS · SOL", new Vector2(0, 180), new Vector2(460, 44), 30, TextAlignmentOptions.Center, UIKit.Gold);
-        UIKit.Text(right, "Ara", new Vector2(10, 128), new Vector2(100, 30), 20, TextAlignmentOptions.Center, UIKit.Muted);
-        UIKit.Text(right, "Millor", new Vector2(150, 128), new Vector2(160, 30), 20, TextAlignmentOptions.Center, UIKit.Muted);
+        RectTransform right = UIKit.Box(root, new Vector2(270, 0), new Vector2(500, 500), new Color(0.04f, 0.07f, 0.1f, 0.92f), "Records");
+        UIKit.Text(right, coop ? "RÈCORDS · COOPERATIU" : "RÈCORDS · SOL", new Vector2(0, 212), new Vector2(460, 44), 30, TextAlignmentOptions.Center, UIKit.Gold);
+        UIKit.Text(right, "Ara", new Vector2(10, 160), new Vector2(100, 30), 20, TextAlignmentOptions.Center, UIKit.Muted);
+        UIKit.Text(right, "Millor", new Vector2(150, 160), new Vector2(160, 30), 20, TextAlignmentOptions.Center, UIKit.Muted);
         for (int i = 0; i < records.Count; i++)
         {
-            float y = 80 - i * 58;
+            float y = 112 - i * 58;
             var rec = records[i];
             UIKit.Text(right, rec.label, new Vector2(-150, y), new Vector2(180, 40), 24, TextAlignmentOptions.MidlineLeft);
             UIKit.Text(right, rec.value.ToString(), new Vector2(10, y), new Vector2(100, 40), 26, TextAlignmentOptions.Center, Color.white);
             UIKit.Text(right, rec.isNew ? "NOU RÈCORD!" : rec.best.ToString(), new Vector2(150, y), new Vector2(180, 40), rec.isNew ? 22 : 26,
                 TextAlignmentOptions.Center, rec.isNew ? UIKit.Gold : UIKit.TextColor);
         }
-        UIKit.Text(right, "El Mode Creatiu no compta.", new Vector2(0, -185), new Vector2(460, 30), 18, TextAlignmentOptions.Center, UIKit.Dim);
+        UIKit.Text(right, "El Mode Creatiu no compta.", new Vector2(0, -222), new Vector2(460, 30), 18, TextAlignmentOptions.Center, UIKit.Dim);
 
         // Botons
         if (waitForHost)

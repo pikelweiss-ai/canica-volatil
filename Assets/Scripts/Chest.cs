@@ -5,7 +5,18 @@ using UnityEngine.Events;
 using UnityEngine.Tilemaps;
 using TMPro;
 
-public enum ChestRarity { Comu, Rar, Epic, Llegendari, PocComu } // PocComu és una qualitat d'arma.
+public enum ChestRarity { Comu, Rar, Epic, Llegendari, PocComu } // PocComu = VERD (v1.7.1: té els seus cofres verds i la seua arma verda)
+
+// L'ordre de veritat de les qualitats: Comú, Verd (PocComu), Rar, Èpic, Llegendari. Al codi el verd val 4 (per no trencar res guardat),
+// per això NO es pot comparar amb >= ni sumar-hi 1: s'usa Tier() i Next().
+public static class ChestTier
+{
+    public static int Tier(ChestRarity r) => r == ChestRarity.PocComu ? 1 : r == ChestRarity.Comu ? 0 : (int)r + 1;
+    public static ChestRarity Next(ChestRarity r) =>
+        r == ChestRarity.Comu ? ChestRarity.PocComu : r == ChestRarity.PocComu ? ChestRarity.Rar : r == ChestRarity.Rar ? ChestRarity.Epic : ChestRarity.Llegendari;
+    // Nom del color per als cofres (el verd és el «poc comú»)
+    public static string Label(ChestRarity r) => r == ChestRarity.PocComu ? "Verd" : r == ChestRarity.Comu ? "Comú" : r == ChestRarity.Rar ? "Rar" : r == ChestRarity.Epic ? "Èpic" : "Llegendari";
+}
 
 // Cofre que s'obri amb la E:
 // 1) Vibra/es sacseja durant 'openTime' segons (amb soroll de colps de fusta)
@@ -371,7 +382,7 @@ public class Chest : MonoBehaviour
             }
             if (!royale || Random.value < .6f)
             {
-                var cure = HealItem.Random(quality >= ChestRarity.Epic && quality != ChestRarity.PocComu ? quality : ChestRarity.Epic);
+                var cure = HealItem.Random(ChestTier.Tier(quality) >= 3 ? quality : ChestRarity.Epic);
                 if (cure != null && (swap == null || !match.UseBotChestHeal(lootPlayerId, cure)))
                     HealPickup.Spawn(cure, from, SafeLootOffset(to, new Vector3(.7f, .1f, 0f)));
             }
@@ -382,14 +393,14 @@ public class Chest : MonoBehaviour
         ItemPickup.Spawn(weapon, from, to);
 
         // Cura: com més rar el cofre, millor pot ser l'item (i els èpics i llegendaris en donen 2)
-        int heals = quality >= ChestRarity.Epic ? 2 : (Random.value < healChance ? 1 : 0);
+        int heals = ChestTier.Tier(quality) >= 3 ? 2 : (Random.value < healChance ? 1 : 0);
         for (int i = 0; i < heals; i++)
         {
             HealItem heal = HealItem.Random(quality);
             if (heal != null)
                 HealPickup.Spawn(heal, from, SafeLootOffset(to, new Vector3(i == 0 ? 0.7f : -0.7f, 0.1f, 0f)));
         }
-        for (int i = 0; i < (int)quality + 1; i++)
+        for (int i = 0; i < (quality == ChestRarity.PocComu ? 2 : (int)quality + 1); i++) // monedes: comú 1, verd 2, rar 2, èpic 3, llegendari 4 (com abans)
             CoinDrop.Spawn(from, SafeLootOffset(to, Random.insideUnitCircle * 0.8f));
     }
 

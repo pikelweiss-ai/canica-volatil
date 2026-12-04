@@ -110,7 +110,7 @@ public partial class NetBot
         if (!Check(hp.currentHealth == baseHp - 1, "Dent: cura un cor cada dotze baixes")) yield break;
         if (!Equip(Amulet.LuckyCoin)) yield break;
         int coins = RunAmulets.CoinValue() + RunAmulets.CoinValue() + RunAmulets.CoinValue() + RunAmulets.CoinValue();
-        if (!Check(coins == 5 && RunAmulets.ChestQuality(ChestRarity.Comu, 0, .149f) == ChestRarity.Rar &&
+        if (!Check(coins == 5 && RunAmulets.ChestQuality(ChestRarity.Comu, 0, .149f) == ChestRarity.PocComu && RunAmulets.ChestQuality(ChestRarity.PocComu, 0, .149f) == ChestRarity.Rar &&
             RunAmulets.ChestQuality(ChestRarity.Comu, 0, .15f) == ChestRarity.Comu, "Sort: +25 % monedes i llindar del 15 % en cofres")) yield break;
 
         if (!Equip(Amulet.Thorns)) yield break;
@@ -122,6 +122,7 @@ public partial class NetBot
         hp.TakeDamage(99);
         if (!Check(kit.PhoenixUsed && hp.currentHealth == Mathf.CeilToInt(baseHp * .5f) &&
             !RunAmulets.Apply(0, RunAmulets.Action.Phoenix, 0, 0), "Ploma: una sola resurrecció a mitja vida")) yield break;
+        if (!Check(!kit.Has(Amulet.PhoenixFeather), "Ploma: en reviure es gasta i desapareix de la ranura")) yield break;
 
         if (!Equip(Amulet.DragonHeart)) yield break;
         hp.currentHealth = 1;

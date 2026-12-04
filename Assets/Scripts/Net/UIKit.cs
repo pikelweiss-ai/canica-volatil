@@ -106,6 +106,8 @@ public static class UIKit
         if (action != null) b.onClick.AddListener(action);
         var t = Text(r, label, Vector2.zero, size - new Vector2(16, 6), fontSize, TextAlignmentOptions.Center, LabelColor(style));
         t.textWrappingMode = TextWrappingModes.NoWrap;
+        t.enableAutoSizing = true; t.fontSizeMax = fontSize; t.fontSizeMin = Mathf.Max(8f, fontSize * .55f); // v1.7.1: un text llarg es fa menut en lloc de eixir-se del botó
+        Stretch(t.rectTransform, 8, 3, 8, 3); // el text segueix la mida del botó si després es canvia
         // L'ombra segueix el boto si s'amaga
         if (shadow != null) { var follow = r.gameObject.AddComponent<ShadowFollower>(); follow.shadow = shadow.gameObject; }
         return new UIButton { button = b, image = r.GetComponent<Image>(), label = t, rect = r, style = style };
@@ -216,7 +218,29 @@ public static class UIKit
 public class ShadowFollower : MonoBehaviour
 {
     public GameObject shadow;
-    void OnEnable() { if (shadow != null) shadow.SetActive(true); }
+    Vector2 lastPosition;
+    void OnEnable()
+    {
+        var self = (RectTransform)transform;
+        if (shadow != null)
+        {
+            shadow.SetActive(true);
+            var back = (RectTransform)shadow.transform;
+            if (back.anchorMin == self.anchorMin && back.anchorMax == self.anchorMax && back.pivot == self.pivot) back.anchoredPosition = self.anchoredPosition + new Vector2(0, -4);
+        }
+        lastPosition = self.anchoredPosition;
+    }
+    // v1.7.1: si el botó es mou després de crear-lo (MAPA CREAT al lobby), l'ombra el segueix (abans quedava un rectangle negre al lloc vell)
+    void LateUpdate()
+    {
+        if (shadow == null) return;
+        var self = (RectTransform)transform; var back = (RectTransform)shadow.transform;
+        if (back.sizeDelta != self.sizeDelta && back.anchorMin == self.anchorMin && back.anchorMax == self.anchorMax) back.sizeDelta = self.sizeDelta;
+        Vector2 now = self.anchoredPosition;
+        if (now == lastPosition) return;
+        back.anchoredPosition += now - lastPosition;
+        lastPosition = now;
+    }
     void OnDisable() { if (shadow != null) shadow.SetActive(false); }
     void OnDestroy() { if (shadow != null) Destroy(shadow); }
 }

@@ -67,9 +67,34 @@ public class PvpZoneView : MonoBehaviour
     }
 
     // player: on és el jugador local (null si no cal fletxa)
-    public void Draw(Vector2 centre, float radius, Vector2? player)
+    // v1.7.1: el cercle blanc de ratlles marca cap a on es tancarà la zona
+    LineRenderer nextEdge;
+    void DrawNext(Vector2? centre, float radius, float time)
+    {
+        if (nextEdge == null)
+        {
+            nextEdge = new GameObject("Zona següent").AddComponent<LineRenderer>();
+            nextEdge.transform.SetParent(transform, false);
+            nextEdge.material = new Material(Shader.Find("Sprites/Default"));
+            nextEdge.loop = true; nextEdge.positionCount = Segments; nextEdge.useWorldSpace = true;
+            nextEdge.sortingLayerName = "PlayerName"; nextEdge.sortingOrder = 805;
+            nextEdge.startWidth = nextEdge.endWidth = .08f;
+        }
+        nextEdge.enabled = centre.HasValue;
+        if (!centre.HasValue) return;
+        float pulse = .5f + .5f * Mathf.Sin(time * 3f);
+        nextEdge.startColor = nextEdge.endColor = new Color(1f, 1f, 1f, .55f + .35f * pulse);
+        for (int i = 0; i < Segments; i++)
+        {
+            float a = i * Mathf.PI * 2f / Segments;
+            nextEdge.SetPosition(i, centre.Value + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius);
+        }
+    }
+
+    public void Draw(Vector2 centre, float radius, Vector2? player, Vector2? next = null, float nextRadius = 0f)
     {
         float time = Time.time;
+        DrawNext(next, nextRadius, time);
         foreach (var ring in clouds) Shape(ring, centre, radius, time);
         Shape(glow, centre, radius + Mathf.Sin(time * 3.1f) * .06f, time);
         float pulse = .5f + .5f * Mathf.Sin(time * 5f);

@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 3
   handScale: 0.75
   damage: 1
-  maxShots: 300
+  maxShots: 450
   cooldown: 0.067
   knockbackForce: 0.5
   projectilePrefab: {fileID: 0}

@@ -33,15 +33,19 @@ public class EnemyHealth : MonoBehaviour
     public Color deathColor = new Color(0.6f, 0.9f, 0.35f);
 
     public bool IsDead => isDead;
-    public bool CanBeTargeted => pvp != null ? pvp.Targetable : V140 == null || !V140.MoleUnderground;
+    // v1.7.1: un Fantasma en fase (transparent, travessant parets) no es pot colpejar
+    EnemyTeleporter ghost; bool ghostLooked;
+    bool GhostPhasing { get { if (!ghostLooked) { ghost = GetComponent<EnemyTeleporter>(); ghostLooked = true; } return ghost != null && ghost.Phasing; } }
+    public bool CanBeTargeted => pvp != null ? pvp.Targetable : (V140 == null || !V140.MoleUnderground) && !GhostPhasing;
     // v1.7: si no és null, açò no és un enemic sinó la diana d'un rival (o el nexe) en un mode PvP
     [System.NonSerialized] public PvpTarget pvp;
     bool PvpColp(int damage, ProjectileEffect effect = ProjectileEffect.None, int pvpDamage = 0)
     {
         if (pvp == null) return false;
-        if (pvp.Targetable && !PvpMatch.Instance.IsShieldedNexus(pvp.id))
+        if (pvp.Targetable && (PvpMatch.Instance == null || !PvpMatch.Instance.IsShieldedNexus(pvp.id)))
         {
-            Fx.DamageNumber(transform.position, pvpDamage > 0 ? pvpDamage : PvpMatch.ScaleDamage(damage), Color.white);
+            // v1.7.1: el número de mal el torna l'amfitrió (amb llibre, ràbia, esmoladora i topall); sols a la torreta el posem ací
+            if (pvp.id >= PvpMatch.TurretIdBase) Fx.DamageNumber(transform.position, pvpDamage > 0 ? pvpDamage : PvpMatch.ScaleDamage(damage), Color.white);
             pvp.Hit(damage, effect, pvpDamage);
         }
         return true;
@@ -105,6 +109,7 @@ public class EnemyHealth : MonoBehaviour
     public void TakeProjectileHit(int damage, Vector2 knockback, ProjectileEffect effect, int pvpDamage = 0)
     {
         if (isDead || PvpColp(damage, effect, pvpDamage)) return;
+        if (!netProxy && damage < 9999 && GhostPhasing) return;
         NoteHitter();
         if (!netProxy && damage < 9999 && boss != null && boss.ReflectProjectile(knockback)) return;
         if (!netProxy && damage < 9999 && V140 != null && V140.BlockHit(knockback, false, true)) return;
@@ -166,6 +171,7 @@ public class EnemyHealth : MonoBehaviour
     public void TakeHit(int damage, Vector2 knockback)
     {
         if (isDead || PvpColp(damage)) return;
+        if (!netProxy && damage < 9999 && GhostPhasing) return;
         NoteHitter();
         if (!netProxy && !skipBlock && damage < 9999 && V140 != null && V140.BlockHit(knockback, knockback.sqrMagnitude > .001f, false)) return;
 
@@ -252,6 +258,7 @@ public class EnemyHealth : MonoBehaviour
     public void TakeDamage(int damage)
     {
         if (isDead) return;
+        if (!netProxy && damage < 9999 && GhostPhasing) return;
         if (netProxy) { NetCoop.ProxyHit(this, damage, Vector2.zero); return; }
 
         if (boss != null && damage < 9999 && boss.GuardDamage(damage)) return;

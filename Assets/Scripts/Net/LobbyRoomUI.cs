@@ -12,7 +12,7 @@ public class LobbyRoomUI : MonoBehaviour
     TextMeshProUGUI roomTitle, roomSub, codeText, playersTitle, countdown, hint;
     RectTransform playerList, hostBox, addressRow;
     TextMeshProUGUI addressText;
-    UIKit.UIButton mainButton, modeDungeon, modeFree, modeCustom, copyAddressButton, modeRoyale, modeNexus, modeFlag;
+    UIKit.UIButton mainButton, modeDungeon, modeFree, modeCustom, copyAddressButton, modeRoyale, modeNexus, modeFlag, modeDuel;
     float nextRefresh;
     int lastCountdown = -1;
 
@@ -66,12 +66,13 @@ public class LobbyRoomUI : MonoBehaviour
 
         hostBox = UIKit.Empty(panel, "Amfitrio");
         UIKit.Text(hostBox, "MODE DE JOC", new Vector2(0, -90), new Vector2(340, 24), 17, TextAlignmentOptions.MidlineLeft, UIKit.Muted);
-        modeRoyale = UIKit.Button(hostBox, "BATTLE ROYALE", new Vector2(-116, -168), new Vector2(108, 40), () => s.SetMode(RoomMode.BattleRoyale), UIKit.Style.Normal, 13);
-        modeNexus = UIKit.Button(hostBox, "NEXE", new Vector2(0, -168), new Vector2(108, 40), () => s.SetMode(RoomMode.Nexus), UIKit.Style.Normal, 15);
-        modeFlag = UIKit.Button(hostBox, "BANDERA", new Vector2(116, -168), new Vector2(108, 40), () => s.SetMode(RoomMode.Flag), UIKit.Style.Normal, 15);
+        modeRoyale = UIKit.Button(hostBox, "ROYALE", new Vector2(-129, -168), new Vector2(82, 40), () => s.SetMode(RoomMode.BattleRoyale), UIKit.Style.Normal, 13);
+        modeNexus = UIKit.Button(hostBox, "NEXE", new Vector2(-43, -168), new Vector2(82, 40), () => s.SetMode(RoomMode.Nexus), UIKit.Style.Normal, 14);
+        modeFlag = UIKit.Button(hostBox, "BANDERA", new Vector2(43, -168), new Vector2(82, 40), () => s.SetMode(RoomMode.Flag), UIKit.Style.Normal, 12);
+        modeDuel = UIKit.Button(hostBox, "1 vs 1", new Vector2(129, -168), new Vector2(82, 40), () => s.SetMode(RoomMode.Duel), UIKit.Style.Normal, 14);
         modeDungeon = UIKit.Button(hostBox, "MASMORRA", new Vector2(-88, -122), new Vector2(166, 40), () => s.SetMode(RoomMode.Dungeon), UIKit.Style.Normal, 19);
         modeFree = UIKit.Button(hostBox, "MAPA LLIURE", new Vector2(88, -122), new Vector2(166, 40), () => s.SetMode(RoomMode.FreeMap), UIKit.Style.Normal, 19);
-        modeCustom = UIKit.Button(hostBox, "MAPA CREAT", Vector2.zero, new Vector2(108, 42), () => s.SetMode(RoomMode.CustomMap), UIKit.Style.Normal, 15);
+        modeCustom = UIKit.Button(hostBox, "MAPA CREAT", Vector2.zero, new Vector2(108, 42), () => CustomMapPickerUI.Show(s), UIKit.Style.Normal, 15);
         modeCustom.rect.anchoredPosition = new Vector2(0, -122);
         modeCustom.rect.gameObject.SetActive(false);
 
@@ -215,7 +216,7 @@ public class LobbyRoomUI : MonoBehaviour
         hostBox.gameObject.SetActive(host);
         if (host)
         {
-            bool customAvailable = s.HasCustomMap;
+            bool customAvailable = true; // v1.7.1: sempre es pot triar un mapa del Creador (obri la llista dels teus mapes)
             modeCustom.rect.gameObject.SetActive(customAvailable);
             if (customAvailable)
             {
@@ -237,8 +238,9 @@ public class LobbyRoomUI : MonoBehaviour
             modeRoyale.SetStyle(room.mode == RoomMode.BattleRoyale ? UIKit.Style.Primary : UIKit.Style.Normal);
             modeNexus.SetStyle(room.mode == RoomMode.Nexus ? UIKit.Style.Primary : UIKit.Style.Normal);
             modeFlag.SetStyle(room.mode == RoomMode.Flag ? UIKit.Style.Primary : UIKit.Style.Normal);
-            modeRoyale.SetInteractable(lobby); modeNexus.SetInteractable(lobby); modeFlag.SetInteractable(lobby);
-            modeDungeon.SetInteractable(lobby); modeFree.SetInteractable(lobby); modeCustom.SetInteractable(lobby && customAvailable);
+            modeDuel.SetStyle(room.mode == RoomMode.Duel ? UIKit.Style.Primary : UIKit.Style.Normal);
+            modeRoyale.SetInteractable(lobby); modeNexus.SetInteractable(lobby); modeFlag.SetInteractable(lobby); modeDuel.SetInteractable(lobby && s.HumanCount <= 2);
+            modeDungeon.SetInteractable(lobby); modeFree.SetInteractable(lobby); modeCustom.SetInteractable(lobby && customAvailable && s.HumanCount <= s.Room.maxPlayers);
             if (room.phase == RoomPhase.Countdown) { mainButton.SetStyle(UIKit.Style.Normal); mainButton.SetLabel("ATURAR"); mainButton.SetInteractable(true); }
             else if (s.EveryoneReady) { mainButton.SetStyle(UIKit.Style.Primary); mainButton.SetLabel(RoomModes.IsPvp(room.mode) ? "EQUIPS I MAPA" : s.Players.Count == 1 ? "COMENÇAR (SOLO)" : "COMENÇAR PARTIDA"); mainButton.SetInteractable(true); }
             else { mainButton.SetStyle(UIKit.Style.Normal); mainButton.SetLabel("ESPERANT " + s.ReadyCount + "/" + s.Players.Count + " LLESTOS"); mainButton.SetInteractable(false); }
@@ -376,6 +378,7 @@ public class InGameNetUI : MonoBehaviour
     readonly System.Collections.Generic.Dictionary<int, UIKit.UIButton> creativeButtons = new();
     float next;
 
+    public string ListText => list != null ? list.text : ""; // per a les proves
     public static void Create()
     {
         var go = UIKit.Canvas("Partida online", 85);

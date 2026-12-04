@@ -109,6 +109,38 @@ public partial class DungeonGenerator : MonoBehaviour
         return index % 2 == 1 ? index + 1 : index - 1;
     }
 
+    // v1.7.1: els bosses no es repetixen fins que han eixit tots els del joc (abans cada pis triava a l'atzar entre el seu boss i les
+    // seues variants, i es repetien molt abans). La tria és determinista (llavor + pis): tots els PCs de la sala trien el mateix.
+    GameObject ChooseBoss(int floor, int orderSeed)
+    {
+        if (themes == null || themes.Length == 0) return bossPrefab;
+        List<GameObject> Candidates(DungeonTheme theme)
+        {
+            var list = new List<GameObject>();
+            if (theme == null) return list;
+            if (theme.bossVariants != null) foreach (var variant in theme.bossVariants) if (variant != null && !list.Contains(variant)) list.Add(variant);
+            if (theme.boss != null && !list.Contains(theme.boss)) list.Add(theme.boss);
+            return list;
+        }
+        var every = new HashSet<GameObject>();
+        foreach (var theme in themes) foreach (var candidate in Candidates(theme)) every.Add(candidate);
+        var seen = new HashSet<GameObject>();
+        GameObject chosen = null;
+        bool online = NetSession.Active && NetSession.Instance.Seed != 0;
+        for (int f = 1; f <= Mathf.Max(1, floor); f++)
+        {
+            var options = Candidates(themes[ThemeIndex(f, orderSeed, themes.Length)]);
+            if (options.Count == 0) { chosen = bossPrefab; continue; }
+            if (every.All(seen.Contains)) seen.Clear(); // ja han eixit tots: es torna a començar
+            var fresh = options.Where(o => !seen.Contains(o)).ToList();
+            var pool = fresh.Count > 0 ? fresh : options;
+            int floorSeed = online ? NetSession.Instance.Seed + f * 7919 : RunState.Seed;
+            chosen = pool[PosHash(new Vector2Int(floorSeed, f), 47) % pool.Count];
+            seen.Add(chosen);
+        }
+        return chosen != null ? chosen : bossPrefab;
+    }
+
     void Awake()
     {
         Instance = this;
@@ -125,14 +157,7 @@ public partial class DungeonGenerator : MonoBehaviour
         rng = new System.Random(netSeed != 0 ? netSeed : unchecked(RunState.Seed + (RunState.Floor - 1) * 7919));
         int orderSeed = NetSession.Active && NetSession.Instance.Seed != 0 ? NetSession.Instance.Seed : RunState.Seed;
         Theme = themes != null && themes.Length > 0 ? themes[ThemeIndex(RunState.Floor, orderSeed, themes.Length)] : null;
-        SelectedBoss = Theme != null && Theme.boss != null ? Theme.boss : bossPrefab;
-        if (Theme != null && Theme.bossVariants != null && Theme.bossVariants.Length > 0)
-        {
-            int dungeonSeed = netSeed != 0 ? netSeed : RunState.Seed;
-            var variants = Theme.bossVariants;
-            int choice = PosHash(new Vector2Int(dungeonSeed, RunState.Floor), 47) % (variants.Length + 1);
-            if (choice < variants.Length && variants[choice] != null) SelectedBoss = variants[choice];
-        }
+        SelectedBoss = ChooseBoss(RunState.Floor, orderSeed);
         if (enemyBulletSprite != null) EnemyBullet.sprite = enemyBulletSprite;
 
         if (player == null)
@@ -358,11 +383,13 @@ public partial class DungeonGenerator : MonoBehaviour
                 Shop.Spawn(ground.GetCellCenterWorld(new Vector3Int(cell.x, cell.y, 0)), Shop.VendingKind, RunState.Seed ^ (cell.x * 73856093) ^ (cell.y * 19349663), MapShopId(cell.x, cell.y), true);
         foreach (var chestData in data.chests)
         {
-            int rarity = chestData.rarity == "Rar" ? 1 : chestData.rarity == "Epic" ? 2 : chestData.rarity == "Llegendari" ? 3 : 0;
-            if (chestPrefabs == null || rarity >= chestPrefabs.Length || chestPrefabs[rarity] == null) continue;
-            var chestObject = Instantiate(chestPrefabs[rarity], ground.GetCellCenterWorld(new Vector3Int(chestData.x, chestData.y, 0)), Quaternion.identity);
+            var wanted = chestData.rarity == "Rar" ? ChestRarity.Rar : chestData.rarity == "Epic" ? ChestRarity.Epic : chestData.rarity == "Llegendari" ? ChestRarity.Llegendari
+                : chestData.rarity == "PocComu" ? ChestRarity.PocComu : ChestRarity.Comu;
+            var chestPrefab = ChestPrefab(wanted);
+            if (chestPrefab == null) continue;
+            var chestObject = Instantiate(chestPrefab, ground.GetCellCenterWorld(new Vector3Int(chestData.x, chestData.y, 0)), Quaternion.identity);
             var chest = chestObject.GetComponent<Chest>();
-            if (chest != null) chest.rarity = (ChestRarity)rarity;
+            if (chest != null) chest.rarity = wanted;
         }
     }
 
@@ -802,7 +829,7 @@ public partial class DungeonGenerator : MonoBehaviour
                 ChestRarity rarity = TreasureRarity();
                 r.ambushRarity = rarity;
                 // El cofre de l'emboscada és el premi: millor qualitat, i no s'obri fins que la sala està neta
-                if (r.type == RoomType.Emboscada) rarity = (ChestRarity)Mathf.Min(3, (int)rarity + 1);
+                if (r.type == RoomType.Emboscada) rarity = ChestTier.Next(rarity);
                 SpawnChest(rarity, r.Center);
                 if (r.type == RoomType.Treasure) SpawnRoomMimic(r);
             }
@@ -845,8 +872,28 @@ public partial class DungeonGenerator : MonoBehaviour
         int[] w = ChestWeights[Mathf.Clamp(RunState.Floor, 1, ChestWeights.Length) - 1];
         int total = w[0] + w[1] + w[2] + w[3];
         int roll = rng.Next(0, total);
-        for (int i = 0; i < 4; i++) { if (roll < w[i]) return (ChestRarity)i; roll -= w[i]; }
+        for (int i = 0; i < 4; i++)
+        {
+            if (roll >= w[i]) { roll -= w[i]; continue; }
+            // v1.7.1: una part dels cofres comuns són VERDS (els de l'arma verda). El cofre comú ja només dona armes comunes.
+            return i == 0 && rng.NextDouble() < GreenChestShare ? ChestRarity.PocComu : (ChestRarity)i;
+        }
         return ChestRarity.Comu;
+    }
+
+    public const double GreenChestShare = .4;
+
+    // El cofre de cada qualitat. El verd (PocComu) no és a l'array de l'escena (només té 4): es busca al catàleg.
+    GameObject ChestPrefab(ChestRarity rarity)
+    {
+        if (rarity != ChestRarity.PocComu)
+            return chestPrefabs != null && (int)rarity < chestPrefabs.Length ? chestPrefabs[(int)rarity] : null;
+        if (chestPrefabs != null && chestPrefabs.Length > (int)rarity && chestPrefabs[(int)rarity] != null) return chestPrefabs[(int)rarity];
+        var catalog = Resources.Load<NetContentCatalog>("NetContent");
+        if (catalog != null && catalog.chests != null)
+            foreach (var go in catalog.chests)
+                if (go != null && go.TryGetComponent(out Chest c) && c.rarity == ChestRarity.PocComu) return go;
+        return null;
     }
 
     // Sala del tresor: sempre per damunt d'un cofre normal, però tampoc és llegendari al pis 1-2.
@@ -894,9 +941,10 @@ public partial class DungeonGenerator : MonoBehaviour
 
     void SpawnChest(ChestRarity rarity, Vector2Int cell)
     {
-        if (chestPrefabs == null || chestPrefabs.Length <= (int)rarity) return;
+        var prefab = ChestPrefab(rarity);
+        if (prefab == null) return;
         if (floorChests.TryGetValue(cell, out var existing) && existing != null) return;
-        var spawned = Spawn(chestPrefabs[(int)rarity], cell);
+        var spawned = Spawn(prefab, cell);
         if (spawned != null && spawned.TryGetComponent(out Chest floorChest)) floorChests[cell] = floorChest;
         if (spawned == null || ProgressionRoom == null || RunState.Floor < 4 ||
             cell != ProgressionRoom.Center + new Vector2Int(2, 0)) return;
@@ -1257,7 +1305,7 @@ public partial class DungeonGenerator : MonoBehaviour
                     : RandomRarity();
                 if (r.type == RoomType.Arena)
                 {
-                    reward = (ChestRarity)Mathf.Max((int)ChestRarity.Rar, (int)reward);
+                    if (ChestTier.Tier(reward) < ChestTier.Tier(ChestRarity.Rar)) reward = ChestRarity.Rar; // l'arena dona rar o millor (el verd i el comú pugen)
                     for (int i = 0; i < 5; i++) CoinDrop.Spawn(ground.GetCellCenterWorld(ToCell(r.Center)));
                 }
                 Vector2Int offset = new Vector2Int(2, 0);

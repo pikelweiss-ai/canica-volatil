@@ -65,6 +65,8 @@ public class RemoteAvatar : MonoBehaviour
     SpriteRenderer body, hand;
     SpriteRenderer shield;
     TMP_Text nameText;
+    public TMP_Text NameText => nameText;
+    public float NameBaseY;
     Vector3 target;
     float aim;
     string weaponName;
@@ -111,7 +113,10 @@ public class RemoteAvatar : MonoBehaviour
         if (tag != null && tag.playerNameText != null)
         {
             var copy = Instantiate(tag.playerNameText.gameObject, go.transform, false);
-            copy.transform.localPosition = tag.playerNameText.transform.localPosition;
+            // v1.7.1: l'alçada del nom SENSE barret (el del company puja pel seu propi barret, vegeu PlayerCosmetics.CreateHat)
+            float nameBase = float.IsNaN(tag.baseY) ? tag.playerNameText.transform.localPosition.y : tag.baseY;
+            copy.transform.localPosition = new Vector3(tag.playerNameText.transform.localPosition.x, nameBase, tag.playerNameText.transform.localPosition.z);
+            av.NameBaseY = nameBase;
             copy.transform.localRotation = tag.playerNameText.transform.localRotation;
             copy.transform.localScale = tag.playerNameText.transform.localScale;
             av.nameText = copy.GetComponent<TMP_Text>();
@@ -122,6 +127,7 @@ public class RemoteAvatar : MonoBehaviour
             var t = new GameObject("Nom").AddComponent<TextMeshPro>();
             t.transform.SetParent(go.transform, false);
             t.transform.localPosition = new Vector3(0, 0.75f, 0);
+            av.NameBaseY = 0.75f;
             if (GameTypography.Font != null) t.font = GameTypography.Font;
             t.fontSize = 3; t.alignment = TextAlignmentOptions.Center; t.textWrappingMode = TextWrappingModes.NoWrap;
             t.GetComponent<MeshRenderer>().sortingOrder = 50;

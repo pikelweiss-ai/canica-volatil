@@ -51,6 +51,13 @@ Decisions D1–D10 resoltes per Ferran el 2026-11-22 amb les propostes per defec
 - Canviar la textura del tronc.
 - Provar en partida la vareta al PvP i la vida damunt de la hotbar; Android i Linux en aparells reals.
 
+## v1.7.1 · en desenvolupament (1/12/2026, sense commit ni release) · [Pilot](../PILOT_V171.md)
+- **1 contra 1** (primerenc): al millor de 3 rondes, armes triades per l'amfitrió i suggerides per l'altre, bot rival, 3 mapes. La v1.8 en farà la versió completa (rondes configurables, mapes propis, amulets, cures…).
+- **Battle royale**: zona d'un sol cercle cap al centre però més ràpida (180 s), llegendàries al mig o 4 simètriques als mapes nous, amulets que cauen en morir, armes diferenciades a PvP, torreta que es pot trencar. Consell: `Docs/Consell/2026-12-01-battle-royale/SINTESI.md`.
+- **Ressenya de Marc**: avisos d'amulets i Llançaflames amb més combustible. (Hebreu, skins de banderes i enemics amb patrons: pendents de parlar-ho amb Ferran.)
+- **8 mapes nous**: 3 de battle royale, 3 d'1 contra 1, 1 de nexe i 1 de bandera (`Tools/V171/mapes171.py`).
+- Pendent: provar amb persones, Linux i Android, i la resta de la llista de la 1.7 (menú invisible, botigues, marcador…).
+
 ## v1.7 · pilot en marxa (29/11/2026, sense commit ni release) · [Traspàs](../TRASPAS_CODEX_V170.md) · [Pilot](../PILOT_V170.md)
 - Vesprada: 10 mapes per mode, clau dins de cofre, emboscades que tanquen, amulets tirables, Matcha i Lean només a PvP, vareta teledirigida a la masmorra, skins secretes (Capvespre i Seme Inxo) amb avís d'assoliment. Protocol 34. Compilat i provat amb bots a Windows (també online en un sol PC). Pendent: compilar com a **Alpha v1.7 oficial** quan Ferran ho diga (Windows, Linux i Android), i publicar. 29/11 nit, programat sense compilar: barres de vida, efectes amb icona, Seme Inxo amb barrets, preus i protocol 35.
 - Fet (vegeu el traspàs per a què està provat): modes PvP (battle royale, nexe, bandera) amb 15 mapes, bots, cures, amulets, monedes i botigues; entrada tardana; Creador refet; Rebotador; cures Lean i Batut verd.

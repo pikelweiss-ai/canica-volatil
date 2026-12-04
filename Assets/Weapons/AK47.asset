@@ -16,7 +16,7 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 1cc808118090c4e428e58b3bfe987ea1, type: 3}
   rarity: 4
   damage: 1
-  cooldown: 0.1263
+  cooldown: 0.15
   knockbackForce: 1.5
   projectilePrefab: {fileID: 0}
   projectileSpeed: 18

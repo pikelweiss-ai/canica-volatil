@@ -189,8 +189,12 @@ public partial class PlayerAttack : MonoBehaviour
         return !GameControls.Blocked && (otherBindingHeld || (mouseBound && held && !mouseBlocked));
     }
 
+    // v1.7.1: en PvP el Sniper i l'Arc de llum (50 de mal) van un 40 % més lents
+    float PvpSlow(WeaponData w) => w != null && PvpMatch.Active ? PvpMatch.WeaponTimeScale(w.name) : 1f;
+
     void SetAttackRecovery(float cooldown)
     {
+        cooldown *= PvpSlow(CurrentWeapon);
         slotCooldown[selectedSlot] = RunAmulets.Cooldown(cooldown);
         // Una recuperació curta frena el canvi ràpid de casella. Cada arma conserva la seua recàrrega.
         sharedAttackCooldown = Mathf.Min(slotCooldown[selectedSlot], .25f);
@@ -296,6 +300,9 @@ public partial class PlayerAttack : MonoBehaviour
         WeaponData weapon = CurrentWeapon;
         float length = Mathf.Max(weapon != null ? weapon.range * (weapon.melee ? 1f : RunAmulets.RangeMultiplier) : fistRange + fistRadius, 0.5f);
         float width = weapon != null ? Mathf.Max(weapon.projectileSize, 0.15f) : fistRadius * 2f;
+        // v1.7.1 (com al Brawl Stars): l'aim es talla a la primera paret i no es veu al darrere (en els rebots ho fa DrawBouncePath)
+        if (weapon != null && !weapon.melee && PlaceDistance(weapon) <= 0f && !(weapon.wallBounces > 0 && GameOptions.BounceAim))
+            length = ClipAimAtWall(length, width);
 
         // Amb dispersió, l'aim és una V: estret al jugador i ample al final.
         // Amplària final = 2 · llargària · tan(angle) -> les bales cauen just dins de la V
@@ -309,7 +316,7 @@ public partial class PlayerAttack : MonoBehaviour
 
         // Progrés del cooldown: 0 = acabes d'atacar, 1 = llest
         float remaining = slotCooldown[selectedSlot];
-        float progress = remaining <= 0f ? 1f : 1f - Mathf.Clamp01(remaining / (weapon != null ? (remaining > weapon.cooldown ? weapon.overheatCooldown : weapon.cooldown) : fistCooldown));
+        float progress = remaining <= 0f ? 1f : 1f - Mathf.Clamp01(remaining / (weapon != null ? (remaining > weapon.cooldown * PvpSlow(weapon) ? weapon.overheatCooldown : weapon.cooldown * PvpSlow(weapon)) : fistCooldown));
         bool charging = progress < 1f;
         if (ChargeProgress(weapon, out float chargeProgress)) { progress = chargeProgress; charging = true; }
 
@@ -356,6 +363,23 @@ public partial class PlayerAttack : MonoBehaviour
             if (radial) SetAimCircle(aimFill, start, length, progress, fillColor);
             else SetLine(aimFill, start, start + aimDirection * (length * progress), width, Mathf.Lerp(width, endWidth, progress), fillColor);
         }
+    }
+
+    // Fins on arriba l'aim sense travessar una paret. Compta com a paret el mateix que atura una bala (arbres, cases, caixes...),
+    // però no els enemics, els rivals ni els jugadors: a eixos l'aim els travessa, com la bala.
+    public const float AimWallMinimum = .3f;
+    float ClipAimAtWall(float length, float width)
+    {
+        Vector2 from = transform.position;
+        float radius = Mathf.Clamp(width * .5f, .05f, .2f);
+        foreach (var hit in Physics2D.CircleCastAll(from, radius, aimDirection, length))
+        {
+            var c = hit.collider;
+            if (c == null || !Projectile.CanHit(c, transform) || Projectile.Grazing(hit, from, aimDirection)) continue;
+            if (c.GetComponentInParent<EnemyHealth>() != null || c.GetComponent<PvpTarget>() != null) continue;
+            return Mathf.Clamp(hit.distance + radius, AimWallMinimum, length);
+        }
+        return length;
     }
 
     // Disc (v1.3): l'aim ensenya tots els rebots que farà, com el Rico del Brawl Stars.

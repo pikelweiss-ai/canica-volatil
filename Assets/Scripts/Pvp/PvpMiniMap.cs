@@ -129,12 +129,15 @@ public class PvpMiniMap : MonoBehaviour
 
     void PaintZone()
     {
+        bool hasNext = match.NextZone(out var nextCentre, out float nextRadius) && match.State == PvpMatch.Phase.Playing;
         for (int y = 0; y < cells.y; y++)
             for (int x = 0; x < cells.x; x++)
             {
                 Vector2 at = origin + new Vector2(x * cell.x, y * cell.y);
                 float d = Vector2.Distance(at, match.ZoneCentre) - match.ZoneRadius;
                 zonePixels[y * cells.x + x] = d > .8f ? new Color32(70, 200, 40, 150) : d > -.6f ? new Color32(235, 255, 170, 255) : new Color32(0, 0, 0, 0);
+                // v1.7.1: cercle blanc de la zona següent
+                if (hasNext && Mathf.Abs(Vector2.Distance(at, nextCentre) - nextRadius) < .7f) zonePixels[y * cells.x + x] = new Color32(255, 255, 255, 235);
             }
         zoneTexture.SetPixels32(zonePixels);
         zoneTexture.Apply(false);

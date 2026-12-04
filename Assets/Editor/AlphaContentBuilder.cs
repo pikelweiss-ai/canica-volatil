@@ -57,7 +57,7 @@ public static partial class AlphaContentBuilder
         EditorUtility.SetDirty(pulse);
 
         var crystal = Weapon("BallestaCristall", "Ballesta de cristall", "Ballesta", ChestRarity.Epic);
-        crystal.damage = 2; crystal.cooldown = .6f / .95f; crystal.range = 8.5f; crystal.projectileEffect = ProjectileEffect.Slow; crystal.pierce = 3;
+        crystal.damage = 2; crystal.cooldown = .72f /* v1.7.1: un poc més lenta (abans .6/.95) */; crystal.range = 8.5f; crystal.projectileEffect = ProjectileEffect.Slow; crystal.pierce = 3;
         crystal.pellets = 3; crystal.spreadAngle = 9f; crystal.fixedSpread = true;
         crystal.sound = WeaponSound.Cristall; crystal.projectileSprite = S("Armes/Fletxa"); crystal.tintProjectileSprite = true; crystal.projectileColor = new Color(.66f, .48f, 1f);
         EditorUtility.SetDirty(crystal);

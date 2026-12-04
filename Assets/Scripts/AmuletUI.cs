@@ -151,7 +151,8 @@ public class AmuletUI : MonoBehaviour
     {
         if (party != null) Destroy(party);
         party = UIKit.Canvas("Amulets de l'equip", 42);
-        var panel = UIKit.Box(party.transform, new Vector2(515, 105), new Vector2(505, 420), UIKit.Panel, "Amulets de l'equip");
+        // v1.7.1: el panell va més avall que abans, perquè no tape el marcador de la sala (a dalt a la dreta)
+        var panel = UIKit.Box(party.transform, new Vector2(515, -45), new Vector2(505, 420), UIKit.Panel, "Amulets de l'equip");
         UIKit.Button(panel, "X", new Vector2(225, 177), new Vector2(40, 40), () =>
         {
             Destroy(party);

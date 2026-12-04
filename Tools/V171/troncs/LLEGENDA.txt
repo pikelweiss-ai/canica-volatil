@@ -1,0 +1,24 @@
+L1: Base: la de sempre, ara rectangular
+L2: Sense nusos, fibres llargues
+L3: Un nus gran a l'esquerra
+L4: Un nus gran a la dreta
+L5: Dos nusos xicotets
+L6: Capcals foscos als dos caps
+L7: Capcals clars (tronc tallat)
+L8: Esquerdes verticals
+L9: Fibres en diagonal
+L10: Vora de dalt molt clara
+L11: Segments (troncs apilats)
+L12: Rugos: pixels clars i foscos escampats
+R1: Base: l'actual
+R2: Centre de l'anell clar
+R3: Anell amb un nus al mig
+R4: Dos anells (mes anys)
+R5: Anell descentrat cap amunt
+R6: Esquerda a l'anell
+R7: Extrem dret recte (rectangular)
+R8: Extrem dret amb xicotet xamfra
+R9: Nus a la dreta
+R10: Fibres clares a dalt
+R11: Escorca marcada
+R12: Vora clara dalt i anell brillant

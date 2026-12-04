@@ -34,7 +34,8 @@ public static class ChestPrefabCreator
         Directory.CreateDirectory(TileFolder);
         var tiles = new Dictionary<ChestRarity, ChestTile>();
 
-        foreach (ChestRarity rarity in new[] { ChestRarity.Comu, ChestRarity.Rar, ChestRarity.Epic, ChestRarity.Llegendari })
+        // v1.7.1: també el cofre VERD (PocComu), el de l'arma verda
+        foreach (ChestRarity rarity in new[] { ChestRarity.Comu, ChestRarity.PocComu, ChestRarity.Rar, ChestRarity.Epic, ChestRarity.Llegendari })
         {
             string name = rarity.ToString();
             Sprite closed = AssetDatabase.LoadAssetAtPath<Sprite>(SpriteFolder + "/Cofre_" + name + ".png");
@@ -116,7 +117,7 @@ public static class ChestPrefabCreator
             WeaponData w = AssetDatabase.LoadAssetAtPath<WeaponData>(AssetDatabase.GUIDToAssetPath(guid));
             if (w == null) continue;
             all.Add(w);
-            if (w.rarity == rarity || (rarity == ChestRarity.Comu && w.rarity == ChestRarity.PocComu)) same.Add(w);
+            if (w.rarity == rarity) same.Add(w); // v1.7.1: el cofre comú ja no dona armes verdes: tenen el seu cofre
         }
         return (same.Count > 0 ? same : all).ToArray();
     }

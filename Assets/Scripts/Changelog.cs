@@ -12,6 +12,31 @@ public static class Changelog
     {
         new Entry
         {
+            version = "Alpha v1.7.1", title = "1 contra 1 i battle royale millor",
+            lines = new[]
+            {
+                "MODE NOU: 1 CONTRA 1",
+                "Duel al millor de 3 rondes. Abans de la ronda 1 hi ha una PREPARACIÓ dins de la partida, amb un menú com el del Creatiu: l'amfitrió tria les armes (de 1 a 4) i si hi ha loot a terra, i l'altre jugador en pot suggerir. També contra un bot. Versió primerenca.",
+                "BATTLE ROYALE",
+                "La zona torna a ser un sol cercle cap al centre, però es tanca més de pressa (180 s). Les llegendàries tornen a com eren a la 1.7: UNA al mig del mapa i la resta de cofres d'altres qualitats. Al morir, els amulets cauen al terra. L'escut de mirall para els colps dels rivals. La 2a i la 3a posició també donen monedes.",
+                "AMULETS",
+                "Quan un amulet fa efecte, ara t'ho diu amb text, icona i so. La descripció avisa si és SEMPRE o QUAN PASSA. Un jugador mort ja no els pot tirar. El Llibre prohibit funciona. La Ploma de fènix es nota en reviure i es gasta (desapareix de la ranura). En línia, quan els amulets canvien el mal d'un colp d'un client (Pedra afiladora, Cor de dragó, Llibre prohibit...), el client veu un número daurat amb el mal real. El panell «Amulets de l'equip» ja no tapa el marcador de la sala. Al mapa lliure, el panell Creatiu té una pestanya AMULETS: clica per posar-te'l o llevar-te'l (3 ranures), també en línia si l'amfitrió et dona el Creatiu. PVP LLIURE: en una sala del mapa lliure, l'amfitrió pot activar al panell Creatiu el botó PVP perquè els jugadors es facen mal entre ells (un cor cada 20 punts de mal del PvP), sense rondes ni puntuació.",
+                "ARMES I TORRETA",
+                "Llançaflames, Minigun i Sniper es diferencien més en PvP. L'SMG fa 4 de mal per impacte i el Llançamines 15 per explosió en PvP (abans anaven massa forts). Sniper fa 50 i l'Arc de llum carregat 40 (a la masmorra 7), però en PvP van un 40 % més lents (recàrrega i càrrega). Minigun 3 per bala, Llançaflames 2 per impacte (el mateix DPS), Ballesta de cristall 7 per bala i més lenta (també a la masmorra) i Vareta màgica 5. L'escut dels rivals es veu com una barra groga davall la vida. El Rebotador fa el doble si la bola ha rebotat. El Llançaflames té més combustible (450). La torreta té menys abast i dura 25 s en PvP, la pots trencar i no dispara al seu amo.",
+                "COFRES VERDS",
+                "Ara hi ha cofres VERDS per al loot verd (AK-47, Espasa de vidre i Shurikens). Ixen a la masmorra entre els cofres comuns, es poden posar a l'editor de mapes i al Creatiu, i el cofre comú ja només dona armes comunes. La Moneda de la sort puja una qualitat (comú, verd, rar, èpic, llegendari). L'AK-47 dispara un poc més lenta. Als mapes de PvP, uns quants cofres grisos ara són verds. L'aim de les armes es talla a la primera paret (com al Brawl Stars) i ja no es veu al darrere.",
+                "VIDA EN PVP",
+                "Quan reps mal, la teua barra de vida parpelleja en roig i es sacseja un poc.",
+                "MAPES NOUS",
+                "Nous mapes de battle royale, 1 contra 1, nexe i bandera. Al lobby, MAPA CREAT et deixa triar un dels teus mapes del Creador.",
+                "BARRETS",
+                "Barret nou: la Kippà, de vellut blau amb vora de plata i estrelles (qualitat rara).",
+                "ARREGLOS",
+                "Els fantasmes en fase no es poden colpejar. El menú d'Escape ja no es queda invisible després de morir i reviure. Si una botiga no et pot vendre, t'ho diu. Els bosses no es repetixen fins que han eixit tots els possibles de cada tema. El Professor Infernal només fa mal als pupitres marcats. La pantalla de mort té dany rebut, vida recuperada i cures consumides. La Vareta curativa cura tots els companys del tret i no ix en solitari. Si ixes d'una partida PvP deixes el botí. El títol de la finestra diu «Canica Volàtil Alpha v1.7.1»."
+            }
+        },
+        new Entry
+        {
             version = "Alpha v1.7", title = "PvP, menú nou i més",
             lines = new[]
             {
@@ -84,6 +109,8 @@ public static class Changelog
             version = "Alpha v1.4.2", title = "Teranyines que frenen",
             lines = new[]
             {
+                "BARRETS",
+                "Barret nou: la Kippà, de vellut blau amb vora de plata i estrelles (qualitat rara).",
                 "ARREGLOS",
                 "Les teranyines dels racons de les sales ara frenen molt qui les xafa i es poden trencar a colps o amb trets.",
             }
@@ -145,6 +172,8 @@ public static class Changelog
                 "Les mines tenen sprite propi i una llum que parpelleja quan s'armen.",
                 "El Ganxo d'abordatge llança un harpó que arriba fins a l'objectiu.",
                 "La Vareta curativa dispara una bola verda amb una creu, diferent de la Vareta normal.",
+                "BARRETS",
+                "Barret nou: la Kippà, de vellut blau amb vora de plata i estrelles (qualitat rara).",
                 "ARREGLOS",
                 "Barret de Cuiner: ja no falta un píxel a la vora.",
             }
@@ -215,6 +244,8 @@ public static class Changelog
                 "Projector de polsos: 3 de dany i cada salt de la cadena fa 2.",
                 "Martell orbital: pega per damunt de les parets.",
                 "Cooldown: les armes guardades també es recuperen, però canviar d'arma fa esperar un poc.",
+                "BARRETS",
+                "Barret nou: la Kippà, de vellut blau amb vora de plata i estrelles (qualitat rara).",
                 "ARREGLOS",
                 "Les armes cos a cos ja trenquen caixes i barrils.",
                 "Les caixes ja no es posen una damunt de l'altra.",

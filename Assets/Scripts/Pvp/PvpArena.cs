@@ -52,7 +52,16 @@ public static partial class PvpMaps
             for (int x = 0; x < def.Width; x++)
             {
                 int g = Alphabet.IndexOf(def.ground[y][x]);
-                if (g >= 0) ground.Add(new MapCell { x = x, y = y, blockId = Blocks[g] });
+                if (g >= 0)
+                {
+                    var cell = new MapCell { x = x, y = y, blockId = Blocks[g] };
+                    if (cell.blockId == "Terres/Neu_pisada")
+                    {   // v1.7.1: les petjades de neu giren i es giren com un mirall perquè no semblen un patró repetit (sempre igual a tots els PCs)
+                        int h = (x * 73856093) ^ (y * 19349663);
+                        cell.rot = (h >> 3) & 3; cell.flip = ((h >> 5) & 1) == 1;
+                    }
+                    ground.Add(cell);
+                }
                 int o = Alphabet.IndexOf(def.objects[y][x]);
                 if (o >= 0) objects.Add(new MapCell { x = x, y = y, blockId = Blocks[o] });
             }
@@ -98,9 +107,41 @@ public static class PvpArena
     {
         var list = PvpMaps.For(mode);
         Current = list[Mathf.Clamp(mapNumber - 1, 0, list.Count - 1)];
-        return PvpMaps.ToMapData(Current);
+        var data = PvpMaps.ToMapData(Current);
+        GreenSomeCommonChests(data);
+        // v1.7.1 (a petició de Ferran): torna la distribució de la 1.7 al battle royale: UNA llegendària al centre i la resta de cofres d'altres qualitats.
+        // Els mapes de la 1.7 ja la porten així; els nous que en tenien quatre (Fortalesa dels Anells) en deixen només la més pròxima al centre.
+        if (mode == RoomMode.BattleRoyale && PvpMaps.IsNew171(Current)) OneCenterLegendary(data);
+        return data;
     }
 
+    // v1.7.1: uns 2 de cada 5 cofres comuns (els grisos) són VERDS, els de l'arma verda. El càlcul només depén de la posició
+    // (i és simètric respecte a l'eix vertical), així que els dos equips tenen el mateix i és igual a tots els PCs.
+    public static bool IsGreenChest(int x, int y, int width) => (Mathf.Min(x, width - 1 - x) * 7 + y * 13) % 5 < 2;
+    static void GreenSomeCommonChests(MapData data)
+    {
+        if (data.chests == null) return;
+        for (int i = 0; i < data.chests.Length; i++)
+            if (data.chests[i].rarity == "Comu" && IsGreenChest(data.chests[i].x, data.chests[i].y, data.width)) data.chests[i].rarity = "PocComu";
+    }
+
+    // Una sola llegendària: la que ja és al mig; si n'hi ha més d'una, el cofre més al mig se la queda i les altres baixen a èpic (càlcul fix, igual a tots els PCs).
+    static void OneCenterLegendary(MapData data)
+    {
+        if (data.chests == null || data.chests.Length == 0) return;
+        float cx = data.width / 2f, cy = data.height / 2f;
+        float Distance(MapChest c) => Vector2.Distance(new Vector2(c.x, c.y), new Vector2(cx, cy));
+        int legendaries = 0, centerMost = 0;
+        for (int i = 0; i < data.chests.Length; i++)
+        {
+            if (data.chests[i].rarity == "Llegendari") legendaries++;
+            if (Distance(data.chests[i]) < Distance(data.chests[centerMost])) centerMost = i;
+        }
+        if (legendaries == 1) return;
+        for (int i = 0; i < data.chests.Length; i++)
+            if (data.chests[i].rarity == "Llegendari") data.chests[i].rarity = "Epic";
+        data.chests[centerMost].rarity = "Llegendari";
+    }
     public static Vector2Int Size => new Vector2Int(Current.Width, Current.Height);
 
     // slot: ordre del jugador dins del seu equip (o entre tots al battle royale)

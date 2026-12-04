@@ -10,8 +10,15 @@ using UnityEngine.UI;
 public class PvpMatch : MonoBehaviour
 {
     public const int MaxHealth = 100, NexusMaxHealth = 1500, FlagsToWin = 3; // nexe: uns 25 s de foc lliure d'un atacant
-    public const float RespawnTime = 4f, CountdownTime = 3f, ZoneStart = 45f, ZoneShrink = 240f, ZoneFinalRadius = 3.5f;
-    const float DamageScale = 6f, MaxDamagePerSecond = 60f, ZoneDamagePerSecond = 5f, FlagReturnTime = 8f;
+    // v1.7.1: la zona del battle royale torna a ser un sol cercle cap al centre (com a la 1.7), però més ràpida:
+    // comença als 30 s i acaba de tancar-se als 180 s (abans 45 s i 285 s)
+    public const float RespawnTime = 4f, CountdownTime = 3f, ZoneStart = 30f, ZoneShrink = 150f, ZoneFinalRadius = 3.5f;
+    const float DamageScale = 5f, MaxDamagePerSecond = 50f, FlagReturnTime = 8f;
+    // Fases: quan comencen, quant dura el tancament, el radi al qual arriben (vegades el radi inicial) i el mal per segon fora de la zona
+    static readonly float[] PhaseStart = { ZoneStart }, PhaseShrink = { ZoneShrink }, PhaseDamage = { 6f };
+    static readonly float[] PhaseRadius = { -1f }; // -1: el radi final (ZoneFinalRadius)
+    public const float ZoneStartRadiusFactor = .75f;          // radi inicial = això per l'ample del mapa
+    public const int TurretIdBase = 100000;                    // diana de la torreta d'un jugador: TurretIdBase + el seu id
 
     public enum Phase : byte { Countdown, Playing, Ended }
 
@@ -23,10 +30,11 @@ public class PvpMatch : MonoBehaviour
         public float speedUntil, damageUntil;       // quan s'acaben (l'amfitrió ho decidix i envia el temps que queda)
         public bool fast, strong; public int shield; // el que saben tots
         public int coins, earned;                    // monedes de la partida: les que té i les que ha guanyat
+        public int place;                            // només a l'amfitrió: posició en què s'ha quedat al battle royale (2 = va ser l'últim eliminat)
         public int hurtTally, nexusTally;            // només a l'amfitrió: mal encara no pagat
         internal readonly List<(int attacker, float nextTick, int ticks)> spores = new();
         internal readonly List<(float nextTick, int ticks)> matcha = new();
-        public int hits; public float healAt, poisonUntil, poisonCarry, regenAt; public int poisonBy, regenPoints; // només a l'amfitrió
+        public int hits, procs; public float healAt, poisonUntil, poisonCarry, regenAt; public int poisonBy, regenPoints; // només a l'amfitrió
     }
     class FlagState { public int carrier; public Vector2 home, position; public float returnAt; public bool atBase = true; public SpriteRenderer view; }
     class Orb { public Vector2 position; public int kind; public bool active = true; public float respawnAt; public SpriteRenderer view, shadow; public HealPickup heal; }
@@ -40,7 +48,7 @@ public class PvpMatch : MonoBehaviour
     public int MissingHearts => Local == null ? 0 : Mathf.CeilToInt(Mathf.Max(0, MaxOf(Local) - Local.health) / (float)HealPerHeart);
     public const float MagnetReach = 1.6f;
     // Monedes (Docs/Consell/2026-11-29-preus)
-    public const int KillCoins = 12, HurtPerCoin = 20, NexusPerCoin = 30, CaptureCoins = 25, ReturnCoins = 6, ChestCoins = 8, PowerCoins = 2, WinCoins = 20, MaxBankCoins = 100;
+    public const int KillCoins = 12, HurtPerCoin = 20, NexusPerCoin = 30, CaptureCoins = 25, ReturnCoins = 6, ChestCoins = 8, PowerCoins = 2, WinCoins = 20, MaxBankCoins = 100, SecondPlaceCoins = 10, ThirdPlaceCoins = 5; // v1.7.1: al battle royale també paguen la 2a i la 3a posició
 
     static void Award(Fighter f, int amount)
     {
@@ -122,6 +130,13 @@ public class PvpMatch : MonoBehaviour
     public IReadOnlyDictionary<int, Fighter> Fighters => fighters;
     readonly FlagState[] flags = new FlagState[2];
     readonly List<Orb> orbs = new List<Orb>();
+    // v1.7.1 · 1 contra 1: abans de la ronda 1 hi ha una PREPARACIÓ dins de la partida (armes i loot a terra). L'amfitrió la tanca.
+    public bool Prep { get; private set; }
+    public bool LootOn { get; private set; } = true;
+    public int ActiveOrbs { get { int n = 0; foreach (var orb in orbs) if (orb.active && orb.kind != 0) n++; return n; } }
+    float prepFor;
+    const float PrepMax = 300f, DuelStartTime = 5f;
+
     int participants;
 
     public static readonly Color[] TeamColors = { new Color(.35f, .65f, 1f), new Color(1f, .38f, .35f) };
@@ -154,12 +169,15 @@ public class PvpMatch : MonoBehaviour
     readonly float[] nexusShown = { 1f, 1f };
     readonly RectTransform[] hudNexusFill = new RectTransform[2];
     readonly TextMeshProUGUI[] hudNexusText = new TextMeshProUGUI[2];
+    readonly Dictionary<int, SpriteRenderer> shieldBars = new Dictionary<int, SpriteRenderer>();
     readonly Dictionary<int, (SpriteRenderer back, SpriteRenderer fill, SpriteRenderer ring)> bars = new Dictionary<int, (SpriteRenderer, SpriteRenderer, SpriteRenderer)>();
     readonly Dictionary<int, int> shownHealth = new Dictionary<int, int>();
 
     GameObject canvas;
     TextMeshProUGUI title, info, healthText, shieldText, banner, aliveText, killsText, zoneText;
     RectTransform healthFill, shieldFill, shieldValue;
+    HudHitFlash lifeFlash;       // parpelleig en rebre mal (v1.7.1)
+    int lastLifeSeen = -1;
     const float LifeBarWidth = 296f, ShortLifeBarWidth = 214f; // davall del nom és més curta
     float lifeFillWidth = LifeBarWidth - 8f;
     PvpEffects effects;                                         // icones dels potenciadors actius
@@ -218,7 +236,8 @@ public class PvpMatch : MonoBehaviour
         else SyncFighters();
         var size = PvpArena.Size;
         ZoneCentre = World(new Vector2Int(size.x / 2, size.y / 2));
-        ZoneRadius = size.x * .75f;
+        ZoneRadius = size.x * ZoneStartRadiusFactor;
+        PlanZone(size);
         if (Host && S.BotCount > 0) bots = PvpBots.Attach(this);
         BuildHud();
         if (Mode == RoomMode.BattleRoyale) BuildZone();
@@ -248,6 +267,8 @@ public class PvpMatch : MonoBehaviour
             shadow.transform.localScale = Vector3.one * .78f;
             orbs.Add(new Orb { position = position, view = view, shadow = shadow, kind = spot.z });
         }
+        Prep = Mode == RoomMode.Duel;
+        if (Mode == RoomMode.Duel) DuelPrepUI.Attach(this);
         StartCoroutine(PrepareLocal());
     }
 
@@ -258,7 +279,7 @@ public class PvpMatch : MonoBehaviour
         if (player == null) yield break;
         var me = Local;
         if (me != null) Teleport(me);
-        GiveLoadout();
+        if (Mode != RoomMode.Duel) GiveLoadout(); // 1 contra 1: les armes es donen en acabar la preparació
     }
 
     void GiveLoadout()
@@ -268,7 +289,7 @@ public class PvpMatch : MonoBehaviour
         var attack = player.GetComponent<PlayerAttack>();
         if (attack == null) return;
         // Battle royale: comences amb la pistola i busques armes. Equips: tres armes fixes per a tots.
-        var names = Mode == RoomMode.BattleRoyale ? RoyaleLoadout : TeamLoadout;
+        var names = Mode == RoomMode.BattleRoyale ? RoyaleLoadout : Mode == RoomMode.Duel ? S.DuelLoadout : TeamLoadout;
         foreach (var name in names)
         {
             var weapon = NetCoop.Weapon(name);
@@ -280,7 +301,68 @@ public class PvpMatch : MonoBehaviour
     static readonly string[] TeamLoadout = { "Pistola", "Escopeta", "SabreCorall" };
 
     internal bool IsTeamStartingWeapon(WeaponData weapon) =>
-        (Mode == RoomMode.Nexus || Mode == RoomMode.Flag) && System.Array.IndexOf(TeamLoadout, weapon.name) >= 0;
+        ((Mode == RoomMode.Nexus || Mode == RoomMode.Flag) && System.Array.IndexOf(TeamLoadout, weapon.name) >= 0) ||
+        (Mode == RoomMode.Duel && System.Array.IndexOf(S.DuelLoadout, weapon.name) >= 0);
+
+    // ---------- 1 contra 1 (v1.7.1): al millor de 3 rondes; en morir no reapareixes fins a la ronda següent ----------
+    public const int DuelRoundsToWin = 2;
+    const float DuelBreak = 4f;
+    public int Round { get; private set; } = 1;
+    int seenRound = 1;
+
+    void CheckDuel()
+    {
+        if (Mode != RoomMode.Duel || State != Phase.Playing || Solo || deferCheck) return;
+        int[] alive = new int[2];
+        foreach (var f in fighters.Values) if (f.alive && f.team >= 0 && f.team <= 1) alive[f.team]++;
+        if (alive[0] > 0 && alive[1] > 0) return;
+        int winner = alive[0] > 0 ? 0 : alive[1] > 0 ? 1 : -1;
+        if (winner >= 0)
+        {
+            Score[winner]++;
+            S.Announce("Ronda " + Round + ": punt per a l'equip " + (winner == 0 ? "blau" : "roig") + " (" + Score[0] + "—" + Score[1] + ")");
+            if (Score[winner] >= DuelRoundsToWin) { Finish(winner); return; }
+        }
+        else S.Announce("Ronda " + Round + ": empat, es repetix.");
+        StartDuelRound();
+    }
+
+    void StartDuelRound()
+    {
+        Round++;
+        State = Phase.Countdown; Clock = DuelBreak;
+        foreach (var f in fighters.Values)
+        {
+            f.alive = true; f.health = MaxOf(f); f.shield = 0; f.respawn = 0f;
+            f.speedUntil = f.damageUntil = 0f; f.poisonUntil = 0f; f.regenPoints = 0;
+            f.matcha.Clear(); f.spores.Clear();
+            f.budget = MaxDamagePerSecond; f.budgetAt = Time.time;
+        }
+        foreach (var orb in orbs) if (orb.kind != 0) orb.active = LootOn;
+        nextSend = 0;
+    }
+
+    // Preparació: l'amfitrió posa o lleva el loot que hi ha a terra (potenciadors i cures) i, quan vol, comença
+    public void SetLoot(bool on)
+    {
+        if (!Host || !Prep) return;
+        LootOn = on; ApplyLoot();
+        nextSend = 0;
+    }
+
+    void ApplyLoot()
+    {
+        foreach (var orb in orbs) if (orb.kind != 0) { orb.active = LootOn; orb.respawnAt = 0f; }
+    }
+
+    public void StartDuel()
+    {
+        if (!Host || !Prep) return;
+        Prep = false; Clock = DuelStartTime; ApplyLoot();
+        bots?.RefreshDuelWeapons();
+        S.Announce("Armes de la partida: " + string.Join(", ", S.DuelLoadout) + (LootOn ? "" : " · sense loot a terra"));
+        nextSend = 0;
+    }
 
     internal Vector2 SpawnPosition(Fighter participant) => World(PvpArena.SpawnCell(Mode, participant.team, SlotOf(participant)));
 
@@ -313,6 +395,8 @@ public class PvpMatch : MonoBehaviour
         if (State != Phase.Playing) return false;
         var me = Local;
         if (me == null || !me.alive) return false;
+        // La torreta d'un rival és un objectiu més (v1.7.1)
+        if (id >= TurretIdBase) return IsOpponent(id - TurretIdBase) && fighters.TryGetValue(id - TurretIdBase, out var turretOwner) && turretOwner.alive;
         if (id < 0) return Mode == RoomMode.Nexus && (-id - 1) != me.team && NexusHealth[-id - 1] > 0;
         return fighters.TryGetValue(id, out var other) && other.alive && id != me.id && (!Teams || other.team != me.team);
     }
@@ -348,6 +432,21 @@ public class PvpMatch : MonoBehaviour
         return me != null && id != me.id && fighters.TryGetValue(id, out var other) && (!Teams || other.team != me.team);
     }
 
+    // v1.7.1: mal per impacte fixat en PvP per a les armes que el topall de 50 per segon igualava (0 = el normal, mal de l'arma x6).
+    // Llançaflames: 1 per impacte (~30 per segon, molt de prop). Minigun: 2 (~40 per segon, i s'escalfa). Sniper: 50 de colp (calen dos).
+    // L'Arc de llum només fa 40 amb la càrrega total (mal 7 del tret carregat); amb menys càrrega fa el normal.
+    // v1.7.1 (nerf): SMG 4 per impacte (~50 per segon, abans ~78 i només el topall de 60 la frenava) i Llançamines 15 per explosió (~60, abans 96).
+    // v1.7.1 (ajust de Ferran): Minigun 3 per bala (60 nominals) i Llançaflames 2 per impacte (el mateix DPS nominal, 2 bales x ~15 per s);
+    // Ballesta de cristall 7 per bala (3 bales); Arc de llum 40 a càrrega total (mal 7), abans 50.
+    public const int ArcFullCharge = 7, ArcPvpFull = 40;
+    public static int WeaponPvpDamage(string weapon, int damage = 0) =>
+        weapon == "Llancaflames" ? 2 : weapon == "Minigun" ? 3 : weapon == "SMG" ? 4 : weapon == "Llancamines" ? 15 : weapon == "BallestaCristall" ? 7 : weapon == "Vareta" ? 5 :
+        weapon == "Sniper" ? 50 : weapon == "ArcLlum" && damage >= ArcFullCharge ? ArcPvpFull : 0;
+
+    // v1.7.1: les armes de 50 de mal tarden un 40 % més en PvP (càrrega de l'Arc i recàrrega del Sniper). Als bots també.
+    public const float SlowWeaponFactor = 1.4f;
+    public static float WeaponTimeScale(string weapon) => weapon == "Sniper" || weapon == "ArcLlum" ? SlowWeaponFactor : 1f;
+
     public static int ScaleDamage(int weaponDamage) => Mathf.Clamp(Mathf.RoundToInt(weaponDamage * DamageScale), 4, 60);
 
     public void LocalHit(int targetId, int weaponDamage, ProjectileEffect effect = ProjectileEffect.None, int pvpDamage = 0)
@@ -365,16 +464,28 @@ public class PvpMatch : MonoBehaviour
     {
         if (!Host || State != Phase.Playing) return;
         if (!fighters.TryGetValue(attackerId, out var attacker) || !attacker.alive) return;
+        if (targetId >= TurretIdBase) { HitTurret(attacker, targetId - TurretIdBase, damage); return; }
         if (IsShieldedNexus(targetId)) return;
         damage = Mathf.Clamp(damage, 1, 60);
         if (Time.time < attacker.damageUntil) damage = Mathf.RoundToInt(damage * DamageBoost);
         var kit = RunAmulets.Get(attackerId);
-        if (kit.Has(Amulet.ForbiddenBook)) damage = Mathf.RoundToInt(damage * 1.3f);
-        if (kit.Has(Amulet.DragonHeart) && attacker.health < MaxOf(attacker) * .3f) damage = Mathf.RoundToInt(damage * 1.3f);
-        if (kit.Has(Amulet.Whetstone) && ++attacker.hits % 3 == 0) damage += 6;
+        bool book = kit.Has(Amulet.ForbiddenBook);
+        if (book)
+        {
+            damage = Mathf.RoundToInt(damage * 1.3f);
+            if (++attacker.procs % 4 == 1) AmuletProc(attackerId, Amulet.ForbiddenBook, "+30 % de mal");
+        }
+        if (kit.Has(Amulet.DragonHeart) && attacker.health < MaxOf(attacker) * .3f)
+        {
+            damage = Mathf.RoundToInt(damage * 1.3f);
+            if (++attacker.procs % 4 == 1) AmuletProc(attackerId, Amulet.DragonHeart, "RUGIT! +30 %");
+        }
+        if (kit.Has(Amulet.Whetstone) && ++attacker.hits % 3 == 0) { damage += 5; AmuletProc(attackerId, Amulet.Whetstone, "+5"); }
         // Topall per atacant (la minigun o el llançaflames no maten en un instant). És una «reserva» que
         // s'ompli sola: abans es comptava per segons sencers i a l'escopeta li menjava el segon tir.
-        attacker.budget = Mathf.Min(MaxDamagePerSecond, attacker.budget + (Time.time - attacker.budgetAt) * MaxDamagePerSecond);
+        // v1.7.1: el Llibre prohibit també puja el topall (si no, el +30 % es perdia contra el sostre).
+        float cap = MaxDamagePerSecond * (book ? 1.3f : 1f) * (Time.time < attacker.damageUntil ? DamageBoost : 1f);
+        attacker.budget = Mathf.Min(cap, attacker.budget + (Time.time - attacker.budgetAt) * MaxDamagePerSecond);
         attacker.budgetAt = Time.time;
         damage = Mathf.Min(damage, Mathf.FloorToInt(attacker.budget));
         if (damage <= 0) return;
@@ -392,6 +503,7 @@ public class PvpMatch : MonoBehaviour
                 nexusShieldUntil[team] = PlayTime + NexusShieldDuration;
             }
             attacker.nexusTally += before - after;
+            HitFx(attackerId, 0, 0, World(PvpArena.NexusCell(team)) + Vector2.up * .3f, before - after);
             Award(attacker, attacker.nexusTally / NexusPerCoin); attacker.nexusTally %= NexusPerCoin;
             NexusHealth[team] = after;
             if (NexusHealth[team] == 0) Finish(attacker.team);
@@ -399,7 +511,113 @@ public class PvpMatch : MonoBehaviour
         }
         if (!fighters.TryGetValue(targetId, out var target) || !target.alive || target == attacker) return;
         if (Teams && target.team == attacker.team) return;
+        // v1.7.1: l'Escut de mirall alçat para els colps que li vénen pel davant (tret, flama, cop...)
+        if (ShieldBlocks(target, attackerId, out var shieldAt))
+        {
+            attacker.budget += damage; // un colp parat no gasta el topall
+            HitFx(attackerId, target.id, 1, shieldAt, 0);
+            return;
+        }
+        if (TryPosition(target.id, out var targetAt)) HitFx(attackerId, 0, 0, targetAt, damage);
         Hurt(target, damage, attacker, poison);
+    }
+
+    // L'escut del que rep el colp està alçat i mira cap a qui l'ha fet (dins de l'arc de l'arma)
+    bool ShieldBlocks(Fighter target, int attackerId, out Vector2 shieldAt)
+    {
+        shieldAt = default;
+        if (!TryPosition(target.id, out var here) || !TryPosition(attackerId, out var from)) return false;
+        Vector2 aim; WeaponData weapon;
+        if (target.id == Me)
+        {
+            var attack = player != null ? player.GetComponent<PlayerAttack>() : null;
+            if (attack == null || !attack.ShieldIsUp) return false;
+            aim = attack.AimDirection; weapon = attack.CurrentWeapon;
+        }
+        else
+        {
+            if (!S.Players.TryGetValue(target.id, out var peer) || peer.bot || !peer.shieldRaised || peer.down) return false;
+            float angle = peer.aim * Mathf.Deg2Rad;
+            aim = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)); weapon = NetCoop.Weapon(peer.weapon);
+        }
+        if (weapon == null || weapon.special != SpecialKind.Shield) return false;
+        float arc = weapon.specialValue > 0f ? weapon.specialValue : 120f;
+        Vector2 toward = from - here;
+        if (toward.sqrMagnitude < .01f || Vector2.Angle(aim, toward) > arc * .5f + 8f) return false;
+        shieldAt = here + aim.normalized * .85f;
+        return true;
+    }
+
+    // kind 0: número de mal (només per a qui ha colpejat); kind 1: colp parat per l'escut (per als dos)
+    void HitFx(int attackerId, int victimId, byte kind, Vector2 at, int value)
+    {
+        if (kind == 0 && value <= 0) return;
+        byte[] frame = null;
+        for (int i = 0; i < 2; i++)
+        {
+            int id = i == 0 ? attackerId : victimId;
+            if (id <= 0 || (i == 1 && (kind == 0 || id == attackerId))) continue;
+            if (id == Me) ShowHitFx(kind, at, value);
+            else if (S.Players.TryGetValue(id, out var peer) && !peer.bot)
+            {
+                frame ??= NetProtocol.Frame(Msg.PvpHitFx, w => { w.Write(NetSession.SceneToken()); w.Write(kind); w.Write(at.x); w.Write(at.y); w.Write((short)value); });
+                S.SendTo(id, frame);
+            }
+        }
+    }
+
+    float lastBlockFx;
+    internal void ShowHitFx(byte kind, Vector2 at, int value)
+    {
+        if (kind == 0) { Fx.DamageNumber(at, value, Color.white); return; }
+        if (Time.time - lastBlockFx < .3f) return; // la flama o la minigun no omplin la pantalla de «PARAT»
+        lastBlockFx = Time.time;
+        Fx.Burst(at, new Color(.7f, .9f, 1f), 8, 2.5f);
+        Fx.Text(at + Vector2.up * .3f, "PARAT", new Color(.7f, .9f, 1f), 3f);
+    }
+
+    // Un colp a la torreta d'un rival: l'amfitrió lleva cors (1, 2 o 3 segons el mal del tret). No l'amo ni els del seu equip.
+    void HitTurret(Fighter attacker, int ownerId, int damage)
+    {
+        if (!fighters.TryGetValue(ownerId, out var owner) || owner == attacker || (Teams && owner.team == attacker.team)) return;
+        int wanted = ownerId == Me ? 0 : ownerId;
+        int hearts = damage >= 40 ? 3 : damage >= 18 ? 2 : 1;
+        foreach (var turret in new List<TurretUnit>(TurretUnit.All))
+            if (turret != null && turret.VisualOwner == wanted) { if (turret.PvpMode) turret.HitPvp(damage); else turret.Hit(hearts); break; }
+    }
+
+    // ---------- Amulets que es noten (ressenya de Marc: «les passives funcionen quan els dona la gana») ----------
+    // L'amfitrió avisa qui té l'amulet cada vegada que fa efecte: text, icona i so.
+    void AmuletProc(int id, Amulet amulet, string text)
+    {
+        if (!Host) return;
+        if (id == Me) ShowAmuletProc(amulet, text);
+        else if (S.Players.TryGetValue(id, out var peer) && !peer.bot)
+            S.SendTo(id, NetProtocol.Frame(Msg.PvpAmulet, w => { w.Write(NetSession.SceneToken()); w.Write((byte)amulet); w.Write(text); }));
+    }
+
+    float lastProc;
+    internal void ShowAmuletProc(Amulet amulet, string text)
+    {
+        if (player == null || !player.gameObject.activeInHierarchy || Time.time - lastProc < .35f) return;
+        lastProc = Time.time;
+        var info = RunAmulets.Info(amulet);
+        Fx.Text(player.transform.position + Vector3.up * .95f, (info != null ? info.name.ToUpperInvariant() + "\n" : "") + text, new Color(1f, .87f, .35f), 3f);
+        Fx.Play(Fx.Heal, .45f);
+        if (info != null && info.Icon != null) StartCoroutine(FloatingIcon(info.Icon));
+    }
+
+    IEnumerator FloatingIcon(Sprite icon)
+    {
+        var view = Fx.MakeSprite("Amulet actiu", player.transform.position + Vector3.up * .6f, icon, Color.white, "PlayerName", 970);
+        view.transform.localScale = Vector3.one * ItemGraphics.WorldScale(icon, .6f);
+        for (float t = 0f; t < .7f && view != null; t += Time.deltaTime)
+        {
+            if (player != null) view.transform.position = player.transform.position + Vector3.up * (.6f + t * .9f);
+            view.color = new Color(1f, 1f, 1f, 1f - t / .7f);
+            yield return null;
+        }
+        if (view != null) Destroy(view.gameObject);
     }
 
     // Un colp d'un rival: amulets de qui el rep
@@ -407,14 +625,15 @@ public class PvpMatch : MonoBehaviour
     {
         if (attacker == null) { Damage(target, damage, null); return; }
         var kit = RunAmulets.Get(target.id);
-        if (kit.Has(Amulet.GlassShield) && RunAmulets.Apply(target.id, RunAmulets.Action.Glass, 0, 0)) return;
+        if (kit.Has(Amulet.GlassShield) && RunAmulets.Apply(target.id, RunAmulets.Action.Glass, 0, 0))
+        { AmuletProc(target.id, Amulet.GlassShield, "COLP PARAT!"); return; }
         if (RunAmulets.Get(attacker.id).Has(Amulet.PoisonDrop) && Random.value < .25f)
-        { target.poisonUntil = Time.time + 3f; target.poisonBy = attacker.id; }
+        { target.poisonUntil = Time.time + 3f; target.poisonBy = attacker.id; AmuletProc(attacker.id, Amulet.PoisonDrop, "VERÍ!"); }
         if (poison && target.spores.Count < 3)
             target.spores.Add((attacker.id, PlayTime + 1f, 2));
         bool close = TryPosition(attacker.id, out var from) && TryPosition(target.id, out var at) && Vector2.Distance(from, at) <= 2.2f;
         Damage(target, damage, attacker);
-        if (close && kit.Has(Amulet.Thorns) && attacker.alive) Damage(attacker, 6, target);
+        if (close && kit.Has(Amulet.Thorns) && attacker.alive) { AmuletProc(target.id, Amulet.Thorns, "ESPINES -5"); Damage(attacker, 5, target); }
     }
 
     void Damage(Fighter target, int damage, Fighter attacker)
@@ -434,29 +653,35 @@ public class PvpMatch : MonoBehaviour
         if (RunAmulets.Get(target.id).Has(Amulet.PhoenixFeather) && RunAmulets.Apply(target.id, RunAmulets.Action.Phoenix, 0, 0))
         {
             target.health = MaxOf(target) / 2; target.poisonUntil = 0f;
+            AmuletProc(target.id, Amulet.PhoenixFeather, "RENEIXES!");
             S.Announce(NameOf(target.id) + " s'ha salvat amb la Ploma de fènix!");
             return;
         }
+        // v1.7.1: al battle royale no reapareixes: els amulets cauen al terra on mors (als altres modes te'ls quedes)
+        if (Mode == RoomMode.BattleRoyale && lastPosition.TryGetValue(target.id, out var deathAt)) RunAmulets.DropAll(target.id, deathAt);
         target.alive = false;
+        if (Mode == RoomMode.BattleRoyale) { int left = 0; foreach (var other in fighters.Values) if (other.alive) left++; target.place = left + 1; }
         target.poisonUntil = 0f; target.regenPoints = 0; target.matcha.Clear();
-        target.respawn = Teams ? RespawnTime : 0f;
+        target.respawn = Mode == RoomMode.Duel ? 9999f : Teams ? RespawnTime : 0f;
         if (Host && bots != null) bots.DropOnDeath(target.id);
         if (attacker != null)
         {
             attacker.kills++;
             Award(attacker, KillCoins);
-            if (attacker.alive && RunAmulets.Get(attacker.id).Has(Amulet.VampireTooth)) attacker.health = Mathf.Min(MaxOf(attacker), attacker.health + 30);
+            if (attacker.alive && RunAmulets.Get(attacker.id).Has(Amulet.VampireTooth))
+            { attacker.health = Mathf.Min(MaxOf(attacker), attacker.health + 30); AmuletProc(attacker.id, Amulet.VampireTooth, "+30 DE VIDA"); }
         }
         DropFlagsOf(target.id);
         S.Announce(attacker != null ? NameOf(attacker.id) + " ha eliminat " + NameOf(target.id) : NameOf(target.id) + " s'ha quedat fora de la zona");
         CheckRoyale();
+        CheckDuel();
     }
 
     static string NameOf(int id) => S.Players.TryGetValue(id, out var p) ? p.name : "?";
 
     void CheckRoyale()
     {
-        if (Mode != RoomMode.BattleRoyale || State != Phase.Playing || Solo) return;
+        if (Mode != RoomMode.BattleRoyale || State != Phase.Playing || Solo || deferCheck) return;
         int alive = 0, last = -1;
         foreach (var f in fighters.Values) if (f.alive) { alive++; last = f.id; }
         if (alive <= 1) Finish(last);
@@ -467,15 +692,38 @@ public class PvpMatch : MonoBehaviour
         if (State == Phase.Ended) return;
         State = Phase.Ended; Winner = winner; endedAt = Time.time;
         foreach (var f in fighters.Values) if (Mode == RoomMode.BattleRoyale ? f.id == winner : f.team == winner) Award(f, WinCoins);
+        if (Mode == RoomMode.BattleRoyale) foreach (var f in fighters.Values) if (f.id != winner) Award(f, f.place == 2 ? SecondPlaceCoins : f.place == 3 ? ThirdPlaceCoins : 0);
         nextSend = 0;
+    }
+
+    // Última posició coneguda de cadascú (només l'amfitrió): per a deixar el botí on ha mort o on ha eixit
+    readonly Dictionary<int, Vector3> lastPosition = new Dictionary<int, Vector3>();
+    public bool IsAlive(int id) => fighters.TryGetValue(id, out var f) && f.alive;
+
+    // El jugador local ix de la partida a mitges: les armes i les cures queden al terra (els amulets els deixa l'amfitrió)
+    public void DropLocalLootOnLeave()
+    {
+        var me = Local;
+        if (player == null || me == null || !me.alive || State != Phase.Playing) return;
+        player.GetComponent<PlayerAttack>()?.DropAllOnDeath(IsTeamStartingWeapon);
+        player.GetComponent<HealInventory>()?.DropAllOnDeath();
     }
 
     public void PlayerLeft(int id)
     {
         if (!Host) return;
+        if (State == Phase.Playing && fighters.TryGetValue(id, out var leaver) && leaver.alive && lastPosition.TryGetValue(id, out var leftAt))
+            RunAmulets.DropAll(id, leftAt);
         DropFlagsOf(id);
+        var leaverTeam = fighters.TryGetValue(id, out var gone) ? gone.team : -1;
         fighters.Remove(id);
         CheckRoyale();
+        if (Mode == RoomMode.Duel && State != Phase.Ended && leaverTeam >= 0)
+        {   // el rival ha eixit del 1 contra 1: guanya qui queda
+            bool anyoneLeft = false;
+            foreach (var f in fighters.Values) if (f.team == 1 - leaverTeam) anyoneLeft = true;
+            if (anyoneLeft) Finish(1 - leaverTeam);
+        }
     }
 
     // =====================================================================
@@ -484,17 +732,23 @@ public class PvpMatch : MonoBehaviour
     void HostTick(float dt)
     {
         SyncFighters();
+        foreach (var f in fighters.Values)
+            if (f.alive && TryPosition(f.id, out var seenAt)) lastPosition[f.id] = seenAt;
         if (State == Phase.Countdown)
         {
-            Clock -= dt;
-            if (Clock <= 0f) { State = Phase.Playing; Clock = 0; }
+            if (Prep) { prepFor += dt; if (prepFor > PrepMax) StartDuel(); }
+            else
+            {
+                Clock -= dt;
+                if (Clock <= 0f) { State = Phase.Playing; Clock = 0; }
+            }
         }
         else if (State == Phase.Playing)
         {
             PlayTime += dt;
             TickFighters(dt);
             if (Mode == RoomMode.BattleRoyale) TickRoyale(dt);
-            if (Teams) TickRespawns(dt);
+            if (Teams && Mode != RoomMode.Duel) TickRespawns(dt);
             if (Mode == RoomMode.Flag) TickFlags();
             TickOrbs();
         }
@@ -657,16 +911,21 @@ public class PvpMatch : MonoBehaviour
     // ---------- Cofres: a PvP, de tant en tant, un amulet ----------
     public static float AmuletChance(ChestRarity quality, RoomMode mode)
     {
-        float chance = quality == ChestRarity.Llegendari ? .5f : quality == ChestRarity.Epic ? .3f : quality == ChestRarity.Rar ? .15f : .08f;
+        float chance = quality == ChestRarity.Llegendari ? .5f : quality == ChestRarity.Epic ? .3f : quality == ChestRarity.Rar ? .15f : quality == ChestRarity.PocComu ? .1f : .08f;
         return mode == RoomMode.BattleRoyale ? chance : chance + .12f; // als mapes d'equips hi ha pocs cofres
     }
 
+    readonly Dictionary<int, int> amuletMisses = new Dictionary<int, int>();
     public Amulet ChestAmulet(int playerId, ChestRarity quality)
     {
         if (!Host || !fighters.TryGetValue(playerId, out var opener)) return Amulet.None;
         Award(opener, ChestCoins); // cada cofre obert dona monedes
-        if (loot.NextDouble() >= AmuletChance(quality, Mode)) return Amulet.None;
-        return GiveAmulet(playerId);
+        // v1.7.1: cada cofre sense amulet suma un 8 % al següent d'eixe jugador (i en tindre'n un torna a zero)
+        amuletMisses.TryGetValue(playerId, out int misses);
+        if (loot.NextDouble() >= AmuletChance(quality, Mode) + misses * .08f) { amuletMisses[playerId] = misses + 1; return Amulet.None; }
+        var granted = GiveAmulet(playerId);
+        if (granted != Amulet.None) amuletMisses[playerId] = 0;
+        return granted;
     }
 
     public Amulet GiveAmulet(int playerId)
@@ -687,7 +946,7 @@ public class PvpMatch : MonoBehaviour
             if (id == Amulet.None || knownAmulets.Contains(id)) continue;
             var info = RunAmulets.Info(id);
             notice = "<size=62%>AMULET NOU: " + info.name + "</size>\n<size=40%>" + RunAmulets.Describe(info) + "</size>";
-            noticeUntil = Time.time + 3.5f;
+            noticeUntil = Time.time + 5f;
             Fx.Play(Fx.Heal, .7f);
         }
         knownAmulets.Clear();
@@ -716,20 +975,106 @@ public class PvpMatch : MonoBehaviour
         return true;
     }
 
-    void TickRoyale(float dt)
+    // ---------- Zona per fases (v1.7.1) ----------
+    // Cada fase tanca el cercle cap a un centre nou que cau dins de l'anterior: el final no és sempre el mig del mapa.
+    readonly Vector2[] zoneCentres = new Vector2[4];
+    readonly float[] zoneRadii = new float[4];
+
+    void PlanZone(Vector2Int size)
     {
-        var size = PvpArena.Size;
-        float k = Mathf.Clamp01((PlayTime - ZoneStart) / ZoneShrink);
-        ZoneRadius = Mathf.Lerp(size.x * .75f, ZoneFinalRadius, k);
-        foreach (var f in new List<Fighter>(fighters.Values))
+        zoneRadii[0] = size.x * ZoneStartRadiusFactor;
+        for (int i = 0; i < PhaseRadius.Length; i++)
+            zoneRadii[i + 1] = PhaseRadius[i] < 0f ? ZoneFinalRadius : zoneRadii[0] * PhaseRadius[i];
+        zoneCentres[0] = ZoneCentre;
+        // Sempre cap al centre del mapa (ferran, 1/12: «que no siga tan Fortnite»): el centre no canvia
+        for (int i = 1; i < zoneCentres.Length; i++) zoneCentres[i] = ZoneCentre;
+    }
+
+    // El cercle en el temps t: centre, radi i mal per segon fora (0 abans de la primera fase)
+    public void ZoneAt(float t, out Vector2 centre, out float radius, out float damage)
+    {
+        centre = zoneCentres[0]; radius = zoneRadii[0]; damage = 0f;
+        for (int i = 0; i < PhaseStart.Length; i++)
         {
-            if (!TryPosition(f.id, out var p) || Vector2.Distance(p, ZoneCentre) <= ZoneRadius || Solo && PlayTime < 60f) continue;
-            f.zoneCarry += ZoneDamagePerSecond * dt;
-            if (f.zoneCarry < 1f) continue;
-            int whole = Mathf.FloorToInt(f.zoneCarry); f.zoneCarry -= whole;
-            Hurt(f, whole, null);
+            if (t < PhaseStart[i]) break;
+            float k = Mathf.Clamp01((t - PhaseStart[i]) / PhaseShrink[i]);
+            centre = Vector2.Lerp(zoneCentres[i], zoneCentres[i + 1], k);
+            radius = Mathf.Lerp(zoneRadii[i], zoneRadii[i + 1], k);
+            damage = PhaseDamage[i];
         }
     }
+
+    // El cercle blanc de la zona següent ja no cal: la zona sempre es tanca cap al centre (queda per si tornen les fases)
+    public bool NextZone(out Vector2 centre, out float radius)
+    {
+        centre = ZoneCentre; radius = ZoneRadius; return false;
+    }
+
+    // Text del marcador: el que passa ara i quan passa el següent
+    string ZoneLabel()
+    {
+        if (PlayTime < PhaseStart[0]) return "Zona: " + Mathf.CeilToInt(PhaseStart[0] - PlayTime) + " s";
+        for (int i = 0; i < PhaseStart.Length; i++)
+        {
+            if (PlayTime < PhaseStart[i] + PhaseShrink[i]) return "La zona es tanca";
+        }
+        return "Zona final";
+    }
+
+    int zoneWarned = -1, zoneStarted = -1;
+    // Cada PC avisa quan la zona està a punt de tancar-se i quan ho fa (el PlayTime arriba sincronitzat)
+    void WatchZone()
+    {
+        if (Mode != RoomMode.BattleRoyale || State != Phase.Playing) return;
+        for (int i = 0; i < PhaseStart.Length; i++)
+        {
+            if (PlayTime >= PhaseStart[i] && zoneStarted < i)
+            {
+                zoneStarted = i; zoneWarned = i;
+                notice = "<size=62%>LA ZONA ES TANCA!</size>\n<size=40%>Cap al centre · fora fa " + PhaseDamage[i] + " de mal per segon</size>";
+                noticeUntil = Time.time + 3f; Fx.Play(Fx.Heal, .8f);
+            }
+            else if (PlayTime >= PhaseStart[i] - 5f && PlayTime < PhaseStart[i] && zoneWarned < i)
+            {
+                zoneWarned = i;
+                notice = "<size=60%>La zona es tanca en 5 s</size>\n<size=40%>Vés cap al centre del mapa</size>";
+                noticeUntil = Time.time + 3f; Fx.Play(Fx.Heal, .5f);
+            }
+        }
+    }
+
+    void TickRoyale(float dt)
+    {
+        ZoneAt(PlayTime, out var centre, out float radius, out float damage);
+        ZoneCentre = centre; ZoneRadius = radius;
+        if (damage <= 0f) return;
+        // Tots els efectes de la zona d'un mateix instant es resolen junts: si els dos últims moren alhora, no guanya el segon
+        var before = new Dictionary<int, int>();
+        foreach (var f in fighters.Values) if (f.alive) before[f.id] = f.health + f.shield;
+        deferCheck = true;
+        try
+        {
+            foreach (var f in new List<Fighter>(fighters.Values))
+            {
+                if (!TryPosition(f.id, out var p) || Vector2.Distance(p, ZoneCentre) <= ZoneRadius || Solo && PlayTime < 60f) continue;
+                f.zoneCarry += damage * dt;
+                if (f.zoneCarry < 1f) continue;
+                int whole = Mathf.FloorToInt(f.zoneCarry); f.zoneCarry -= whole;
+                Hurt(f, whole, null);
+            }
+        }
+        finally { deferCheck = false; }
+        if (State != Phase.Playing || Solo) return;
+        int alive = 0, last = -1, bestHealth = -1, bestId = -1;
+        foreach (var f in fighters.Values) if (f.alive) { alive++; last = f.id; }
+        if (alive == 0)
+        {
+            foreach (var entry in before) if (entry.Value > bestHealth) { bestHealth = entry.Value; bestId = entry.Key; }
+            Finish(bestId); // han caigut els últims alhora: guanya qui tenia més vida
+        }
+        else if (alive == 1) Finish(last);
+    }
+    bool deferCheck;
 
     void TickRespawns(float dt)
     {
@@ -794,8 +1139,8 @@ public class PvpMatch : MonoBehaviour
     {
         foreach (var orb in orbs)
         {
-            if (orb.kind == 0) { TickHealSpot(orb); continue; }
-            if (!orb.active) { if (Time.time >= orb.respawnAt) orb.active = true; continue; }
+            if (orb.kind == 0) { if (LootOn) TickHealSpot(orb); continue; }
+            if (!orb.active) { if (LootOn && Time.time >= orb.respawnAt) orb.active = true; continue; }
             foreach (var f in fighters.Values)
             {
                 float reach = RunAmulets.Get(f.id).Has(Amulet.Magnet) ? MagnetReach : .65f;
@@ -819,7 +1164,9 @@ public class PvpMatch : MonoBehaviour
     byte[] StateFrame() => NetProtocol.Frame(Msg.PvpState, w =>
     {
         w.Write(NetSession.SceneToken()); w.Write((byte)State); w.Write(Winner); w.Write(Clock); w.Write(PlayTime); w.Write(ZoneRadius);
-        w.Write(NexusHealth[0]); w.Write(NexusHealth[1]); w.Write(nexusShieldUntil[0]); w.Write(nexusShieldUntil[1]); w.Write(Score[0]); w.Write(Score[1]); w.Write((byte)participants);
+        w.Write(ZoneCentre.x); w.Write(ZoneCentre.y);
+        foreach (var c in zoneCentres) { w.Write(c.x); w.Write(c.y); }
+        w.Write(NexusHealth[0]); w.Write(NexusHealth[1]); w.Write(nexusShieldUntil[0]); w.Write(nexusShieldUntil[1]); w.Write(Score[0]); w.Write(Score[1]); w.Write((byte)participants); w.Write((byte)Round); w.Write(Prep); w.Write((ushort)S.DuelPicks); w.Write((ushort)S.DuelSuggest); w.Write(LootOn);
         for (int t = 0; t < 2; t++)
         {
             var f = flags[t];
@@ -839,7 +1186,9 @@ public class PvpMatch : MonoBehaviour
     {
         if (r.ReadInt32() != NetSession.SceneToken()) return;
         State = (Phase)r.ReadByte(); Winner = r.ReadInt32(); Clock = r.ReadSingle(); PlayTime = r.ReadSingle(); ZoneRadius = r.ReadSingle();
-        NexusHealth[0] = r.ReadInt32(); NexusHealth[1] = r.ReadInt32(); nexusShieldUntil[0] = r.ReadSingle(); nexusShieldUntil[1] = r.ReadSingle(); Score[0] = r.ReadInt32(); Score[1] = r.ReadInt32(); participants = r.ReadByte();
+        ZoneCentre = new Vector2(r.ReadSingle(), r.ReadSingle());
+        for (int i = 0; i < zoneCentres.Length; i++) zoneCentres[i] = new Vector2(r.ReadSingle(), r.ReadSingle());
+        NexusHealth[0] = r.ReadInt32(); NexusHealth[1] = r.ReadInt32(); nexusShieldUntil[0] = r.ReadSingle(); nexusShieldUntil[1] = r.ReadSingle(); Score[0] = r.ReadInt32(); Score[1] = r.ReadInt32(); participants = r.ReadByte(); Round = r.ReadByte(); Prep = r.ReadBoolean(); S.ApplyDuelMatchState(r.ReadUInt16(), r.ReadUInt16()); LootOn = r.ReadBoolean();
         for (int t = 0; t < 2; t++)
         {
             int carrier = r.ReadInt32(); var position = new Vector2(r.ReadSingle(), r.ReadSingle()); bool atBase = r.ReadBoolean();
@@ -872,7 +1221,9 @@ public class PvpMatch : MonoBehaviour
         if (!NetSession.Active) return;
         if (Host) HostTick(Time.deltaTime);
         LocalLifeCycle();
+        if (Mode == RoomMode.Duel && !Prep && !loadoutGiven && player != null) GiveLoadout(); // v1.7.1: en acabar la preparació, cadascú rep les armes triades
         WatchAmulets();
+        WatchZone();
         BankCoins();
         HideDungeonHud();
         UpdateViews();
@@ -889,6 +1240,13 @@ public class PvpMatch : MonoBehaviour
             Camera.main?.GetComponent<CameraFollow>()?.ShakeCamera(.15f, .12f);
         }
         shownHealth[me.id] = me.health;
+
+        // 1 contra 1: cada ronda nova, tots tornen al seu punt d'eixida
+        if (Round != seenRound)
+        {
+            seenRound = Round;
+            if (Mode == RoomMode.Duel && me.alive && player.gameObject.activeInHierarchy) Teleport(me);
+        }
 
         if (!me.alive && !localDead)
         {
@@ -969,8 +1327,14 @@ public class PvpMatch : MonoBehaviour
         }
         if (me != null && player != null) { Mark(me, player.transform.position, me.alive); present.Add(me.id); }
         foreach (var entry in bars) if (!present.Contains(entry.Key)) SetBar(entry.Value, false);
+        foreach (var entry in shieldBars) if (!present.Contains(entry.Key) && entry.Value != null) entry.Value.enabled = false;
 
-        if (zoneView != null) zoneView.Draw(ZoneCentre, ZoneRadius, me != null && me.alive && player != null && player.gameObject.activeInHierarchy ? (Vector2?)(Vector2)player.transform.position : null);
+        if (zoneView != null)
+        {
+            bool hasNext = NextZone(out var nextCentre, out float nextRadius) && State == Phase.Playing;
+            zoneView.Draw(ZoneCentre, ZoneRadius, me != null && me.alive && player != null && player.gameObject.activeInHierarchy ? (Vector2?)(Vector2)player.transform.position : null,
+                hasNext ? (Vector2?)nextCentre : null, nextRadius);
+        }
         for (int t = 0; t < 2; t++)
         {
             if (nexusViews[t] != null)
@@ -1079,6 +1443,21 @@ public class PvpMatch : MonoBehaviour
             bars[f.id] = bar = (back, fill, ring);
         }
         SetBar(bar, visible);
+        // v1.7.1: l'escut dels altres es veu com una sub-barra groga davall de la vida
+        if (!shieldBars.TryGetValue(f.id, out var yellow))
+        {
+            yellow = Fx.MakeSprite("Barra PvP escut", position, Pixel(), new Color(1f, .82f, .2f), "Player", 14);
+            yellow.sortingLayerName = "PlayerName"; yellow.sortingOrder = 902;
+            yellow.transform.SetParent(transform, true);
+            shieldBars[f.id] = yellow;
+        }
+        float sk = Mathf.Clamp01(f.shield / (float)ShieldAmount);
+        yellow.enabled = visible && sk > 0f && !(f.id == Me && barPosition != HudLayout.PvpBarLikeRivals);
+        if (yellow.enabled)
+        {
+            yellow.transform.position = position + new Vector3(-.42f * (1f - sk), WorldBarHeight - .1f, 0);
+            yellow.transform.localScale = new Vector3(.84f * sk, .05f, 1f);
+        }
         if (!visible) return;
         float k = Mathf.Clamp01(f.health / (float)MaxOf(f));
         // La teua només es dibuixa ací si has triat vore-la com la dels rivals
@@ -1102,7 +1481,7 @@ public class PvpMatch : MonoBehaviour
     //  DIBUIX
     // =====================================================================
     static Sprite pixel, flagSprite;
-    static Sprite Pixel()
+    internal static Sprite Pixel()
     {
         if (pixel != null) return pixel;
         var tex = new Texture2D(1, 1) { filterMode = FilterMode.Point };
@@ -1373,9 +1752,10 @@ public class PvpMatch : MonoBehaviour
         {
             aliveText.text = alive.ToString();
             killsText.text = (me?.kills ?? 0).ToString();
-            zoneText.text = PlayTime < ZoneStart ? "Zona: " + Mathf.CeilToInt(ZoneStart - PlayTime) + " s" : "La zona es tanca";
+            zoneText.text = ZoneLabel();
         }
-        info.text = Mode != RoomMode.Flag ? ""
+        info.text = Mode == RoomMode.Duel ? "RONDA " + Round + "   <color=#59A6FF>" + Score[0] + "</color>  —  <color=#FF6159>" + Score[1] + "</color>   (a " + DuelRoundsToWin + ")"
+            : Mode != RoomMode.Flag ? ""
             : "<color=#59A6FF>" + Score[0] + "</color>  —  <color=#FF6159>" + Score[1] + "</color>   (a " + FlagsToWin + ")" +
               (me != null && (CarrierOf(0) == me.id || CarrierOf(1) == me.id) ? "  <color=#FFD35A>PORTES LA BANDERA!</color>" : "");
         for (int t = 0; t < 2; t++)
@@ -1394,13 +1774,18 @@ public class PvpMatch : MonoBehaviour
         effects.Amount(PvpEffects.Hidden, playing && LocalInBush ? 1f : 0f, false);
         effects.Arrange(EffectsHeight);
         if (barPosition == 1) lifeBar.anchoredPosition = new Vector2(0f, LifeOnHotbar(MobileInput.Active, HudAbove));
+        // Mal rebut (vida o escut que baixen): la barra parpelleja en roig i es sacseja
+        if (lifeFlash == null) lifeFlash = HudHitFlash.Attach(lifeBar);
+        if (me != null && me.alive && lastLifeSeen >= 0 && health + shield < lastLifeSeen) lifeFlash.Pulse();
+        lastLifeSeen = me != null && me.alive ? health + shield : -1;
         healthFill.sizeDelta = new Vector2(lifeFillWidth * Mathf.Clamp01(health / (float)full), 28);
         shieldFill.sizeDelta = new Vector2(lifeFillWidth * Mathf.Clamp01(shield / (float)ShieldAmount), 7);
         shieldText.text = shield.ToString();
         shieldValue.gameObject.SetActive(shield > 0);
         lifeBar.gameObject.SetActive(me != null && barPosition != HudLayout.PvpBarLikeRivals && (barPosition != 4 || me.alive));
 
-        if (State == Phase.Countdown) banner.text = Mathf.CeilToInt(Mathf.Max(0f, Clock)).ToString();
+        if (State == Phase.Countdown && Prep) banner.text = "PREPARACIÓ";
+        else if (State == Phase.Countdown) banner.text = (Mode == RoomMode.Duel && Round > 1 ? "<size=40%>RONDA " + Round + "</size>\n" : "") + Mathf.CeilToInt(Mathf.Max(0f, Clock)).ToString();
         else if (State == Phase.Ended) banner.text = WinnerText();
         else if (me != null && !me.alive && Teams) banner.text = "<size=60%>Reapareixes en " + Mathf.CeilToInt(Mathf.Max(0f, me.respawn)) + "</size>";
         else banner.text = Time.time < noticeUntil ? notice : "";
@@ -1410,6 +1795,9 @@ public class PvpMatch : MonoBehaviour
     public string WinnerText()
     {
         if (Mode == RoomMode.BattleRoyale) return Winner == Me ? "HAS GUANYAT!" : Winner < 0 ? "EMPAT" : "Guanya " + NetSession.Safe(NameOf(Winner));
+        if (Mode == RoomMode.Duel)
+            foreach (var f in fighters.Values)
+                if (f.team == Winner) return (Winner == 0 ? "<color=#59A6FF>" : "<color=#FF6159>") + (f.id == Me ? "HAS GUANYAT!" : "GUANYA " + NetSession.Safe(NameOf(f.id))) + "</color>\n<size=40%>" + Score[0] + " — " + Score[1] + "</size>";
         return Winner == 0 ? "<color=#59A6FF>GUANYA L'EQUIP BLAU</color>" : "<color=#FF6159>GUANYA L'EQUIP ROIG</color>";
     }
 }

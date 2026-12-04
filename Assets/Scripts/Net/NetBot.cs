@@ -15,7 +15,7 @@ public partial class NetBot : MonoBehaviour
 {
     string role, net, join, password, codeFile, mode, botName, shots, roomName;
     int maxPlayers = 4;
-    bool coop, phase0Online, bosses150Online, keys150Online, amulets150Online;
+    bool coop, phase0Online, bosses150Online, keys150Online, amulets150Online, amuletsHit171Online, freeAmulets171Online, freePvp171Online;
     int expect;
     bool failed;
 
@@ -43,6 +43,9 @@ public partial class NetBot : MonoBehaviour
         bot.bosses150Online = Array.IndexOf(a, "-botBosses150") >= 0;
         bot.keys150Online = Array.IndexOf(a, "-botKeys150") >= 0;
         bot.amulets150Online = Array.IndexOf(a, "-botAmulets150") >= 0;
+        bot.amuletsHit171Online = Array.IndexOf(a, "-botAmuletsHit171") >= 0;
+        bot.freeAmulets171Online = Array.IndexOf(a, "-botFreeAmulets171") >= 0;
+        bot.freePvp171Online = Array.IndexOf(a, "-botFreePvp171") >= 0;
         bot.roomName = Arg("-botRoom", "BotRoom");
         bot.maxPlayers = int.Parse(Arg("-botMax", "4"));
         bot.botName = Arg("-botName", role == "host" ? "BotAmfitrio" : "BotJugador");
@@ -137,10 +140,13 @@ public partial class NetBot : MonoBehaviour
         yield return WaitFor(() => Avatars >= expect - 1, 20, "avatar remot visible en partida");
         if (coop && Scene == "Dungeon") { yield return HostCoop(); if (failed) yield break; }
         if (Scene == "GameScene") { yield return CheckFreeSky(); if (failed) yield break; }
+        if (freeAmulets171Online && Scene == "GameScene") { yield return HostFreeAmulets171(); if (failed) yield break; }
+        if (freePvp171Online && Scene == "GameScene") { yield return HostFreePvp171(); if (failed) yield break; }
         if (phase0Online && Scene == "Dungeon") { yield return HostPhase0(); if (failed) yield break; }
         if (bosses150Online && Scene == "Dungeon") { yield return HostBosses150(); if (failed) yield break; }
         if (keys150Online && Scene == "Dungeon") { yield return HostKeys150(); if (failed) yield break; }
         if (amulets150Online && Scene == "Dungeon") { yield return HostAmulets150(); if (failed) yield break; }
+        if (amuletsHit171Online && Scene == "Dungeon") { yield return HostAmuletsHit171(); if (failed) yield break; }
         yield return new WaitForSecondsRealtime(0.5f);
         yield return Shot("6-partida-amfitrio");
         if (failed) yield break;
@@ -241,10 +247,13 @@ public partial class NetBot : MonoBehaviour
         yield return null; Ok("llavor " + s.Seed + " · " + NetBotLayout.Fingerprint());
         if (coop && Scene == "Dungeon") { yield return JoinCoop(); if (failed) yield break; }
         yield return WaitFor(() => Avatars >= 1, 20, "avatar de l'amfitrio visible en partida");
+        if (freeAmulets171Online && Scene == "GameScene") { yield return JoinFreeAmulets171(); if (failed) yield break; }
+        if (freePvp171Online && Scene == "GameScene") { yield return JoinFreePvp171(); if (failed) yield break; }
         if (phase0Online && Scene == "Dungeon") { yield return JoinPhase0(); if (failed) yield break; }
         if (bosses150Online && Scene == "Dungeon") { yield return JoinBosses150(); if (failed) yield break; }
         if (keys150Online && Scene == "Dungeon") { yield return JoinKeys150(); if (failed) yield break; }
         if (amulets150Online && Scene == "Dungeon") { yield return JoinAmulets150(); if (failed) yield break; }
+        if (amuletsHit171Online && Scene == "Dungeon") { yield return JoinAmuletsHit171(); if (failed) yield break; }
         yield return WaitFor(() => Scene == "Lobby", 20, "tornada al lobby");
         yield return WaitFor(() => { closed = !NetSession.Active; return closed && Scene == "MainMenu"; }, 20, "sala tancada per l'amfitrio i tornada al menu");
         if (failed) yield break;
@@ -1336,6 +1345,47 @@ public partial class NetBot : MonoBehaviour
             if (!InChest(entry.Item1, entry.Item2)) { Fail(entry.Item2 + " no ix dels cofres " + entry.Item1); yield break; }
         Ok("les armes noves ixen dels cofres");
 
+        // v1.7.1: el cofre VERD dona les armes verdes (AK-47, Espasa de vidre, Shurikens) i el comú ja no
+        var contentCatalog = Resources.Load<NetContentCatalog>("NetContent");
+        GameObject greenChest = null;
+        foreach (var go in contentCatalog.chests) if (go != null && go.TryGetComponent(out Chest gc) && gc.rarity == ChestRarity.PocComu) greenChest = go;
+        if (greenChest == null) { Fail("no hi ha cofre verd al catàleg"); yield break; }
+        var greenLoot = greenChest.GetComponent<Chest>().lootTable;
+        var commonLoot = prefabs[(int)ChestRarity.Comu].GetComponent<Chest>().lootTable;
+        if (greenLoot == null || greenLoot.Length == 0 || Array.Exists(greenLoot, w => w == null || w.rarity != ChestRarity.PocComu) ||
+            Array.IndexOf(greenLoot, NetCoop.Weapon("AK47")) < 0 || Array.IndexOf(greenLoot, NetCoop.Weapon("EspasaVidre")) < 0 || Array.IndexOf(greenLoot, NetCoop.Weapon("Shuriken")) < 0)
+        { Fail("el cofre verd només ha de donar armes verdes (AK-47, Espasa de vidre, Shurikens)"); yield break; }
+        if (Array.Exists(commonLoot, w => w == null || w.rarity == ChestRarity.PocComu)) { Fail("el cofre comú ja no ha de donar armes verdes"); yield break; }
+        var greenSprite = greenChest.GetComponent<Chest>().closedSprite; var commonSprite = prefabs[(int)ChestRarity.Comu].GetComponent<Chest>().closedSprite;
+        if (greenSprite == null || greenSprite == commonSprite || greenChest.GetComponent<Chest>().openSprite == null) { Fail("el cofre verd ha de tindre dibuix propi (tancat i obert)"); yield break; }
+        if (ChestTier.Next(ChestRarity.Comu) != ChestRarity.PocComu || ChestTier.Next(ChestRarity.PocComu) != ChestRarity.Rar || ChestTier.Tier(ChestRarity.PocComu) != 1) { Fail("l'ordre de qualitats ha de ser comú, verd, rar, èpic, llegendari"); yield break; }
+        var opened = Instantiate(greenChest, origin + new Vector2(0f, 3f), Quaternion.identity).GetComponent<Chest>();
+        opened.OpenAsAuthority(opened.transform.position, 0);
+        yield return new WaitForSeconds(.4f);
+        bool greenDrop = false; foreach (var p in FindObjectsByType<ItemPickup>(FindObjectsSortMode.None)) if (p.weapon != null && p.weapon.rarity == ChestRarity.PocComu) greenDrop = true;
+        if (!greenDrop) { Fail("en obrir el cofre verd no ix cap arma verda"); yield break; }
+        Destroy(opened.gameObject);
+        Ok("cofre verd: dibuix propi, només armes verdes; el comú ja no en dona");
+
+        // v1.7.1: l'aim es talla a la primera paret (com al Brawl Stars) i no la travessa
+        var aimDirField = typeof(PlayerAttack).GetField("aimDirection", instance);
+        var clipAim = typeof(PlayerAttack).GetMethod("ClipAimAtWall", instance);
+        var aimWall = new GameObject("Paret de l'aim");
+        aimWall.transform.position = (Vector2)attack.transform.position + Vector2.right * 3f;
+        aimWall.AddComponent<BoxCollider2D>().size = new Vector2(.3f, 6f);
+        Physics2D.SyncTransforms();
+        aimDirField.SetValue(attack, Vector2.right);
+        float aimCut = (float)clipAim.Invoke(attack, new object[] { 10f, .15f });
+        float aimFree = 0f; // alguna direcció sense res davant (a l'escenari de proves hi ha restes d'altres proves)
+        foreach (var freeDir in new[] { Vector2.left, Vector2.up, Vector2.down })
+        {
+            aimDirField.SetValue(attack, freeDir);
+            aimFree = Mathf.Max(aimFree, (float)clipAim.Invoke(attack, new object[] { 10f, .15f }));
+        }
+        Destroy(aimWall);
+        if (aimCut < 2.6f || aimCut > 3.1f || aimFree < 9.99f) { Fail("l'aim s'ha de tallar a la paret (a " + aimCut.ToString("0.00") + " en lloc d'uns 3) i no tallar-se sense paret (" + aimFree.ToString("0.00") + ")"); yield break; }
+        Ok("l'aim es talla a la paret (" + aimCut.ToString("0.00") + ") i sense paret arriba al final");
+
         Destroy(target.gameObject); Destroy(pulled.gameObject);
     }
 
@@ -1348,14 +1398,14 @@ public partial class NetBot : MonoBehaviour
         var conditions = (WeaponCondition[])typeof(PlayerAttack).GetField("conditions", instance).GetValue(attack);
         var tick = typeof(PlayerAttack).GetMethod("TickAttack", instance);
         attack.SelectSlot(0);
-        attack.AddWeapon(flame, condition: new WeaponCondition(299, 0f));
+        attack.AddWeapon(flame, condition: new WeaponCondition(flame.maxShots - 1, 0f));
         tick.Invoke(attack, new object[] { true });
-        if (attack.CurrentWeapon != flame || flame.maxShots != 300 || conditions[0].ShotsUsed != 300)
-        { Fail("el Llancaflames s'ha de quedar a la hotbar, buit, al tret 300"); yield break; }
+        if (attack.CurrentWeapon != flame || flame.maxShots != 450 || conditions[0].ShotsUsed != flame.maxShots)
+        { Fail("el Llancaflames s'ha de quedar a la hotbar, buit, al tret 450"); yield break; }
         cooldowns[0] = 0f;
         int projectilesBefore = FindObjectsByType<Projectile>(FindObjectsSortMode.None).Length;
         tick.Invoke(attack, new object[] { true });
-        if (FindObjectsByType<Projectile>(FindObjectsSortMode.None).Length != projectilesBefore || conditions[0].ShotsUsed != 300)
+        if (FindObjectsByType<Projectile>(FindObjectsSortMode.None).Length != projectilesBefore || conditions[0].ShotsUsed != flame.maxShots)
         { Fail("el Llancaflames buit no ha de disparar"); yield break; }
         attack.hotbarSlots[0] = null; conditions[0] = default; cooldowns[0] = 0f;
         yield return new WaitForSeconds(.3f); // Deixa passar la recuperació compartida del Llançaflames.

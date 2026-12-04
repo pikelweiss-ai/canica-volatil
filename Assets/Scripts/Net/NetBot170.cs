@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 public partial class NetBot
 {
     IEnumerator Run170() =>
-        role == "solo170" ? Solo170() : role == "pvphost170" ? PvpHost170() : role == "pvpjoin170" ? PvpJoin170() :
+        role == "solo170" ? Solo170() : role == "picker170" ? Picker170() : role == "duel170" ? Duel170() : role == "shieldhost170" ? ShieldHost170() : role == "shieldjoin170" ? ShieldJoin170() : role == "dps170" ? Dps170() : role == "turrethost170" ? TurretHost170() : role == "turretjoin170" ? TurretJoin170() : role == "freemap170" ? FreeMap170() : role == "pvphost170" ? PvpHost170() : role == "pvpjoin170" ? PvpJoin170() :
         role == "latehost170" ? LateHost170() : LateJoin170();
 
     bool Expect(bool condition, string label)
@@ -24,7 +24,7 @@ public partial class NetBot
     }
 
     static RoomMode Mode170(string text) =>
-        text == "nexus" ? RoomMode.Nexus : text == "flag" ? RoomMode.Flag : text == "royale" ? RoomMode.BattleRoyale : RoomMode.Dungeon;
+        text == "nexus" ? RoomMode.Nexus : text == "duel" ? RoomMode.Duel : text == "flag" ? RoomMode.Flag : text == "royale" ? RoomMode.BattleRoyale : RoomMode.Dungeon;
 
     // ------------------------------------------------------------------ Un sol procés
     IEnumerator Solo170()
@@ -133,6 +133,7 @@ public partial class NetBot
         yield return new WaitForSecondsRealtime(1.5f);
         var db = CosmeticsDatabase.Instance;
         int firstNew = System.Array.FindIndex(db.hats, h => h.name == CosmeticsV170.Sultan);
+        var lookHats = new[] { CosmeticsV170.Sultan, "Drac de paper", "Barret de medusa", CosmeticsV170.Turban }.Select(n => System.Array.FindIndex(db.hats, h => h.name == n)).ToArray();
         if (Loc.Current != Loc.Language.Valencia)
         {
             yield return Shot("menu-idioma");
@@ -143,9 +144,9 @@ public partial class NetBot
             Pass(); yield break;
         }
         int previous = PlayerPrefs.GetInt(CosmeticsDatabase.KeyHat, 0);
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 4; i++)
         {
-            PlayerPrefs.SetInt(CosmeticsDatabase.KeyHat, firstNew + i);
+            PlayerPrefs.SetInt(CosmeticsDatabase.KeyHat, lookHats[i]);
             RunState.Reset(); RunState.Active = true; RunState.Seed = 170;
             SceneManager.LoadScene("Dungeon");
             yield return new WaitForSecondsRealtime(2.5f);
@@ -157,9 +158,9 @@ public partial class NetBot
             camera.orthographicSize = size;
         }
         // La vista prèvia de PERSONALITZAR amb cada barret nou
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 4; i++)
         {
-            PlayerPrefs.SetInt(CosmeticsDatabase.KeyHat, firstNew + i);
+            PlayerPrefs.SetInt(CosmeticsDatabase.KeyHat, lookHats[i]);
             SceneManager.LoadScene("MainMenu");
             yield return new WaitForSecondsRealtime(1.5f);
             FindFirstObjectByType<MainMenuController>().OpenCustomize();
@@ -327,6 +328,11 @@ public partial class NetBot
         if (!Expect(NetCoop.LateChestsOwed == 1, "es deu un cofre pel jugador nou")) yield break;
         int joiner = s.Players.Keys.First(id => id != s.LocalId);
         yield return WaitFor(() => NetCoop.IsDown(joiner), 40, "entra mort");
+        // v1.7.1: el marcador de la dreta ha de mostrar tothom, també el que entra després
+        yield return new WaitForSecondsRealtime(1f);
+        var scoreboard = FindFirstObjectByType<InGameNetUI>();
+        string newcomer = NetSession.Safe(s.Players[joiner].name);
+        if (!Expect(scoreboard != null && scoreboard.ListText.Contains(newcomer) && scoreboard.ListText.Contains("2/"), "el marcador de la dreta mostra el jugador que entra després (" + (scoreboard != null ? scoreboard.ListText.Replace("\n", " | ") : "sense marcador") + ")")) yield break;
         yield return WaitFor(() => !NetCoop.IsDown(joiner), 20, "reapareix quan no hi ha cap sala en combat");
         yield return new WaitForSecondsRealtime(2f);
         DungeonGenerator.Instance.NextFloor();
@@ -358,6 +364,8 @@ public partial class NetBot
         yield return WaitFor(() => !Spectate.Active, 30, "reapareix");
         var player = FindFirstObjectByType<PlayerHealth>();
         if (!Expect(player != null && player.currentHealth == player.maxHealth, "reapareix amb tota la vida")) yield break;
+        var board = FindFirstObjectByType<InGameNetUI>();
+        if (!Expect(board != null && s.Players.Values.All(p => board.ListText.Contains(NetSession.Safe(p.name))), "el marcador de qui entra tard mostra tots els jugadors (" + (board != null ? board.ListText.Replace("\n", " | ") : "sense marcador") + ")")) yield break;
         yield return WaitFor(() => RunState.Floor == 2 && DungeonGenerator.Instance != null, 40, "passa al pis 2 amb l'amfitrió");
         yield return new WaitForSecondsRealtime(4f);
         s.Leave(null);

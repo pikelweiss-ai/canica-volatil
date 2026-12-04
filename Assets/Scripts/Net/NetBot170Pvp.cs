@@ -493,9 +493,9 @@ public partial class NetBot
         var weapon = NetCoop.Weapon("VaretaEspores");
         int initialHealth = rival.health;
         match.LocalHit(rivalId, weapon.damage, weapon.projectileEffect);
-        if (!Expect(rival.health == initialHealth - 6 && rival.spores.Count == 1, "la Vareta d'espores fa el colp inicial i aplica una dosi")) yield break;
+        if (!Expect(rival.health == initialHealth - 5 && rival.spores.Count == 1, "la Vareta d'espores fa el colp inicial i aplica una dosi")) yield break;
         yield return new WaitForSeconds(2.12f);
-        if (!Expect(rival.health == initialHealth - 18 && rival.spores.Count == 0, "la dosi aplica dos ticks de 6 i caduca")) yield break;
+        if (!Expect(rival.health == initialHealth - 15 && rival.spores.Count == 0, "la dosi aplica dos ticks de 5 i caduca")) yield break;
 
         if (match.Mode == RoomMode.Nexus)
         {
@@ -534,6 +534,22 @@ public partial class NetBot
             if (!Expect(FindObjectsByType<ItemPickup>(FindObjectsSortMode.None).Length == beforeDrop + 1,
                 "el bot deixa l'arma una sola vegada quan cau")) yield break;
 
+            // v1.7.1: la zona és un sol cercle que només es tanca, sempre cap al centre, i més ràpid que a la 1.7 (180 s, no 285 s)
+            {
+                float lastRadius = float.MaxValue; bool shrinking = true;
+                for (float t = 0f; t <= 200f; t += 2.5f)
+                {
+                    match.ZoneAt(t, out _, out float radius, out _);
+                    if (radius > lastRadius + .001f) shrinking = false;
+                    lastRadius = radius;
+                }
+                match.ZoneAt(20f, out var startCentre, out _, out float graceDamage);
+                match.ZoneAt(100f, out var midCentre, out _, out float d1);
+                match.ZoneAt(300f, out var endCentre, out float finalRadius, out _);
+                if (!Expect(shrinking && graceDamage == 0f && d1 > 0f && Mathf.Abs(finalRadius - PvpMatch.ZoneFinalRadius) < .01f &&
+                            Vector2.Distance(startCentre, midCentre) < .01f && Vector2.Distance(startCentre, endCentre) < .01f && PvpMatch.ZoneStart + PvpMatch.ZoneShrink <= 180f,
+                    "la zona només es tanca, sempre cap al mateix centre, no fa mal abans de començar i acaba als 180 s")) yield break;
+            }
             typeof(PvpMatch).GetProperty("PlayTime").SetValue(match, PvpMatch.ZoneStart + PvpMatch.ZoneShrink);
             yield return null;
             var localPlayer = FindFirstObjectByType<PlayerMovement>();
@@ -547,9 +563,146 @@ public partial class NetBot
             if (!Expect(match.Local.health < before, "el gas fa mal fora de la zona segura")) yield break;
         }
 
+        // --- v1.7.1: la torreta d'un rival és una diana, els amulets cauen i un mort no els toca
+        {
+            // al battle royale la prova del gas deixa la zona al final: tornem a l'inici perquè el gas no mate el rival (i ell mateix deixaria els amulets)
+            typeof(PvpMatch).GetProperty("PlayTime").SetValue(match, 5f);
+            rival.alive = true; rival.health = PvpMatch.MaxHealth; match.Local.health = PvpMatch.MaxHealth;
+            yield return null;
+            var hero = FindFirstObjectByType<PlayerMovement>();
+            if (!Expect(PvpMatch.WeaponPvpDamage("Sniper", 8) == 50 && PvpMatch.WeaponPvpDamage("ArcLlum", 7) == 40 && PvpMatch.WeaponPvpDamage("ArcLlum", 5) == 0 &&
+                        PvpMatch.WeaponPvpDamage("Llancaflames", 1) == 2 && PvpMatch.WeaponPvpDamage("Minigun", 1) == 3 && PvpMatch.WeaponPvpDamage("BallestaCristall", 2) == 7 && PvpMatch.WeaponPvpDamage("Vareta", 2) == 5 &&
+                        PvpMatch.WeaponPvpDamage("Pistola", 1) == 0, "Sniper 50; Arc de llum 40 a càrrega total (7); Minigun 3; Llançaflames 2; Ballesta de cristall 7")) yield break;
+            if (!Expect(Mathf.Approximately(PvpMatch.WeaponTimeScale("Sniper"), 1.4f) && Mathf.Approximately(PvpMatch.WeaponTimeScale("ArcLlum"), 1.4f) && PvpMatch.WeaponTimeScale("Pistola") == 1f,
+                        "Sniper i Arc de llum van un 40 % més lents en PvP")) yield break;
+            var turretWeapon = NetCoop.Weapon("BaculTorreta");
+            var turretGo = new GameObject("Torreta rival de prova");
+            turretGo.transform.position = hero.transform.position + Vector3.right * 2f;
+            var unit = turretGo.AddComponent<TurretUnit>();
+            unit.VisualOwner = rivalId; unit.Setup(turretWeapon, null);
+            yield return null; yield return null;
+            var body = turretGo.GetComponentInChildren<PvpTarget>(true);
+            if (!Expect(body != null && body.id == PvpMatch.TurretIdBase + rivalId, "la torreta d'un rival és una diana (" + (body != null ? body.id.ToString() : "cap") + ")")) yield break;
+            int hearts = unit.Health; // v1.7.1: punts de vida (60), ja no cors
+            match.ApplyHit(session.LocalId, PvpMatch.TurretIdBase + rivalId, 20);
+            if (!Expect(unit.Health == hearts - 20 && hearts == TurretUnit.PvpMaxHp, "un tret de 20 de mal lleva 20 punts a la torreta rival (" + unit.Health + "/" + hearts + ")")) yield break;
+            unit.Expire();
+            yield return null;
+
+            var granted = RunAmulets.GrantPvp(rivalId, true, new System.Random(3));
+            if (!Expect(granted != Amulet.None && RunAmulets.Get(rivalId).Has(granted), "el rival té un amulet")) yield break;
+            rival.alive = false;
+            bool deadCanDrop = RunAmulets.Apply(rivalId, RunAmulets.Action.Discard, 0, 0);
+            rival.alive = true;
+            if (!Expect(!deadCanDrop && RunAmulets.Get(rivalId).Has(granted), "un jugador mort no pot tirar els amulets")) yield break;
+            Vector3 dropAt = hero.transform.position + Vector3.left * 2f;
+            RunAmulets.DropAll(rivalId, dropAt);
+            yield return new WaitForSeconds(.3f);
+            if (!Expect(!RunAmulets.Get(rivalId).Has(granted) && FindObjectsByType<AmuletPickup>(FindObjectsSortMode.None).Any(a => Vector2.Distance(a.transform.position, dropAt) < 3.5f),
+                "els amulets cauen al terra quan el jugador mor o ix")) yield break;
+        }
+
+        // --- v1.7.1: l'Escut de mirall para els colps de rivals que li vénen pel davant (i només pel davant)
+        {
+            const System.Reflection.BindingFlags inst = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var hero = FindFirstObjectByType<PlayerMovement>();
+            var attack = hero.GetComponent<PlayerAttack>();
+            rival.alive = true; rival.budget = 50f; match.Local.health = PvpMatch.MaxHealth; match.Local.shield = 0;
+            var peer = session.Players[rivalId];
+            peer.x = hero.transform.position.x + 3f; peer.y = hero.transform.position.y; peer.scene = NetSession.SceneToken();
+            attack.hotbarSlots[0] = NetCoop.Weapon("EscutMirall"); attack.SelectSlot(0);
+            var aimField = typeof(PlayerAttack).GetField("aimDirection", inst);
+            var tick = typeof(PlayerAttack).GetMethod("TickAttack", inst);
+            aimField.SetValue(attack, Vector2.right); // mira cap al rival
+            tick.Invoke(attack, new object[] { true });
+            if (!Expect(attack.ShieldIsUp, "l'escut s'alça en prova")) yield break;
+            match.ApplyHit(rivalId, session.LocalId, 12);
+            if (!Expect(match.Local.health == PvpMatch.MaxHealth, "l'escut alçat i de cara para el colp del rival (" + match.Local.health + ")")) yield break;
+            aimField.SetValue(attack, Vector2.left); // d'esquena
+            tick.Invoke(attack, new object[] { true });
+            match.ApplyHit(rivalId, session.LocalId, 12);
+            if (!Expect(match.Local.health < PvpMatch.MaxHealth, "l'escut d'esquena no para el colp")) yield break;
+            match.Local.health = PvpMatch.MaxHealth;
+            aimField.SetValue(attack, Vector2.right);
+            tick.Invoke(attack, new object[] { false }); // baixat
+            match.ApplyHit(rivalId, session.LocalId, 12);
+            if (!Expect(match.Local.health < PvpMatch.MaxHealth, "l'escut baixat no para res")) yield break;
+            match.Local.health = PvpMatch.MaxHealth;
+            Debug.Log("[PvP] escut de mirall: para de cara, no d'esquena ni baixat");
+        }
+
+        // --- v1.7.1: balanç PvP de veres: el Sniper i l'Arc de llum van més lents, la barra groga i la torreta no apunta a companys
+        {
+            const System.Reflection.BindingFlags inst = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var hero = FindFirstObjectByType<PlayerMovement>();
+            var attack = hero.GetComponent<PlayerAttack>();
+            var cooldowns = (float[])typeof(PlayerAttack).GetField("slotCooldown", inst).GetValue(attack);
+            var sharedField = typeof(PlayerAttack).GetField("sharedAttackCooldown", inst);
+            var chargeField = typeof(PlayerAttack).GetField("chargeTime", inst);
+            var aimField = typeof(PlayerAttack).GetField("aimDirection", inst);
+            var tick = typeof(PlayerAttack).GetMethod("TickAttack", inst);
+            aimField.SetValue(attack, Vector2.right);
+            // Sniper: el temps entre trets és el de l'arma per 1,4
+            var sniper = NetCoop.Weapon("Sniper");
+            attack.hotbarSlots[0] = sniper; attack.SelectSlot(0);
+            cooldowns[0] = 0f; sharedField.SetValue(attack, 0f);
+            tick.Invoke(attack, new object[] { true });
+            float wantedCooldown = RunAmulets.Cooldown(sniper.cooldown * PvpMatch.SlowWeaponFactor);
+            if (!Expect(Mathf.Abs(cooldowns[0] - wantedCooldown) < .02f, "el Sniper tarda " + cooldowns[0].ToString("0.00") + " s entre trets en PvP (toca " + wantedCooldown.ToString("0.00") + ")")) yield break;
+            cooldowns[0] = 0f; sharedField.SetValue(attack, 0f);
+            // Arc de llum: la càrrega total és la de l'arma per 1,4 (amb 1,6 s guardats, abans ja estaria plena a 1,2 s)
+            var arc = NetCoop.Weapon("ArcLlum");
+            attack.hotbarSlots[0] = arc; attack.SelectSlot(0);
+            chargeField.SetValue(attack, 1.6f);
+            tick.Invoke(attack, new object[] { true });
+            float charged = (float)chargeField.GetValue(attack);
+            float fullCharge = arc.specialValue * PvpMatch.SlowWeaponFactor;
+            chargeField.SetValue(attack, 0f);
+            if (!Expect(charged > arc.specialValue + .05f && charged <= fullCharge + .001f, "l'Arc de llum es carrega fins a " + charged.ToString("0.00") + " s (màxim " + fullCharge.ToString("0.00") + " en PvP, abans " + arc.specialValue.ToString("0.00") + ")")) yield break;
+            cooldowns[0] = 0f; sharedField.SetValue(attack, 0f);
+
+            // v1.7.1: l'escut es veu com una sub-barra groga davall la vida (i se'n va quan s'acaba). Es prova amb la teua barra «com la dels rivals»
+            int savedBar = HudLayout.PvpBarPosition;
+            HudLayout.PvpBarPosition = HudLayout.PvpBarLikeRivals;
+            match.Local.alive = true; match.Local.shield = PvpMatch.ShieldAmount / 2;
+            yield return new WaitForSeconds(.5f);
+            bool ownBar = match.WorldBar(match.Local.id, out var ownAt);
+            var yellowBars = FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Where(r => r.name == "Barra PvP escut" && r.enabled).ToArray();
+            bool yellowBelow = ownBar && yellowBars.Length == 1 && yellowBars[0].transform.position.y < ownAt.y && Mathf.Abs(yellowBars[0].transform.localScale.x - .84f * .5f) < .02f;
+            match.Local.shield = 0;
+            yield return new WaitForSeconds(.4f);
+            int yellowLeft = FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Count(r => r.name == "Barra PvP escut" && r.enabled);
+            HudLayout.PvpBarPosition = savedBar;
+            if (!Expect(yellowBelow && yellowLeft == 0, "barra groga d'escut davall la vida, a mitja amplada amb 20 d'escut, i fora sense escut (barra pròpia " + ownBar + ", " + yellowBars.Length + " → " + yellowLeft + ")")) yield break;
+
+            // Torreta i companys: un company no és rival, així que no té diana (només en modes d'equips)
+            if (match.Mode != RoomMode.BattleRoyale)
+            {
+                int oldTeam = rival.team; bool wasRival = match.IsOpponent(rivalId);
+                rival.team = match.Local.team;
+                bool mateIsRival = match.IsOpponent(rivalId);
+                rival.team = oldTeam;
+                if (!Expect(wasRival && !mateIsRival, "un company no és rival, la torreta no el pren per diana (rival " + wasRival + ", company " + mateIsRival + ")")) yield break;
+            }
+        }
+
         if (!Expect(FindObjectsByType<BoxCollider2D>(FindObjectsSortMode.None)
             .Any(box => box.gameObject.name == "Hitboxes parcials del mapa" && box.edgeRadius > 0f),
             "els obstacles PvP tenen hitboxes parcials de cantons redons")) yield break;
+
+        // --- v1.7.1: en desactivar i reactivar el jugador (morir i reviure, reconnectar) el menú d'Escape torna a poder-se veure
+        {
+            var hero = FindFirstObjectByType<PlayerMovement>();
+            if (hero != null && hero.GetComponent<GameplayMenu>() != null)
+            {
+                hero.gameObject.SetActive(false);
+                yield return null;
+                hero.gameObject.SetActive(true);
+                yield return null;
+                bool menuVisible = Resources.FindObjectsOfTypeAll<Canvas>().Any(c => c.gameObject.name == "Menu de partida" && c.gameObject.activeSelf && c.gameObject.scene.IsValid());
+                if (!Expect(menuVisible, "després de reactivar el jugador, el menú de partida es continua veient")) yield break;
+            }
+        }
 
         session.Leave(null);
         Pass();

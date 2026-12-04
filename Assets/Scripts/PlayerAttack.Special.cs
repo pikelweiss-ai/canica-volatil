@@ -1,3 +1,4 @@
+using TMPro;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -27,7 +28,7 @@ public partial class PlayerAttack
         if (w.special == SpecialKind.Charge)
         {
             HideShield();
-            float full = Mathf.Max(0.3f, w.specialValue);
+            float full = Mathf.Max(0.3f, w.specialValue) * PvpSlow(w);
             if (attackPressed)
             {
                 if (slotCooldown[selectedSlot] <= 0f && sharedAttackCooldown <= 0f)
@@ -47,10 +48,10 @@ public partial class PlayerAttack
         return false;
     }
 
-    // De 2 a 8 de dany segons la càrrega (la flecha travessa enemics, com diu l'arma)
+    // De 2 a 7 de dany segons la càrrega (v1.7.1: abans 8; la flecha travessa enemics, com diu l'arma)
     void FireCharged(WeaponData w, float level)
     {
-        int damage = Mathf.RoundToInt(Mathf.Lerp(2f, 8f, Mathf.Clamp01(level)));
+        int damage = Mathf.RoundToInt(Mathf.Lerp(2f, PvpMatch.ArcFullCharge, Mathf.Clamp01(level)));
         if (!chargedShots.TryGetValue(damage, out var shot) || shot == null)
         {
             shot = Instantiate(w); shot.name = w.name; shot.damage = damage; shot.special = SpecialKind.None;
@@ -66,7 +67,7 @@ public partial class PlayerAttack
     {
         progress = 0f;
         if (w == null || w.special != SpecialKind.Charge || chargeTime <= 0f) return false;
-        progress = chargeTime / Mathf.Max(0.3f, w.specialValue);
+        progress = chargeTime / (Mathf.Max(0.3f, w.specialValue) * PvpSlow(w));
         return true;
     }
 
@@ -190,7 +191,8 @@ public partial class PlayerAttack
         var session = NetSession.Instance;
         if (session == null || !NetCoop.Online) return;
         float range = w.specialValue > 0f ? w.specialValue : 7f;
-        NetPlayer best = null; float bestDistance = float.MaxValue;
+        // v1.7.1: el tret de cura no s'atura en el primer company: cura tots els ferits que té en la trajectòria
+        var healed = new List<NetPlayer>();
         foreach (var p in session.Players.Values)
         {
             if (p.id == session.LocalId || p.maxHealth <= 0 || p.health >= p.maxHealth || NetCoop.IsDown(p.id)) continue;
@@ -198,11 +200,13 @@ public partial class PlayerAttack
             Vector2 delta = new Vector2(p.x, p.y) - (Vector2)transform.position;
             if (delta.magnitude > range || Vector2.Angle(aimDirection, delta) > 35f) continue;
             if (TileNav.Ready() && !TileNav.LineOfSight(transform.position, new Vector2(p.x, p.y), 0f, true)) continue;
-            if (delta.magnitude < bestDistance) { bestDistance = delta.magnitude; best = p; }
+            healed.Add(p);
         }
-        if (best == null) return;
-        NetCoop.HealAlly(best.id);
-        StartCoroutine(RopeFlash(transform.position, new Vector2(best.x, best.y)));
+        foreach (var p in healed)
+        {
+            NetCoop.HealAlly(p.id);
+            StartCoroutine(RopeFlash(transform.position, new Vector2(p.x, p.y)));
+        }
     }
 
     // ------------------------------------------------------------ Escut de mirall
@@ -317,13 +321,23 @@ public class TurretUnit : MonoBehaviour
 
     SpriteRenderer barrel;
 
+    // v1.7.1 · PvP: en lloc de 5 cors, una barra de vida amb el número (PvpMaxHp), i dispara bales visibles molt ràpides
+    public const int PvpMaxHp = 60;
+    bool pvpMode;
+    public bool PvpMode => pvpMode;
+    int MaxHp => pvpMode ? PvpMaxHp : MaxHealth;
+    SpriteRenderer hpBack, hpFill;
+    TextMeshPro hpText;
+
     void OnEnable() { all.Add(this); }
     void OnDisable() { all.Remove(this); }
 
     public void Setup(WeaponData w, Transform ownerTransform)
     {
         weapon = w; owner = ownerTransform;
-        BuildHearts();
+        pvpMode = PvpMatch.Active || FreePvp.On; // també al PVP lliure del mapa lliure
+        Health = MaxHp;
+        if (pvpMode) BuildHpBar(); else BuildHearts();
         if (w.specialSprite != null)
         {
             // Sprite propi: cúpula fixa i canó que gira cap a l'enemic
@@ -355,22 +369,62 @@ public class TurretUnit : MonoBehaviour
     }
 
     // Només l'amfitrió (o el joc en solitari) lleva cors
-    public void Hit()
+    public void Hit(int hearts = 1)
     {
-        if (dead || NetCoop.IsClient || Time.time < protectedUntil) return;
+        if (dead || pvpMode || NetCoop.IsClient || Time.time < protectedUntil) return;
         protectedUntil = Time.time + HitProtection;
-        SetHealth(Health - 1);
+        SetHealth(Health - Mathf.Max(1, hearts));
+        NetCoop.TurretHealthChanged(this);
+        if (Health <= 0) Expire();
+    }
+
+    // PvP: el mal es lleva en punts de vida (sense protecció entre colps: les bales són moltes i fluixes)
+    public void HitPvp(int damage)
+    {
+        if (dead || NetCoop.IsClient || !pvpMode || damage <= 0) return;
+        SetHealth(Health - damage);
         NetCoop.TurretHealthChanged(this);
         if (Health <= 0) Expire();
     }
 
     public void SetHealth(int value)
     {
-        value = Mathf.Clamp(value, 0, MaxHealth);
+        value = Mathf.Clamp(value, 0, MaxHp);
         if (value < Health) Fx.Burst(transform.position, new Color(1f, 0.45f, 0.35f), 5, 2f);
         Health = value;
         for (int i = 0; i < hearts.Length; i++)
             if (hearts[i] != null) hearts[i].sprite = i < Health ? heartFull : heartEmpty;
+        UpdateHpBar();
+    }
+
+    void BuildHpBar()
+    {
+        hpBack = Fx.MakeSprite("Barra torreta fons", transform.position + new Vector3(0f, .66f, 0f), PvpMatch.Pixel(), new Color(.05f, .05f, .07f, .9f), "PlayerName", 900);
+        hpFill = Fx.MakeSprite("Barra torreta vida", transform.position + new Vector3(0f, .66f, 0f), PvpMatch.Pixel(), new Color(.35f, .9f, .4f), "PlayerName", 901);
+        hpBack.transform.SetParent(transform, true); hpFill.transform.SetParent(transform, true);
+        hpBack.transform.localScale = new Vector3(1.04f, .2f, 1f);
+        // Icona de la vida (un cor) a l'esquerra de la barra, i el número a la dreta
+        if (heartFull == null) heartFull = Heart(new Color(0.92f, 0.22f, 0.27f), new Color(1f, 0.62f, 0.6f));
+        var icon = Fx.MakeSprite("Icona de vida de la torreta", transform.position + new Vector3(-.74f, .66f, 0f), heartFull, Color.white, "PlayerName", 903);
+        icon.transform.SetParent(transform, true); icon.transform.localScale = Vector3.one * 1.5f;
+        hpText = new GameObject("Vida de la torreta").AddComponent<TextMeshPro>();
+        hpText.transform.SetParent(transform, false);
+        hpText.transform.position = transform.position + new Vector3(1.2f, .66f, 0f);
+        hpText.fontSize = 2.6f; hpText.fontStyle = FontStyles.Bold; hpText.alignment = TextAlignmentOptions.Left;
+        hpText.rectTransform.sizeDelta = new Vector2(1.2f, .5f);
+        hpText.sortingLayerID = SortingLayer.NameToID("PlayerName"); hpText.sortingOrder = 902;
+        UpdateHpBar();
+    }
+
+    void UpdateHpBar()
+    {
+        if (hpFill == null) return;
+        float k = Mathf.Clamp01(Health / (float)PvpMaxHp);
+        Vector3 at = transform.position + new Vector3(0f, .66f, 0f);
+        hpFill.transform.position = at + new Vector3(-.48f * (1f - k), 0f, 0f);
+        hpFill.transform.localScale = new Vector3(.96f * k, .13f, 1f);
+        hpFill.color = k > .5f ? new Color(.35f, .9f, .4f) : k > .25f ? new Color(1f, .75f, .25f) : new Color(1f, .3f, .25f);
+        if (hpText != null) hpText.text = Health.ToString();
     }
 
     // Una bala enemiga que toca la torreta es trenca. Torna true si l'ha parada.
@@ -416,9 +470,35 @@ public class TurretUnit : MonoBehaviour
         return Sprite.Create(tex, new Rect(0, 0, 7, 6), new Vector2(0.5f, 0.5f), 36f);
     }
 
+    // v1.7.1 · PvP: la torreta té abast curt, dura 25 s i la torreta d'un rival és una diana (es pot trencar)
+    public const float PvpRange = 3.5f, PvpLife = 25f;       // v1.7.1: abast 4,5 → 3,5
+    public const float PvpShotEvery = .6f, BulletSpeed = 30f; // v1.7.1: cadència 0,4 → 0,6 s; bales molt ràpides i visibles
+    float born; PvpTarget pvpTarget;
+    public static System.Action<TurretUnit, int> Fired; // proves: la torreta dispara (id PvP de l'objectiu; 0 = enemic)
+
+    // Rival d'un altre jugador: a una partida PvP, segons els equips; al PVP lliure, tots els altres
+    static bool IsRival(int playerId) =>
+        PvpMatch.Instance != null ? PvpMatch.Instance.IsOpponent(playerId) : FreePvp.On && NetSession.Active && playerId != NetSession.Instance.LocalId;
+
+    void SyncPvpTarget()
+    {
+        if (VisualOwner == 0 || !pvpMode) return;
+        bool rival = IsRival(VisualOwner);
+
+        if (rival && pvpTarget == null) pvpTarget = PvpTarget.Create(transform, PvpMatch.TurretIdBase + VisualOwner, .42f);
+        else if (!rival && pvpTarget != null) { Destroy(pvpTarget.gameObject); pvpTarget = null; }
+    }
+
     void Update()
     {
         if (dead || NetCoop.GroupPaused) return;
+        if (born == 0f) born = Time.time;
+        float range = pvpMode ? PvpRange : 7f;
+        if (pvpMode)
+        {
+            if (Time.time - born > PvpLife) { Expire(); return; }
+            SyncPvpTarget();
+        }
         if (!NetCoop.IsClient && Time.time >= nextContact)
         {
             foreach (var c in Physics2D.OverlapCircleAll(transform.position, 0.6f))
@@ -431,21 +511,27 @@ public class TurretUnit : MonoBehaviour
                 break;
             }
         }
+        if (pvpMode && VisualOwner != 0) return; // la còpia remota no dispara sola: només mostra els trets que li envia l'amo (ShowShot)
         if (Time.time < nextShot) return;
 
-        EnemyHealth target = null; float best = 7f * 7f;
-        foreach (var c in Physics2D.OverlapCircleAll(transform.position, 7f))
+        EnemyHealth target = null; float best = range * range;
+        foreach (var c in Physics2D.OverlapCircleAll(transform.position, range))
         {
             var enemy = c.GetComponentInParent<EnemyHealth>();
             if (enemy == null || enemy.IsDead) continue;
+            // PvP: mai l'amo (a la pantalla dels altres la torreta és «remota»), ni altres torretes, ni el que no es pot colpejar
+            if (enemy.pvp != null && (enemy.pvp.id == VisualOwner || enemy.pvp.id >= PvpMatch.TurretIdBase || !enemy.pvp.Targetable)) continue;
+            if (enemy.pvp != null && enemy.pvp.id > 0 && enemy.pvp.id < PvpMatch.TurretIdBase && !IsRival(enemy.pvp.id)) continue; // v1.7.1: mai un company
             float d = ((Vector2)enemy.transform.position - (Vector2)transform.position).sqrMagnitude;
             if (d >= best) continue;
             if (TileNav.Ready() && !TileNav.LineOfSight(transform.position, enemy.transform.position, 0f, true)) continue;
             best = d; target = enemy;
         }
         if (target == null) return;
+        if (pvpMode) { FirePvp(target); return; }
 
         nextShot = Time.time + 0.4f;
+        Fired?.Invoke(this, target.pvp != null ? target.pvp.id : 0);
         Vector2 from = transform.position, to = target.transform.position;
         if (VisualOwner == 0)
         {
@@ -463,6 +549,56 @@ public class TurretUnit : MonoBehaviour
         }
     }
 
+    // v1.7.1 · PvP: l'amo dispara una bala molt ràpida i visible (5 de mal) i avisa els altres perquè la vegen
+    void FirePvp(EnemyHealth target)
+    {
+        nextShot = Time.time + PvpShotEvery;
+        Vector2 centre = transform.position, to = target.transform.position;
+        Vector2 aim = (to - centre).normalized;
+        Vector2 from = centre + aim * 0.35f;
+        int targetId = target.pvp != null ? target.pvp.id : 0;
+        Fired?.Invoke(this, targetId);
+        AimBarrel(aim);
+        TurretBullet.Spawn(from, to, BulletSpeed);
+        NetCoop.TurretShot(from, to, targetId);
+        StartCoroutine(DelayedPvpHit(target, (to - from).magnitude / BulletSpeed, aim));
+    }
+
+    IEnumerator DelayedPvpHit(EnemyHealth target, float flight, Vector2 aim)
+    {
+        yield return new WaitForSeconds(flight);
+        if (target == null || target.IsDead) yield break;
+        if (target.pvp == null) // un enemic normal (mapa lliure amb monstres): el mal de sempre
+        {
+            RunStats.HitBy = weapon.weaponName;
+            target.TakeHit(Mathf.Max(1, weapon.damage), aim * 1.5f);
+            RunStats.HitBy = null;
+            yield break;
+        }
+        if (!target.pvp.Targetable) yield break;
+        target.TakeProjectileHit(1, aim * 1.5f, ProjectileEffect.None, PvpMatch.ScaleDamage(1));
+    }
+
+    // Les còpies remotes (pantalla dels altres, també la del rival que rep els trets) mostren el que fa l'amo
+    public void ShowShot(Vector2 from, Vector2 to, int targetId)
+    {
+        if (dead) return;
+        Fired?.Invoke(this, targetId);
+        AimBarrel((to - from).normalized);
+        TurretBullet.Spawn(from, to, BulletSpeed);
+    }
+
+    void AimBarrel(Vector2 aim)
+    {
+        Vector2 from = transform.position;
+        if (light != null) light.transform.position = from + aim * 0.18f;
+        if (barrel != null)
+        {
+            barrel.transform.position = (Vector3)(from + aim * 0.32f) + Vector3.up * 0.05f;
+            barrel.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg);
+        }
+    }
+
     IEnumerator Tracer(Vector2 from, Vector2 to)
     {
         Vector2 delta = to - from;
@@ -471,6 +607,41 @@ public class TurretUnit : MonoBehaviour
         beam.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
         yield return new WaitForSeconds(0.08f);
         if (beam != null) Destroy(beam.gameObject);
+    }
+}
+
+// v1.7.1: la bala de la torreta en PvP: només es veu (el mal el posa l'amo en arribar), molt ràpida, amb una cua curta
+public class TurretBullet : MonoBehaviour
+{
+    Vector2 from, to; float speed, travelled, length;
+    public static int Spawned; // proves: quantes bales s'han vist
+    SpriteRenderer sprite;
+
+    public static void Spawn(Vector2 from, Vector2 to, float speed)
+    {
+        var go = new GameObject("Bala de torreta");
+        var bullet = go.AddComponent<TurretBullet>(); Spawned++;
+        bullet.from = from; bullet.to = to; bullet.speed = speed; bullet.length = (to - from).magnitude;
+        bullet.sprite = Fx.MakeSprite("Bala de torreta", from, PvpMatch.Pixel(), new Color(1f, .93f, .45f), "Player", 15);
+        bullet.sprite.transform.SetParent(go.transform, true);
+        bullet.sprite.sortingLayerName = "PlayerName"; bullet.sprite.sortingOrder = 880;
+        float angle = Mathf.Atan2(to.y - from.y, to.x - from.x) * Mathf.Rad2Deg;
+        bullet.sprite.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+        bullet.sprite.transform.localScale = new Vector3(.42f, .1f, 1f); // una línia curta i brillant
+        bullet.Place();
+    }
+
+    void Place()
+    {
+        Vector2 direction = (to - from).normalized;
+        sprite.transform.position = from + direction * Mathf.Min(travelled, length);
+    }
+
+    void Update()
+    {
+        travelled += speed * Time.deltaTime;
+        if (travelled >= length) { Destroy(gameObject); return; }
+        Place();
     }
 }
 

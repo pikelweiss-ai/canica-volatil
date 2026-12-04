@@ -119,7 +119,7 @@ public static partial class PvpMaps
     };
     const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$%&()*+,-/:;<=>?@[]^_{|}~ĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕ";
 
-    static readonly Definition[] All =
+    static readonly Definition[] Generated =
     {
         new Definition
         {

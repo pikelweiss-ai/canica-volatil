@@ -84,11 +84,43 @@ public static class CosmeticsV170
             "..#w.........y..", "..#lw.......#Y..", "...#llw....#....",
             "...#mllww.#.....", "....#mllw#......", ".....####.......", ".......#k#......",
             "......#kKk#.....", "....########....");
+        // v1.7.1: redibuixat (forma 2 triada per Ferran): banyes de cérvol ramificades daurades i cara de drac menuda
         Add("Drac de paper",
-            "..#.........##..", ".#y#.......#yy#.", "#vyv#....##yvy#.", "#vVyv####vVvY#..",
-            ".#vVVyvvvVvVv#..", "..#vvvVVVVwv#...", "...#vvvVVVVv##..", "....###YvvYrr#..",
-            ".......######...");
+            "#y#..#y..y#..#y#",
+            "#yy#.#yyyy#.#yy#",
+            ".#yy##yYYy##yy#.",
+            "..#yyyyYYyyyy#..",
+            "...##vvVVvv##...",
+            "...#vVwkkwVv#...",
+            "...#vvvVVvvv#...",
+            "...#vv#vv#vv#...",
+            "....#vVVVVv#....",
+            "....#rwrrwr#....",
+            ".....######.....");
+        // v1.7.1: kippà d'alta resolució (32 px d'ample = la canica), de cuir blau amb 8 panells cosits, vora de plata i estel de David de plata
+        // (foto de referència de Ferran; generada amb Tools/V171/kippa-hd.ps1). «fit»: la canica ocupa 32 x 32 píxels i el barret s'hi enfonsa 4 px.
+        hats.Add(new CosmeticsDatabase.Hat { name = "Kippà", sprite = Paint("Kippà", KippaArt), fitX = -12, fitY = 7, fitSize = 56 }); // v1.7.1: tamany de kippa (57 % de la canica, abans 100 %; Ferran: "ya té el tamany bo"): fitX = 16 - F/2, fitY = 16 - .16 * F
     }
+
+    static readonly string[] KippaArt =
+    {
+        "...........zzzzzzzzzz...........",
+        "........zzzMMMMMaaannzzz........",
+        "......zzMMMMMnnMaanannnnzz......",
+        ".....zMMMNNNNNawaaaaaannnnz.....",
+        "....zMMMNNNnNnwasaanaannnnnz....",
+        "...zMMMNNNNwwwwwwsssaaannnnnz...",
+        "..zMMMMNNNnNwwaaasSnanannnnnnz..",
+        "..zMMMMNNNNNwwaaasSaaaannnnnnz..",
+        ".zMMMMNNnNNwsssssSSSnanannnnnnz.",
+        ".zMMMMNNNNNNNNsaSaaaaaaannnnnnz.",
+        ".zMMMMNnNNNnNNaSaaaaanaannnnnnz.",
+        ".zMMMMNNNNNNNNaaaaaaaaaannnnnnz.",
+        ".zwwwwwwwwwwwwwwwwwwwwwwwwwwwwz.",
+        "..zSsSsSsSsSsSsSsSsSsSsSsSsSsz..",
+        "...zznnnnnnnnnnnnnnnnnnnnnnzz...",
+        ".....zzzzzzzzzzzzzzzzzzzzzz.....",
+    };
 
     // # contorn · Sultà: b/B morat, y/Y daurat, r roig · Turban: w/l/m gris de la tela, d/D estampat
     // k/K/Q negre del gorro i de la copa · r/R cinta roja · h/H/i trena
@@ -120,6 +152,13 @@ public static class CosmeticsV170
             case 'J': return Hex(0xff, 0x87, 0x38);
             case 'v': return Hex(0x28, 0x84, 0x54);
             case 'V': return Hex(0x70, 0xdf, 0x83);
+            case 'n': return Hex(0x14, 0x24, 0x6e); // kippà: blau marí de la vora
+            case 'N': return Hex(0x1f, 0x56, 0xc9); // kippà: blau elèctric
+            case 'M': return Hex(0x4a, 0x8a, 0xf0); // kippà: llum del vellut
+            case 'a': return Hex(0x2a, 0x5c, 0xb8); // kippà: cuir blau
+            case 'z': return Hex(0x0a, 0x10, 0x30); // kippà: contorn
+            case 's': return Hex(0xd0, 0xd4, 0xde); // kippà: plata
+            case 'S': return Hex(0x9b, 0xa1, 0xb4); // kippà: plata a l'ombra
             default: return Color.clear;
         }
     }

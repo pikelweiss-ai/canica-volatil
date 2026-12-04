@@ -148,6 +148,14 @@ public sealed partial class MapEditor
 
     void PickBlock(BlockData block)
     {
+        // v1.7.1: clicar un altre cop el bloc que ja tens triat el desselecciona
+        if (selected != null && selected.id == block.id)
+        {
+            selected = null;
+            status.text = "Cap bloc triat";
+            MarkSelectedTile();
+            return;
+        }
         selected = block;
         chosenMode = DefaultMode(block);
         status.text = "";

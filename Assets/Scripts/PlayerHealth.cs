@@ -47,7 +47,7 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(int damage, EnemyHealth contact = null)
     {
-        if (PvpMatch.Active) return; // v1.7: en PvP la vida (100) la porta l'amfitrió
+        if (PvpMatch.Active || FreePvp.On) return; // v1.7: en PvP la vida (100) la porta l'amfitrió (també al PVP lliure del mapa lliure)
         if (damage <= 0 || IsInvulnerable || currentHealth <= 0) return;
 
         if (RunAmulets.Defend(RunAmulets.Action.Glass))
@@ -55,6 +55,7 @@ public class PlayerHealth : MonoBehaviour
             Fx.Text(transform.position, "Escut de vidre", UIKit.Gold);
             return;
         }
+        RunStats.Damaged(Mathf.Min(damage, currentHealth));
         currentHealth -= damage;
         if (contact != null && RunAmulets.Has(Amulet.Thorns)) contact.TakeDamage(1);
 
@@ -83,6 +84,7 @@ public class PlayerHealth : MonoBehaviour
                 currentHealth = Mathf.Max(1, Mathf.CeilToInt(maxHealth * .5f));
                 invulnerableUntil = Time.time + 2f;
                 Fx.Burst(transform.position, new Color(1f, .58f, .22f), 20, 3f);
+                Fx.Text(transform.position + Vector3.up * .7f, "PLOMA DE FÈNIX!  Reneixes", new Color(1f, .62f, .24f)); // v1.7.1: es nota i la ploma es gasta
                 UpdateHealthUI();
                 StartCoroutine(nameof(Blink));
                 return;
@@ -98,7 +100,9 @@ public class PlayerHealth : MonoBehaviour
 
     public void Heal(int amount)
     {
+        int beforeHeal = currentHealth;
         currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
+        RunStats.Recovered(currentHealth - beforeHeal);
         UpdateHealthUI();
         RunState.Health = currentHealth;
     }
@@ -137,6 +141,16 @@ public class PlayerHealth : MonoBehaviour
     {
         RestoreFullHealth(2f);
         Fx.Burst(transform.position, new Color(0.5f, 1f, 0.6f), 12, 3f);
+    }
+
+    // v1.7.1: PVP lliure: en caure a 0 de vida reapareixes al punt inicial
+    public void PvpRespawn() { Respawn(); }
+
+    // v1.7.1: amb el PVP lliure la vida és la barra de 100: els cors es lleven
+    public void SetHeartsHidden(bool hidden)
+    {
+        if (hearts == null) return;
+        foreach (var heart in hearts) if (heart != null) heart.gameObject.SetActive(!hidden);
     }
 
     void Respawn()

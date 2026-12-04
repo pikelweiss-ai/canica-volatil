@@ -87,6 +87,13 @@ public class GameplayMenu : MonoBehaviour
             (Input.GetKeyDown(GameControls.Key(8)) || Input.GetKeyDown(GameControls.Key(8, 1)));
         if (pauseKey || GameControls.Down(8)) Pause(!paused);
     }
+    // v1.7.1: el jugador es desactiva en morir i es torna a activar en reviure o reconnectar. OnDisable amagava el menú i ningú el tornava a
+    // mostrar: l'Escape «obria» el menú (bloquejava el moviment) però no es veia. Ara es torna a mostrar en reactivar-se.
+    void OnEnable()
+    {
+        if (canvas != null) canvas.SetActive(true);
+        if (panel != null) panel.SetActive(false);
+    }
     void OnDisable()
     {
         if (canvas != null) canvas.SetActive(false);

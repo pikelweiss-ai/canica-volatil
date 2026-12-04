@@ -101,10 +101,28 @@ public class PlayerCosmetics : MonoBehaviour
             hat.sprite = definition.bodySprite;
             HatSway.Attach(hat, transform, definition);
         }
-        // El nom puja un poc perquè no tape el barret
+        // v1.7.1: el nom puja fins a la punta del barret (l'últim píxel opac) i queda sempre a la mateixa distància d'ella
+        // que del cap sense barret. Així cap barret, per alt que siga, tapa el nom.
+        float raise = 0.3f / parentScale; // skins animades: com abans
+        if (!animated)
+        {
+            float bodyTop = (HatFit.Top(body.sprite) - .5f) * body.sprite.bounds.size.y;
+            float hatTop = go.transform.localPosition.y + (HatFit.Top(s) - .5f) * s.bounds.size.y * go.transform.localScale.y;
+            raise = Mathf.Max(0f, hatTop - bodyTop) + .06f / parentScale;
+        }
         PlayerNameTag tag = GetComponent<PlayerNameTag>();
         if (tag != null && tag.playerNameText != null)
-            tag.playerNameText.transform.localPosition += Vector3.up * (0.3f / parentScale);
+        {
+            var nameTransform = tag.playerNameText.transform;
+            if (float.IsNaN(tag.baseY)) tag.baseY = nameTransform.localPosition.y;
+            nameTransform.localPosition = new Vector3(nameTransform.localPosition.x, tag.baseY + raise, nameTransform.localPosition.z);
+        }
+        // Els companys: el seu nom és una còpia (vegeu NetAvatars) i puja pel seu propi barret
+        if (remote != null && remote.NameText != null)
+        {
+            var nameTransform = remote.NameText.transform;
+            nameTransform.localPosition = new Vector3(nameTransform.localPosition.x, remote.NameBaseY + raise, nameTransform.localPosition.z);
+        }
     }
 
     // El barret va on té el cap este dibuix, amb la mateixa inclinació, i en espill quan la skin ho està
@@ -239,7 +257,7 @@ public static class HatFit
         scale = bodyWidth * (definition.fullHelmet ? 1.18f : 1.05f) / s.bounds.size.x;
         if (definition.fullHelmet) { offset = new Vector2(0f, body.bounds.center.y); return; }
         float bottom = (Bottom(s) - .5f) * s.bounds.size.y;
-        float lift = s.name.Contains("Aureola") ? .2f : 0f;
+        float lift = (s.name.Contains("Aureola") ? .2f : 0f) + RaisedBy(s) * bodyWidth;
         float bodyTop = (Top(body) - .5f) * body.bounds.size.y;
         offset = new Vector2(0f, bodyTop - .025f + lift - bottom * scale);
     }
@@ -259,8 +277,16 @@ public static class HatFit
         scale = size * (definition.fullHelmet ? 1.18f : 1.05f) / s.bounds.size.x;
         if (definition.fullHelmet) { offset = Vector2.zero; return; }
         float bottom = (Bottom(s) - .5f) * s.bounds.size.y;
-        float lift = s.name.Contains("Aureola") ? .2f * size : 0f;
+        float lift = (s.name.Contains("Aureola") ? .2f * size : 0f) + RaisedBy(s) * size;
         offset = new Vector2(0f, size * .475f + lift - bottom * scale);
+    }
+
+    // v1.7.1 (consell): uns barrets s'enganxaven massa a la canica. Es pugen una fracció de l'ample de la canica perquè respiren
+    // (el Sultà i el Drac de paper deixen un píxel d'aire; la Medusa, que té tentacles que pengen, vola una mica més).
+    public static float RaisedBy(Sprite hat)
+    {
+        string name = hat != null ? hat.name : "";
+        return name.Contains("Sult") ? .11f : name.Contains("Drac de paper") ? .10f : name.Contains("medusa") ? .14f : name.Contains("Kippà") ? -.16f : 0f;
     }
 
     // head: centre del cap i inclinació d'un dibuix (SkinFrames.Head)

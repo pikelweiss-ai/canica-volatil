@@ -379,14 +379,15 @@ MonoBehaviour:
   openSound: {fileID: 0}
   volume: 0.6
   lootTable:
+  - {fileID: 11400000, guid: 6d78508b5b1a958468e392923fe7d7ea, type: 2}
   - {fileID: 11400000, guid: 1d3ab467ac115e04e9e5b83220101ec1, type: 2}
   - {fileID: 11400000, guid: cce5e921ff8cd1e47b5ba8916fd12a9a, type: 2}
   - {fileID: 11400000, guid: 2bc8af03c16b50a49bd5f356d60b821d, type: 2}
-  - {fileID: 11400000, guid: 922d599e12e2b7b43b242c846fd907d4, type: 2}
-  - {fileID: 11400000, guid: b8e72bd0eafde06449b276bb0c044f0c, type: 2}
-  - {fileID: 11400000, guid: 6d78508b5b1a958468e392923fe7d7ea, type: 2}
   - {fileID: 11400000, guid: 67637f3c48d6576489d3f35f1b7a3e8a, type: 2}
+  - {fileID: 11400000, guid: bb2394710005ccf429db2a85d2bec174, type: 2}
+  - {fileID: 11400000, guid: 922d599e12e2b7b43b242c846fd907d4, type: 2}
   - {fileID: 11400000, guid: d5f2be7098f10714d809e1cb758a8f25, type: 2}
+  - {fileID: 11400000, guid: b8e72bd0eafde06449b276bb0c044f0c, type: 2}
   lootDropOffset: {x: 0, y: -0.8}
   healChance: 0.75
   onOpened:

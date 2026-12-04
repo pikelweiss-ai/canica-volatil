@@ -294,7 +294,8 @@ public class Projectile : MonoBehaviour
     {
         RunStats.HitBy = weapon.weaponName;
         int impact = ImpactDamage();
-        int pvpImpact = bouncesDone > 0 && weapon.name == "DiscCometa" ? 8 : 0;
+        int pvpImpact = bouncesDone > 0 && weapon.name == "DiscCometa" ? 10 : 0; // v1.7.1: Rebotador, si ha rebotat fa el doble (5 → 10 a PvP; a la masmorra 1 → 2)
+        if (pvpImpact == 0 && (PvpMatch.Active || FreePvp.On)) pvpImpact = PvpMatch.WeaponPvpDamage(weapon.name, impact);
         enemy.TakeProjectileHit(impact, direction * knockbackForce, weapon.projectileEffect, pvpImpact);
         RunStats.HitBy = null;
     }

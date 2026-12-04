@@ -309,20 +309,21 @@ public class Shop : MonoBehaviour
     public static void HostResolve(int kind, int index, int buyer)
     {
         var shop = Find(kind);
-        if (shop == null || index < 0 || index >= shop.slots.Length || shop.slots[index].sold) return;
+        if (shop == null || index < 0 || index >= shop.slots.Length) return;
+        if (shop.slots[index].sold) { Deny(kind, index, buyer); return; }
         var slot = shop.slots[index];
         if (PvpMatch.Active)
         {   // l'amfitrió cobra de les monedes de la partida
-            if (slot.amulet != Amulet.None && !RunAmulets.CanBuy(buyer, slot.amulet)) return;
-            if (!PvpMatch.Instance.TryPay(buyer, slot.price)) return;
+            if (slot.amulet != Amulet.None && !RunAmulets.CanBuy(buyer, slot.amulet)) { Deny(kind, index, buyer); return; }
+            if (!PvpMatch.Instance.TryPay(buyer, slot.price)) { Deny(kind, index, buyer); return; }
             if (slot.amulet != Amulet.None) PvpMatch.Instance.BuyAmulet(buyer, slot.amulet);
         }
         else if (slot.amulet != Amulet.None)
         {
-            if (!RunAmulets.CanBuy(buyer, slot.amulet)) return;
-            if (buyer == RunAmulets.LocalId && RunState.Coins < shop.PriceOf(slot)) return;
+            if (!RunAmulets.CanBuy(buyer, slot.amulet)) { Deny(kind, index, buyer); return; }
+            if (buyer == RunAmulets.LocalId && RunState.Coins < shop.PriceOf(slot)) { Deny(kind, index, buyer); return; }
             if (buyer != RunAmulets.LocalId && (!NetSession.Instance.Players.TryGetValue(buyer, out var peer) || peer.coins < shop.PriceOf(slot)))
-                return;
+            { Deny(kind, index, buyer); return; }
             RunAmulets.Buy(buyer, slot.amulet);
         }
         shop.slots[index].sold = true;
@@ -331,10 +332,32 @@ public class Shop : MonoBehaviour
         if (buyer == (NetCoop.Online ? NetSession.Instance.LocalId : 0)) shop.Complete(index);
     }
 
+    // v1.7.1: abans, si l'amfitrió no podia cobrar la compra no deia res i semblava que «de vegades compres i de vegades no».
+    // Ara el comprador sempre rep una resposta.
+    static void Deny(int kind, int index, int buyer)
+    {
+        bool local = buyer == (NetCoop.Online ? NetSession.Instance.LocalId : 0);
+        if (local) { Find(kind)?.Refuse(); return; }
+        NetCoop.ShopSoldBroadcast(kind, -index - 1, buyer);
+    }
+
+    void Refuse()
+    {
+        pendingSlot = -1;
+        Say("No t'ho puc vendre ara mateix. Torna-ho a provar.", true);
+        Fx.Text(transform.position + Vector3.up, "No s'ha pogut comprar", UIKit.Red);
+        ShopUI.Refresh();
+    }
+
     // Un company (o jo mateix) ha comprat: marca l'estoc i, si sóc el comprador, cobra i entrega
     public static void OnSold(int kind, int index, int buyer)
     {
         var shop = Find(kind);
+        if (index < 0)
+        {   // compra denegada per l'amfitrió: només li ho diu a qui volia comprar
+            if (NetCoop.Online && buyer == NetSession.Instance.LocalId) shop?.Refuse();
+            return;
+        }
         if (shop == null || index < 0 || index >= shop.slots.Length) return;
         bool already = shop.slots[index].sold; shop.slots[index].sold = true;
         shop.StartRestock(index);
