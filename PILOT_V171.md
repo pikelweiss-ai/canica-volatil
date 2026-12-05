@@ -1,6 +1,6 @@
 # Alpha 1.7.1 · pilot (1/12/2026)
 
-Branca local `alpha/v1.7.1` (surt de `alpha/v1.7`). **Sense commit ni release.** Protocol **36**: tots els jugadors necessiten la mateixa versió.
+Branca `alpha/v1.7.1` (surt de `alpha/v1.7`). **Publicada el 5/12/2026** com a release **Alpha v1.7.1** (etiqueta `v1.7.1-alpha`, commit `e8ae199`; `main` avançat a la branca). Protocol **38**: tots els jugadors necessiten la mateixa versió.
 La finestra diu **«Canica Volàtil Alpha v1.7.1»** (es calcula sola des de `GameVersion.Number`). `productName` continua sent «Canica Alpha» perquè no es perda el progrés.
 
 Origen de les peticions: notes de Ferran (30/11 i 1/12), la ressenya de **Marc** (l'única de GitHub que es fa servir; la resta eren broma) i el consell de 18 alter egos sobre el battle royale (`Docs/Consell/2026-12-01-battle-royale/SINTESI.md`).
