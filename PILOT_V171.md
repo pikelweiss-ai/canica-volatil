@@ -217,3 +217,26 @@ Compilació: `Builds/V171-test/Windows` (Unity 6000.0.53f1). Eina: `Tools/V171/c
 - **Troballa sobre els bots (no tocada):** a `PvpBots.Objective`, un bot amb la vida plena que passa a **menys de 3 caselles** d'una cura la té per objectiu i **no s'hi mou més** (la cura no es consumix). Per això en dos mapes nous les cures anaven just a la sortida de la base i la prova de nexe va fallar («bots quiets»); les vaig moure a racons i interiors lluny dels camins. Pot passar també als mapes antics amb cures prop de les rutes. **Pendent:** arreglar-ho al bot (p. ex. ignorar les cures si la vida és plena).
 - **No provat amb persones.** Falta jugar-los per veure si l'equilibri i la mida agraden; les cobertures i la mida dels camins estan fixades per números, no per sensació.
 - **Sense commit** (branca `alpha/v1.7.1`).
+
+## Mapes PvP TEMÀTICS, 3a tanda: 9 mapes i 29 blocs nous (4/12/2026)
+**Encàrrec de Ferran:** mapes amb temàtiques ben diferents (centre comercial, restaurant, nau espacial, laboratori...), amb blocs nous si cal. Ara hi ha **9 mapes més** (57 en total: 30 + 7 + 11 + 9), també **al final** de cada mode. No s'ha tocat cap mapa ni bloc existent.
+
+| Mode | Mapes nous | Mida | Idea |
+|---|---|---|---|
+| **Battle royale** (3) | **El centre comercial** · **El palau de gel** · **La nau perduda** | 54×54 | Centre: 8 botigues amb prestatgeries, cafeteries, escales mecàniques i un quiosc de vidre al mig amb la llegendària. Palau: sala del tron amb la llegendària, fossat glaçat amb 4 ponts, 4 torres i jardí de glaç. Nau: pont de comandament amb finestres a l'espai, sala de màquines, hangar, criocàmeres, jardí hidropònic i el reactor al mig. |
+| **Nexe** (2) | **El restaurant** · **El laboratori** | 60×40 | Restaurant: una cuina a cada punta (el nexe és dins), menjador amb 12 taules per costat, barra al centre, terrassa al nord i magatzem al sud. Laboratori: sales de control, labs amb bancs i centrifugadores, cambra de bobines Tesla al mig i tubs de cobertura. |
+| **Bandera** (2) | **L'aparcament** · **L'hospital** | 60×40 | Aparcament: files de cotxes, pilars, carrer central amb passos de vianants. Hospital: habitacions amb llits, sala d'espera, passadís llarg i dos quiròfans a l'eix. |
+| **1 contra 1** (2) | **La cuina** · **El passadís de la nau** | 33×22 | Cuina de restaurant (fogons, neveres, illes) · passadissos metàl·lics al voltant del reactor, amb airlocks. |
+
+- **Com es fan:** `Tools/V171/mapes173.py` (reutilitza el motor de `mapes171.py` i `mapes172.py`) → `PvpMaps.173.g.cs` (`Extra173`) + miniatures `mapa49…mapa57.png`. `py Tools/V171/mapes173.py --install`. Primer crida `blocks173.py`, que **afig blocs al final de `Blocks` i `Alphabet`** de `PvpMaps.g.cs` (els índexs antics no canvien; l'`Alphabet` ja estava ple i ara continua per Latin Extended-A/B: 111 → 237 caràcters). `PvpMaps.171.cs` suma `Extra173` (també a `IsNew171`).
+- **29 blocs nous al catàleg** (de 642 a 671; `BlockCatalogBuilder` els crea sols en cada build a partir de `ArtNou_v1.4/Blocs/<família>/`; cap bloc existent ha canviat). **Només els terres de la família `Terres` són caminables**, per això:
+  - **14 dibuixats de nou** (`Tools/V171/blocs173.py`, 16×16 en l'estil dels altres): terres `Nau_placa`, `Nau_placa_fosca`, `Nau_pont`, `Nau_airlock`, `Escala_mecanica`; parets `Nau_casc`, `Nau_panell`, `Nau_finestra` (vidre amb estrelles); objectes `Nau_consola`, `Nau_consola_cap`, `Nau_reactor`, `Nau_motor`, `Nau_caixa_carrega`, `Nau_criopod`. Contacte: `Tools/V171/out/blocs173-sheet.png`.
+  - **15 terres caminables copiats** d'altres famílies (el dibuix és el mateix, però ara a `Terres`): `Terrazzo`, `Moqueta_oficina`, `Linoleum_verd/blau`, `Rajola_cuina_negra`, `Rajola_cuina`, `Rajola_hospital`, `Rajola_quirofan`, `Passadis_linia`, `Rajola_lab_blanca`, `Sol_epoxi`, `Sol_reixa`, `Sol_perill`, `Nau_reixa`, `Nau_antilliscant`.
+  - A més, els mapes fan servir ~100 blocs que ja existien al catàleg (Cuina, Laboratori, Hospital, Oficina, Moderns, Port...) i que ara també són a `Blocks`.
+  - Col·lisions: un bloc fora de `Terres`/`Vegetacio` és sòlid i para les bales (`breakable` només és informatiu a l'Almanac), així que les prestatgeries, consoles, fogons, llits i cotxes es comporten com la resta d'objectes.
+- **Proves actualitzades:** `catalog160` i `almanac150` tenien fixat «642 blocs»; ara «671».
+- **Validació del generador:** els 9 passen, i a més una comprovació nova de **cures lluny dels camins dels bots** (vegeu la troballa de la tanda anterior).
+- **Proves amb bots, build `Builds\V170Workspace\Builds\V171-maps6\Windows\CanicaAlphaReview.exe`, totes PASS:** `test-v171.ps1 -Only mapsroyale,mapsnexus,mapsflag,duel`, `test-v170.ps1 -Only royale,nexus,flag`, `mapsduel172` (ara 7 mapes de duel) i `catalog160` (671 blocs).
+- **Captures amb finestra (`-botShots`)** de cada mapa nou a `Tools/V171/out/remot3` (vista general amb textures reals).
+- **No provat amb persones.** Falta veure si l'equilibri i les mides agraden. `almanac150` continua amb el fallo que ja tenia (no és d'això).
+- **Sense commit ni push** (la decisió és de Ferran).

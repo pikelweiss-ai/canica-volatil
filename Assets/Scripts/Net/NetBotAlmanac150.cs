@@ -28,13 +28,13 @@ public partial class NetBot
         if (failed) yield break;
 
         var blocks = BlockCatalog.Instance?.blocks;
-        if (blocks == null || blocks.Length != 642 || blocks.Select(b => b.id).Distinct().Count() != 642 ||
+        if (blocks == null || blocks.Length != 671 || blocks.Select(b => b.id).Distinct().Count() != 671 ||
             blocks.Select(b => b.family).Distinct().Count() != 15 ||
             blocks.Any(b => b.sprite == null || !b.passable && b.hitbox.width <= 0f))
         { Fail("falten blocs, famílies, identificadors o hitboxes"); yield break; }
         if (!blocks.Where(b => b.family == "Objectes" && !b.passable).Select(b => b.hitbox).Distinct().Skip(1).Any())
         { Fail("els objectes comparteixen una sola hitbox"); yield break; }
-        Ok("642 fitxes, 15 famílies i hitboxes individuals");
+        Ok("671 fitxes, 15 famílies i hitboxes individuals");
 
         int previous = blocks.Count(b => Almanac.HasBlock(b.id));
         BlockData sample = blocks.First(b => !Almanac.HasBlock(b.id));

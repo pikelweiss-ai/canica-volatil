@@ -116,8 +116,40 @@ public static partial class PvpMaps
         "Vegetacio/Seto_neu",
         "Vegetacio/Seto_tardor",
         "Vegetacio/Seto_verd",
+        "Terres/Nau_placa", "Terres/Nau_placa_fosca", "Terres/Nau_pont", "Terres/Nau_airlock",
+        "Terres/Escala_mecanica", "Terres/Nau_reixa", "Terres/Nau_antilliscant", "Terres/Terrazzo",
+        "Terres/Moqueta_oficina", "Terres/Linoleum_verd", "Terres/Linoleum_blau", "Terres/Rajola_cuina_negra",
+        "Terres/Rajola_cuina", "Terres/Rajola_hospital", "Terres/Rajola_quirofan", "Terres/Passadis_linia",
+        "Terres/Rajola_lab_blanca", "Terres/Sol_epoxi", "Terres/Sol_reixa", "Terres/Sol_perill",
+        "Parets/Nau_casc", "Parets/Nau_panell", "Parets/Nau_finestra", "Objectes/Nau_consola",
+        "Objectes/Nau_consola_cap", "Objectes/Nau_reactor", "Objectes/Nau_motor", "Objectes/Nau_caixa_carrega",
+        "Objectes/Nau_criopod", "Moderns/Paret_cortina_vidre", "Moderns/Paret_hospital", "Moderns/Paret_oficina",
+        "Parets/Vidre", "Parets/Vidre_fosc", "Objectes/Armari_metal", "Objectes/Monitor",
+        "Objectes/Televisio", "Objectes/Neo_cartell", "Objectes/Planta_test", "Objectes/Paperera",
+        "Objectes/Taulell_blanc", "Objectes/Taulell_fusta", "Objectes/Taula_fusta", "Objectes/Llum_peu",
+        "Objectes/Fanal_carrer", "Objectes/Sofa_roig_esq", "Objectes/Sofa_roig_dre", "Objectes/Sofa_gris_esq",
+        "Objectes/Sofa_gris_dre", "Cuina/Paret_cuina_blanca", "Cuina/Encimera_fusta", "Cuina/Encimera_marbre",
+        "Cuina/Encimera_granit", "Cuina/Fogons_apagats_centre", "Cuina/Fogons_encesos_centre", "Cuina/Fregadora_centre",
+        "Cuina/Nevera_dalt_centre", "Cuina/Rentadora_centre", "Cuina/Olla_centre", "Cuina/Paella_centre",
+        "Cuina/Cistella_fruita_centre", "Cuina/Taula_cuina_mantell_centre", "Cuina/Taula_cuina_fusta_centre", "Cuina/Cadira_cuina_centre",
+        "Laboratori/Paret_lab_blanca", "Laboratori/Paret_lab_metall", "Laboratori/Banc_lab_esq", "Laboratori/Banc_lab_mig",
+        "Laboratori/Banc_lab_dre", "Laboratori/Banc_blanc_esq", "Laboratori/Banc_blanc_mig", "Laboratori/Banc_blanc_dre",
+        "Laboratori/Cuba_lila", "Laboratori/Cuba_taronja", "Laboratori/Bobina_tesla_centre", "Laboratori/Centrifuga_centre",
+        "Laboratori/Microscopi_centre", "Laboratori/Armari_reactius", "Laboratori/Tuberia_H", "Laboratori/Tuberia_V",
+        "Laboratori/Tuberia_creu", "Laboratori/Senyal_biologic", "Laboratori/Senyal_radioactiu", "Laboratori/Tanc_mostra_verd_centre",
+        "Laboratori/Tanc_mostra_blau_centre", "Laboratori/Campana_extractora", "Laboratori/Espectrometre_centre", "Hospital/Paret_quirofan",
+        "Hospital/Llit_hospital_cap", "Hospital/Llit_hospital_peus", "Hospital/Cortina_hospital", "Hospital/Taula_quirurgica_centre",
+        "Hospital/Llum_quirurgic_centre", "Hospital/Monitor_constants_centre", "Hospital/Carro_medicaments_centre", "Hospital/Gotejador_centre",
+        "Hospital/Mostrador_dre", "Hospital/Mostrador_esq", "Hospital/Mostrador_mig", "Hospital/Banc_espera_esq",
+        "Hospital/Banc_espera_mig", "Hospital/Banc_espera_dre", "Hospital/Senyal_creu", "Hospital/Armariet_medicaments",
+        "Hospital/Cadira_rodes_centre", "Hospital/Lavabo_hospital_centre", "Oficina/Mostrador_oficina_esq", "Oficina/Mostrador_oficina_mig",
+        "Oficina/Mostrador_oficina_dre", "Oficina/Planta_centre", "Oficina/Cadira_oficina_negra_centre", "Oficina/Escriptori_ordinador_centre",
+        "Oficina/Dispensador_aigua", "Port/Barana_H", "Port/Barana_V", "Port/Contenidor_blau_esq",
+        "Port/Contenidor_blau_dre", "Port/Contenidor_roig_esq", "Port/Contenidor_roig_dre", "Port/Bolard_centre",
+        "Terres/Fusta_clara", "Terres/Fusta_fosca", "Terres/Rajola_negra", "Terres/Catifa_gris",
+        "Terres/Rajola_bany", "Terres/Pissarra"
     };
-    const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$%&()*+,-/:;<=>?@[]^_{|}~ĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕ";
+    const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$%&()*+,-/:;<=>?@[]^_{|}~ĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžſƀƁƂƃƄƅƆƇƈƉƊƋƌƍƎƏƐƑƒƓ";
 
     static readonly Definition[] Generated =
     {
