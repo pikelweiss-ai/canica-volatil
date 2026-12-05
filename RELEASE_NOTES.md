@@ -24,6 +24,11 @@ Protocol online **38**: tots els jugadors necessiten esta versió (no juga amb l
 
 L'APK està signat amb una clau de depuració. Si no s'instal·la damunt d'una versió anterior, cal desinstal·lar-la primer, i **es perd el progrés del mòbil**.
 
+### Verificació
+- Windows, Linux i Android han compilat amb Unity 6000.0.53f1 des del mateix commit. El manifest de compatibilitat coincideix en les tres: versió 1.7.1-alpha, protocol 38, 29 armes i 6 cures.
+- Pegat de seguretat CVE-2025-59489 aplicat a Windows i Android. L'APK té firmes v2 i v3 vàlides i està alineat.
+- Proves amb bots sobre la compilació de Windows final (1 contra 1, 18 mapes de royale, 16 de nexe i 16 de bandera, solo, royale, nexe, bandera, entrar amb la partida començada, torreta, escut, PVP lliure, amulets en línia i al mapa lliure): totes PASS. El ZIP de Windows pedaçat també passa solo i royale. El recorregut de pantalles en castellà, anglés i hebreu no deixa textos sense traduir (només uns 13 d'escenes amagades).
+
 ### Límits coneguts
 - **L'hebreu l'ha escrit Claude i no l'ha revisat cap parlant natiu.**
 - Linux i Android no s'han executat en cap dispositiu.
