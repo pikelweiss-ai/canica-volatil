@@ -198,6 +198,8 @@ public class PvpMatch : MonoBehaviour
         if (canvas != null) Destroy(canvas);
     }
 
+    public static Vector2 MapCentre(Vector2Int size) => World(Vector2Int.zero) + new Vector2(size.x - 1, size.y - 1) * .5f;
+
     public static Vector2 World(Vector2Int cell)
     {
         var gen = DungeonGenerator.Instance;
@@ -235,7 +237,8 @@ public class PvpMatch : MonoBehaviour
         if (Host) SyncFighters();
         else SyncFighters();
         var size = PvpArena.Size;
-        ZoneCentre = World(new Vector2Int(size.x / 2, size.y / 2));
+        // v1.7.1: el mig exacte del mapa. Abans era el centre de la casella size/2, que als mapes de mida parella (54, 60...) cau mitja casella cap amunt i a la dreta
+        ZoneCentre = MapCentre(size);
         ZoneRadius = size.x * ZoneStartRadiusFactor;
         PlanZone(size);
         if (Host && S.BotCount > 0) bots = PvpBots.Attach(this);
@@ -431,6 +434,10 @@ public class PvpMatch : MonoBehaviour
         var me = Local;
         return me != null && id != me.id && fighters.TryGetValue(id, out var other) && (!Teams || other.team != me.team);
     }
+
+    // v1.7.1: dos jugadors qualssevol són rivals (la torreta d'un jugador mira els rivals d'ell, no els de qui mira la pantalla)
+    public bool AreOpponents(int a, int b) =>
+        a != b && fighters.TryGetValue(a, out var fa) && fighters.TryGetValue(b, out var fb) && (!Teams || fa.team != fb.team);
 
     // v1.7.1: mal per impacte fixat en PvP per a les armes que el topall de 50 per segon igualava (0 = el normal, mal de l'arma x6).
     // Llançaflames: 1 per impacte (~30 per segon, molt de prop). Minigun: 2 (~40 per segon, i s'escalfa). Sniper: 50 de colp (calen dos).
@@ -1602,7 +1609,7 @@ public class PvpMatch : MonoBehaviour
 
     void BuildHud()
     {
-        canvas = UIKit.Canvas("HUD PvP", 90);
+        canvas = UIKit.Canvas("HUD PvP", 88); // v1.7.1: just davall del menú de pausa (90); amb 90 la barra de vida es veia damunt del menú
         var top = UIKit.Box(canvas.transform, Vector2.zero, new Vector2(660, 118), new Color(.02f, .05f, .08f, .86f), "PvP");
         top.anchorMin = top.anchorMax = new Vector2(.5f, 1f); top.pivot = new Vector2(.5f, 1f); top.anchoredPosition = new Vector2(0, -8);
         title = UIKit.Text(top, "", new Vector2(0, 36), new Vector2(640, 30), 22, TextAlignmentOptions.Center, UIKit.Gold);

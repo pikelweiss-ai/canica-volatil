@@ -240,3 +240,18 @@ Compilació: `Builds/V171-test/Windows` (Unity 6000.0.53f1). Eina: `Tools/V171/c
 - **Captures amb finestra (`-botShots`)** de cada mapa nou a `Tools/V171/out/remot3` (vista general amb textures reals).
 - **No provat amb persones.** Falta veure si l'equilibri i les mides agraden. `almanac150` continua amb el fallo que ja tenia (no és d'això).
 - **Sense commit ni push** (la decisió és de Ferran).
+
+## Retocs de Ferran (5/12/2026): torreta, vida en pausa, zona, tremolor i mapes
+Ferran va provar el build `V171-maps6` i va demanar això (tot fet, sense commit ni push):
+- **Torreta (PvP):** el canó **gira cap al rival més prop dins de l'abast** (3,5 caselles) i **ho veuen totes les pantalles** (cada còpia calcula el rival amb les posicions de la xarxa; mai mira un company d'equip). Si el rival **està quiet** (no s'ha mogut ≥0,12 caselles en els últims 0,6 s), **la torreta no dispara**; el canó el segueix igualment. `PlayerAttack.Special.cs` (`TrackRivals`, `IsMoving`, `BarrelAngle`, `WatchedRival`), `PvpMatch.AreOpponents`, `FreePvp.TryPosition` (també al PVP lliure). La prova `turrethost170`/`turretjoin170` ara comprova: client quiet → 0 bales, canó apuntant (host i còpia remota), client bellugant-se → dispara.
+- **Bug del menú de pausa:** la barra de vida del PvP eixia per damunt del menú perquè el HUD PvP i el menú de pausa tenien el mateix `sortingOrder` (90). Ara el HUD és 88.
+- **Roig i sacseig de la barra de vida:** per defecte, **la meitat** que abans; a **Ajustos > OPCIONS > «Roig i sacseig de la vida (PvP)»** una barra de 0% (res) a 100% (com abans). `GameOptions.HitFlash` (`Opt_HitFlash`, defecte 0,5), `HudHitFlash` l'aplica a l'amplitud del sacseig i a l'alfa del roig.
+- **Zona del battle royale ben centrada:** el centre era la casella `size/2`, que als mapes de mida parella (tots els de 54 i 56) cau mitja casella cap a dalt i a la dreta. Ara és el **mig exacte** (`PvpMatch.MapCentre`). La prova `maps170` comprova que `ZoneCentre` coincideix amb el mig geomètric del terra en tots els mapes de royale.
+- **Mapes retocats** (`mapes172.py`/`mapes173.py`, nous ajudants `strip` i `fix_los_open`; la línia de visió es refà amb obstacles **sols i escampats**, no en fila):
+  - **Oasi perdut:** fora tots els cactus fins a 12 caselles de l'illeta i 2 de cada 3 en la resta.
+  - **El port vell:** el cofre del mig té **8 entrades** (sense la corona de caixes, només una caixa a cada diagonal i els 4 barrils de les cantonades).
+  - **La vall nevada:** fora les pedres de les carreteres (a partir de 7 caselles del centre).
+  - **El centre comercial:** fora els setos i 3 de cada 4 carrets fins a 20 caselles del centre.
+  - **El palau de gel:** fora les pedres de la illa de marbre; la visió es refà amb glaç solt.
+  - **La nau perduda:** la sala del reactor i els passadissos nord/sud ja no tenen la columna de consoles i caixes; es creua de costat a costat.
+  - Els cactus/plantes **trencables** no s'han fet: `breakable` és només informatiu al catàleg i fer-ho vol dir sincronitzar-ho per xarxa (queda com a idea).

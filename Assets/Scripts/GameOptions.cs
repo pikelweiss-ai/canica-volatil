@@ -18,6 +18,13 @@ public static class GameOptions
         get { try { return Mathf.Clamp01(PlayerPrefs.GetFloat("Opt_Shake", 1f)); } catch { return 1f; } }
         set { try { PlayerPrefs.SetFloat("Opt_Shake", Mathf.Clamp01(value)); PlayerPrefs.Save(); } catch { } }
     }
+    // v1.7.1: força del parpelleig roig i el sacseig de la barra de vida en rebre mal. De 0 (res) a 1 (com era abans); per defecte, la meitat.
+    public const float DefaultHitFlash = .5f;
+    public static float HitFlash
+    {
+        get { try { return Mathf.Clamp01(PlayerPrefs.GetFloat("Opt_HitFlash", DefaultHitFlash)); } catch { return DefaultHitFlash; } }
+        set { try { PlayerPrefs.SetFloat("Opt_HitFlash", Mathf.Clamp01(value)); PlayerPrefs.Save(); } catch { } }
+    }
     // v1.4.1: com de suau segueix la càmera al jugador, de 0 (enganxada) a 1 (suau, com abans)
     public static float CameraSmooth
     {

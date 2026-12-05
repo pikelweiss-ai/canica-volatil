@@ -13,6 +13,8 @@ public class HudHitFlash : MonoBehaviour
     Vector2 applied, posAfter;
     int pulses;
 
+    public static float StrengthOverride = -1f; // proves: força fixa (si és negativa, la de les opcions)
+    static float Strength => StrengthOverride >= 0f ? StrengthOverride : GameOptions.HitFlash;
     public int Pulses => pulses;
     public bool Active => Time.unscaledTime < until;
 
@@ -44,10 +46,10 @@ public class HudHitFlash : MonoBehaviour
             if (overlay != null && overlay.color.a != 0f) overlay.color = new Color(1f, .12f, .1f, 0f);
             return;
         }
-        float k = left / Duration;
-        applied = Random.insideUnitCircle * Amplitude * k;
+        float k = left / Duration, strength = Strength;   // Ajustos > Opcions: 1 = com abans, 0 = res
+        applied = Random.insideUnitCircle * Amplitude * k * strength;
         rt.anchoredPosition = posAfter = basePosition + applied;
         float blink = .5f + .5f * Mathf.Sin(Time.unscaledTime * 42f);
-        if (overlay != null) overlay.color = new Color(1f, .12f, .1f, k * (.18f + .42f * blink));
+        if (overlay != null) overlay.color = new Color(1f, .12f, .1f, k * strength * (.18f + .42f * blink));
     }
 }

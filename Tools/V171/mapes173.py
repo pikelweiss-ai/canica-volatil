@@ -13,7 +13,7 @@ from mapes171 import (Map, need, T, N, PA, PO, TR, V, OB, is_water, is_bush, is_
                       put_chests, put_items, put_spawns, angle, angdiff, validate, render, render_tex, cs_rows, cs_list, cs_str,
                       ASSETS, OUT, PREVIEW, INDEX, PROPS)
 import mapes172 as P
-from mapes172 import house_facing, finish_team, team_base, lake, deck, mirror_bushes
+from mapes172 import house_facing, finish_team, team_base, lake, deck, mirror_bushes, strip, fix_los_open
 RED_SWAP.pop(PA('Castell_blocs'), None)   # (mapes172 el posa per a l'escacs) ací no cal
 
 FIRST_THUMB = 49
@@ -135,7 +135,12 @@ def centre_comercial():
                     m.guarded([(tx, ty, OB('Taula_blanca')), (tx - 1, ty, OF('Cadira_oficina_negra_centre')), (tx + 1, ty, OF('Cadira_oficina_negra_centre'))])
     m.bushes(10, (2, 2, 51, 51))
     m.props(16, (2, 2, 51, 51), ids=[OB('Carro_compra'), OB('Planta_test'), OB('Paperera')], group=2)
-    m.fix_los(17, 17, 36, 36, ids=[OB('Carro_compra'), OB('Planta_test'), OB('Paperera')])
+    # v1.7.1 (Ferran, 5/12): al voltant del centre hi havia massa carrets i setos junts i es tapava el pas.
+    # Fora els setos i 3 de cada 4 carrets fins a 20 caselles del centre; la línia de visió es refà amb plantes i papereres soles.
+    cart = OB('Carro_compra')
+    strip(m, lambda x, y, b: (is_bush(b) or b == cart and (x + y) % 4 != 0) and math.hypot(x - cx, y - cy) < 20)
+    fix_los_open(m, 17, 17, 36, 36, [OB('Planta_test'), OB('Paperera')])
+    m.fix_los(17, 17, 36, 36, ids=[OB('Planta_test'), OB('Paperera')])
     m.shops(3, 3, 18, 14)
     return m
 
@@ -174,7 +179,11 @@ def palau_gel():
                 if 1 < x < 52 and 1 < y < 52 and m.o[y][x] is None and not m.lock[y][x] and not is_water(m.g[y][x]): m.guarded([(x, y, ice)])
     m.bushes(14, (2, 2, 51, 51))
     m.props(22, (2, 2, 51, 51), ids=[TR('Roca_gran'), N('Gel_glacera')], group=3)
-    m.fix_los(17, 17, 36, 36, ids=[N('Gel_glacera'), TR('Roca_gran')])
+    # v1.7.1 (Ferran, 5/12): massa pedres al mig. Fora totes les del terra de marbre (la illa del centre); la línia de visió es refà amb glaç sol
+    rock = TR('Roca_gran')
+    strip(m, lambda x, y, b: b == rock and math.hypot(x - cx, y - cy) < 17)
+    fix_los_open(m, 17, 17, 36, 36, [N('Gel_glacera')])
+    m.fix_los(17, 17, 36, 36, ids=[N('Gel_glacera'), rock])
     m.shops(3, 3, 18, 14)
     return m
 
@@ -225,6 +234,11 @@ def nau_perduda():
     put_items(m, '24,16,2 29,38,1 14,22,0 39,31,0 20,14,3')
     m._unreach = None
     m.props(18, (2, 2, 51, 51), ids=[OB('Nau_caixa_carrega'), OB('Nau_criopod')], group=2)
+    # v1.7.1 (Ferran, 5/12): no es podia creuar el centre de costat a costat (columna de consoles i caixes). Fora tot el que no són
+    # parets ni reactors a la sala del reactor i els passadissos del nord i del sud; la línia de visió es refà amb caixes soles.
+    loose = {OB('Nau_caixa_carrega'), OB('Nau_consola'), OB('Nau_criopod')}
+    strip(m, lambda x, y, b: b in loose, (20, 12, 33, 41))
+    fix_los_open(m, 17, 17, 36, 36, [OB('Nau_caixa_carrega'), OB('Nau_consola')])
     m.fix_los(17, 17, 36, 36, ids=[OB('Nau_caixa_carrega'), OB('Nau_consola')])
     m.shops(3, 3, 18, 14)
     return m

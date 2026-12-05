@@ -92,6 +92,39 @@ def deck(m, x0, y0, x1, y1, b=None):
         m.ground(x, y, b); m.o[y][x] = None; m.keep[y][x] = True; m.lock[y][x] = True
 
 
+def strip(m, pred, region=None):
+    """Lleva els objectes (m.o) que complixen pred(x, y, bloc) dins de la regió (x0,y0,x1,y1). Torna quants n'ha llevat."""
+    n = 0
+    for x, y in (m.cells(*region) if region else m.cells(0, 0, m.w - 1, m.h - 1)):
+        b = m.o[y][x]
+        if b is not None and not m.lock[y][x] and pred(x, y, b):
+            m.o[y][x] = None; n += 1
+    return n
+
+def fix_los_open(m, x0, y0, x1, y1, ids, limit=9, avoid=None):
+    """Com m.fix_los, però els obstacles van ben escampats: sempre sols (cap veí sòlid, ni en diagonal) i prop del mig del tram,
+    perquè no es facen murs ni files de caixes que tapen el pas (Ferran, 5/12). Els trams que no es poden arreglar així els deixa."""
+    skip = set(); placed = 0
+    for _ in range(900):
+        bad = [r for r in m.los_runs(x0, y0, x1, y1, limit) if tuple(r) not in skip]
+        if not bad: break
+        run = max(bad, key=len)
+        L = len(run)
+        lo, hi = max(1, L - 1 - limit), min(L - 2, limit)      # un sol obstacle aquí deixa els dos trossos dins del límit
+        if lo <= hi: near = list(range(lo, hi + 1))
+        else: near = [i for t in (1 / 3, 2 / 3) for i in range(round((L - 1) * t) - 1, round((L - 1) * t) + 2) if 1 <= i <= L - 2]
+        m.rng.shuffle(near)
+        ok = False
+        for i in near:
+            x, y = run[i]
+            if not m.free(x, y, keep_ok=True) or (avoid and avoid(x, y)): continue
+            if any(abs(px - x) + abs(py - y) <= 1 for px, py in m.marks()): continue
+            if any(m.inb(x + ox, y + oy) and is_solid(m.o[y + oy][x + ox]) for ox in (-1, 0, 1) for oy in (-1, 0, 1) if ox or oy): continue
+            if m.guarded([(x, y, m.rng.choice(ids))]): ok = True; placed += 1; break
+        if not ok: skip.add(tuple(run))
+    return placed
+
+
 # ================================================================== BATTLE ROYALE (54x54)
 def oasi_perdut():
     m = Map('Oasi perdut', 'BattleRoyale', 54, 54, 'desert',
@@ -130,7 +163,12 @@ def oasi_perdut():
     m.bushes(14, (2, 2, 51, 51))
     m.props(24, (2, 2, 51, 51), ids=[TR('Cactus'), TR('Roca_gran'), N('Roca_cova_marro')], group=3)
     m.props(8, (2, 2, 51, 51), ids=[PO('Caixa_fusta_centre'), PO('Barril_centre')])
-    m.fix_los(17, 17, 36, 36, ids=[TR('Cactus'), TR('Roca_gran')])
+    # v1.7.1 (Ferran, 5/12): els cactus tapaven el pas. Fora els de l'illeta i el seu voltant, i només 1 de cada 3 en la resta
+    cactus = TR('Cactus')
+    strip(m, lambda x, y, b: b == cactus and (math.hypot(x - cx, y - cy) < 12 or (x * 3 + y * 5) % 3 != 0))
+    m.guarded([(27, 24, TR('Roca_gran'))])      # una roca a l'illeta que talla les dues diagonals que travessen el llac
+    fix_los_open(m, 17, 17, 36, 36, [TR('Roca_gran'), N('Roca_cova_marro')])
+    m.fix_los(17, 17, 36, 36, ids=[TR('Roca_gran')])
     m.shops(3, 3, 18, 14)
     return m
 
@@ -166,6 +204,13 @@ def port_vell():
     m.bushes(12, (2, 2, 51, 51))
     m.props(24, (2, 2, 51, 51), ids=[PO('Caixa_fusta_centre'), PO('Caixa_peix_centre'), PO('Barril_centre'), PO('Corda_enrotllada_centre')], group=4)
     m.props(8, (2, 2, 51, 51), ids=[TR('Roca_gran')])
+    # v1.7.1 (Ferran, 5/12): el cofre del mig estava tancat per caixes. Ara tot el voltant és lliure (8 entrades) i només
+    # queden 4 caixes soles a les diagonals i els 4 barrils de les cantonades del moll
+    barrels = {(22, 22), (30, 22), (22, 30), (30, 30)}
+    strip(m, lambda x, y, b: (x, y) not in barrels and b in (PO('Caixa_fusta_centre'), PO('Barril_centre'), PO('Caixa_peix_centre'), PO('Corda_enrotllada_centre')), (21, 21, 31, 31))
+    for x, y in ((24, 24), (28, 24), (24, 28), (28, 28)): m.obj(x, y, PO('Caixa_fusta_centre'))
+    for x, y in m.cells(24, 24, 28, 28): m.lock[y][x] = True       # sense res més a l'entorn del cofre
+    fix_los_open(m, 17, 17, 36, 36, [PO('Caixa_fusta_centre'), PO('Barril_centre')])
     m.fix_los(17, 17, 36, 36, ids=[PO('Caixa_fusta_centre'), PO('Barril_centre')])
     m.shops(3, 3, 18, 14)
     return m
@@ -198,7 +243,12 @@ def vall_nevada():
     m.bushes(16, (2, 2, 51, 51))
     m.props(22, (2, 2, 51, 51), ids=[TR('Roca_gran')], group=3)
     m.props(10, (2, 2, 51, 51), ids=[PO('Caixa_fusta_centre'), PO('Barril_centre')])
-    m.fix_los(17, 17, 36, 36, ids=[TR('Roca_gran'), PO('Barril_centre')])
+    # v1.7.1 (Ferran, 5/12): pedres en fila a la carretera de l'est, davant del pas. Fora totes les de les carreteres (a ≥7 del centre)
+    rock = TR('Roca_gran')
+    strip(m, lambda x, y, b: b == rock and ((25 <= y <= 28 and abs(x - cx) >= 7) or (25 <= x <= 28 and abs(y - cy) >= 7)))
+    on_road = lambda x, y: (25 <= y <= 28 and abs(x - cx) >= 7) or (25 <= x <= 28 and abs(y - cy) >= 7)
+    fix_los_open(m, 17, 17, 36, 36, [rock, PO('Barril_centre')], avoid=on_road)
+    m.fix_los(17, 17, 36, 36, ids=[rock, PO('Barril_centre')])
     m.shops(3, 3, 18, 14)
     return m
 

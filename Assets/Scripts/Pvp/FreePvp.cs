@@ -133,6 +133,23 @@ public class FreePvp : MonoBehaviour
         return NetSession.Instance.Players.ContainsKey(owner);
     }
 
+    // v1.7.1: on és un jugador (per al canó i la detecció de moviment de les torretes). `hero` guarda el jugador local entre crides.
+    public static bool TryPosition(int id, ref PlayerHealth hero, out Vector2 position)
+    {
+        position = default;
+        var s = NetSession.Instance;
+        if (s == null) return false;
+        if (id == s.LocalId)
+        {
+            if (hero == null) hero = FindFirstObjectByType<PlayerHealth>();
+            if (hero == null || !hero.gameObject.activeInHierarchy) return false;
+            position = hero.transform.position; return true;
+        }
+        if (!s.Players.TryGetValue(id, out var peer) || peer.scene != NetSession.SceneToken()) return false;
+        position = new Vector2(peer.x, peer.y);
+        return true;
+    }
+
     public static void SetOn(bool value)
     {
         if (!NetSession.Active || !NetSession.IsHost || On == value) return;

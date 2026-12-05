@@ -511,6 +511,7 @@ public class TurretUnit : MonoBehaviour
                 break;
             }
         }
+        if (pvpMode) TrackRivals(); // v1.7.1: el canó segueix el rival més prop (es veu a totes les pantalles) i es nota qui es mou
         if (pvpMode && VisualOwner != 0) return; // la còpia remota no dispara sola: només mostra els trets que li envia l'amo (ShowShot)
         if (Time.time < nextShot) return;
 
@@ -522,6 +523,7 @@ public class TurretUnit : MonoBehaviour
             // PvP: mai l'amo (a la pantalla dels altres la torreta és «remota»), ni altres torretes, ni el que no es pot colpejar
             if (enemy.pvp != null && (enemy.pvp.id == VisualOwner || enemy.pvp.id >= PvpMatch.TurretIdBase || !enemy.pvp.Targetable)) continue;
             if (enemy.pvp != null && enemy.pvp.id > 0 && enemy.pvp.id < PvpMatch.TurretIdBase && !IsRival(enemy.pvp.id)) continue; // v1.7.1: mai un company
+            if (pvpMode && enemy.pvp != null && enemy.pvp.id > 0 && enemy.pvp.id < PvpMatch.TurretIdBase && !IsMoving(enemy.pvp.id)) continue; // v1.7.1: un rival quiet no li fa res: no dispara
             float d = ((Vector2)enemy.transform.position - (Vector2)transform.position).sqrMagnitude;
             if (d >= best) continue;
             if (TileNav.Ready() && !TileNav.LineOfSight(transform.position, enemy.transform.position, 0f, true)) continue;
@@ -590,14 +592,62 @@ public class TurretUnit : MonoBehaviour
 
     void AimBarrel(Vector2 aim)
     {
+        barrelAngle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
+        SetBarrel(barrelAngle);
+    }
+
+    void SetBarrel(float angle)
+    {
         Vector2 from = transform.position;
+        Vector2 aim = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
         if (light != null) light.transform.position = from + aim * 0.18f;
         if (barrel != null)
         {
             barrel.transform.position = (Vector3)(from + aim * 0.32f) + Vector3.up * 0.05f;
-            barrel.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg);
+            barrel.transform.rotation = Quaternion.Euler(0f, 0f, angle);
         }
     }
+
+    // ---- v1.7.1 · PvP: el canó mira el rival més prop dins de l'abast i la torreta només dispara a qui es mou ----
+    public const float MovingGrace = .6f, MovingStep = .12f, BarrelTurnSpeed = 540f;
+    struct Motion { public Vector2 anchor; public float moved; }
+    readonly Dictionary<int, Motion> motion = new Dictionary<int, Motion>();
+    float barrelAngle;
+    PlayerHealth localHero;
+    public float BarrelAngle => barrelAngle;
+    public int WatchedRival { get; private set; }   // proves: el rival que mira el canó (0 = ningú)
+
+    int OwnerId => VisualOwner != 0 ? VisualOwner : NetSession.Active ? NetSession.Instance.LocalId : 0;
+
+    bool RivalPosition(int id, out Vector2 position)
+    {
+        position = default;
+        if (PvpMatch.Instance != null) return PvpMatch.Instance.AreOpponents(OwnerId, id) && PvpMatch.Instance.TryPosition(id, out position);
+        if (FreePvp.On && id != OwnerId) return FreePvp.TryPosition(id, ref localHero, out position);
+        return false;
+    }
+
+    void TrackRivals()
+    {
+        if (!NetSession.Active) return;
+        int nearest = 0; float best = PvpRange * PvpRange; Vector2 where = default;
+        foreach (int id in NetSession.Instance.Players.Keys)
+        {
+            if (id == OwnerId || !RivalPosition(id, out var p)) continue;
+            if (!motion.TryGetValue(id, out var m)) m = new Motion { anchor = p, moved = -99f };
+            if ((p - m.anchor).sqrMagnitude > MovingStep * MovingStep) { m.anchor = p; m.moved = Time.time; }
+            motion[id] = m;
+            float d = (p - (Vector2)transform.position).sqrMagnitude;
+            if (d < best) { best = d; nearest = id; where = p; }
+        }
+        WatchedRival = nearest;
+        if (nearest == 0) return;
+        float want = Mathf.Atan2(where.y - transform.position.y, where.x - transform.position.x) * Mathf.Rad2Deg;
+        barrelAngle = Mathf.MoveTowardsAngle(barrelAngle, want, BarrelTurnSpeed * Time.deltaTime);
+        SetBarrel(barrelAngle);
+    }
+
+    bool IsMoving(int id) => motion.TryGetValue(id, out var m) && Time.time - m.moved < MovingGrace;
 
     IEnumerator Tracer(Vector2 from, Vector2 to)
     {

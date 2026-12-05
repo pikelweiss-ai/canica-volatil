@@ -65,6 +65,13 @@ public partial class NetBot
                 if (gen.liquid.HasTile(cell)) { if (gen.IsOriginalWater(gen.liquid.GetTile(cell))) wet++; else otherLiquid++; }
             int chests = FindObjectsByType<Chest>(FindObjectsSortMode.None).Length;
             Log("OK: " + map.name + " · aigua original a " + wet + " caselles · " + chests + " cofres");
+            if (roomMode == RoomMode.BattleRoyale)
+            {   // v1.7.1 (Ferran, 5/12): la zona es tanca al mig EXACTE del mapa (la cantonada del terra + la meitat de l'ample i l'alt)
+                Vector2 corner = gen.ground.CellToWorld(Vector3Int.zero), exact = corner + new Vector2(map.Width, map.Height) * .5f;
+                float off = Vector2.Distance(match.ZoneCentre, exact);
+                Log("OK: " + map.name + " · centre de la zona " + match.ZoneCentre + " · mig del mapa " + exact + " · diferència " + off.ToString("0.00"));
+                if (off > .05f) problems.Add(map.name + ": la zona no està centrada (a " + off.ToString("0.00") + " caselles del mig)");
+            }
             if (roomMode == RoomMode.BattleRoyale && PvpMaps.IsNew171(map))
             {   // v1.7.1: com a la 1.7, UNA llegendària al mig i la resta de cofres d'altres qualitats
                 var legendary = FindObjectsByType<Chest>(FindObjectsSortMode.None).Where(c => c.rarity == ChestRarity.Llegendari).ToArray();
