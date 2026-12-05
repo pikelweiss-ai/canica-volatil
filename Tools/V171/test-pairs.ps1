@@ -6,7 +6,7 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 function Run-Pair($name, $hostArgs, $joinArgs) {
   $code = Join-Path $Out "$name.txt"; Remove-Item $code -ErrorAction SilentlyContinue
   $probe = [System.Net.Sockets.UdpClient]::new([System.Net.IPEndPoint]::new([System.Net.IPAddress]::Loopback, 0)); $port = $probe.Client.LocalEndPoint.Port; $probe.Dispose()
-  $common = @('-batchmode','-nographics','-canicaLoopback','-canicaDiscoveryPort',$port,'-canicaNoCentre','-canicaLang','0')
+  $common = @('-batchmode','-nographics','-canicaLoopback','-canicaDiscoveryPort',$port,'-canicaNoCentre','-canicaLang',$(if ($env:CANICA_TEST_LANG) { $env:CANICA_TEST_LANG } else { '0' })) + $(if ($env:CANICA_LOC_LOG) { @('-canicaLocLog', $env:CANICA_LOC_LOG) } else { @() })
   $hl = Join-Path $Out "$name-h.log"; $jl = Join-Path $Out "$name-j.log"
   $h = Start-Process $Exe -ArgumentList ($common + $hostArgs + @('-botCodeFile',"`"$code`"",'-botName','Amfitrio','-canicaClientId','pc-a','-logFile',"`"$hl`"")) -PassThru -WindowStyle Hidden
   $until = [DateTime]::UtcNow.AddSeconds(60)

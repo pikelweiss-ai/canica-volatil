@@ -11,7 +11,7 @@ $Exe = (Resolve-Path $Exe).Path
 New-Item -ItemType Directory -Force $Out | Out-Null
 $probe = [System.Net.Sockets.UdpClient]::new([System.Net.IPEndPoint]::new([System.Net.IPAddress]::Loopback, 0))
 try { $port = $probe.Client.LocalEndPoint.Port } finally { $probe.Dispose() }
-$common = @('-batchmode','-nographics','-canicaLoopback','-canicaDiscoveryPort', $port, '-canicaNoCentre', '-canicaLang', '0')
+$common = @('-batchmode','-nographics','-canicaLoopback','-canicaDiscoveryPort', $port, '-canicaNoCentre', '-canicaLang', $(if ($env:CANICA_TEST_LANG) { $env:CANICA_TEST_LANG } else { '0' })) + $(if ($env:CANICA_LOC_LOG) { @('-canicaLocLog', $env:CANICA_LOC_LOG) } else { @() })
 
 function Start-Bot([string]$name, [string[]]$botArgs) {
     $log = Join-Path $Out "$name.log"

@@ -26,7 +26,7 @@ public partial class NetBot
         if (hero.TryGetComponent<Rigidbody2D>(out var body)) body.position = at;
     }
 
-    // v1.7.1: la torreta només dispara a qui es mou: les proves fan anar i vindre la canica uns centímetres
+    // les proves belluguen la canica uns centímetres per a comprovar que la torreta també dispara a qui es mou
     static IEnumerator Wiggle(float seconds)
     {
         var hero = GameObject.FindWithTag("Player");
@@ -116,16 +116,17 @@ public partial class NetBot
         int bulletsBefore = TurretBullet.Spawned;
         yield return Order("go:" + clientSpot.Value.x.ToString("0.00") + ":" + clientSpot.Value.y.ToString("0.00"), "go");
         if (failed) yield break;
-        // v1.7.1: el rival és dins de l'abast però està quiet: la torreta no dispara, però el canó el mira
-        yield return new WaitForSecondsRealtime(1.0f);   // el salt fins ací compta com a moviment: deixem passar el temps de gràcia
+        // v1.7.1: el rival és dins de l'abast i està quiet: la torreta li dispara igualment, i el canó el mira
+        yield return new WaitForSecondsRealtime(1.0f);
         atRival = 0; fullRival = match.Fighters[rival].health;
-        yield return new WaitForSecondsRealtime(1.5f);
-        if (!Expect(atRival == 0, "un rival quiet dins de l'abast no rep trets (" + atRival + ")")) yield break;
+        yield return new WaitForSecondsRealtime(2.2f);
+        if (!Expect(atRival > 0, "un rival quiet dins de l'abast també rep trets (" + atRival + ")")) yield break;
+        yield return Shot("torreta-rival-quiet");
         if (!Expect(unit.WatchedRival == rival, "el canó de la torreta mira el rival més prop (" + unit.WatchedRival + ")")) yield break;
         float want = Mathf.Atan2(clientSpot.Value.y - turretSpot.Value.y, clientSpot.Value.x - turretSpot.Value.x) * Mathf.Rad2Deg;
         if (!Expect(Mathf.Abs(Mathf.DeltaAngle(unit.BarrelAngle, want)) < 8f, "el canó apunta al rival (" + unit.BarrelAngle.ToString("0") + "° i hauria de ser " + want.ToString("0") + "°)")) yield break;
         if (!Expect(lastAnswer.EndsWith(":ok"), "a la pantalla del client, el canó de la torreta de l'amfitrió mira el client: " + lastAnswer)) yield break;
-        yield return Order("move", "move");   // el rival es belluga: ara sí
+        yield return Order("move", "move");   // el rival es belluga: també
         if (failed) yield break;
         if (!Expect(atRival > 0, "la torreta de l'amfitrió dispara al rival quan es belluga (" + atRival + " trets)")) yield break;
         if (!Expect(atMe == 0, "la torreta de l'amfitrió no dispara mai al seu amo")) yield break;
@@ -144,6 +145,9 @@ public partial class NetBot
         if (!Expect(lastAnswer.EndsWith(":ok"), "el client també veu la torreta trencada: " + lastAnswer)) yield break;
 
         // 2b) Nerf del Llançamines: l'explosió d'una mina fa 15 al rival (abans 24)
+        // la torreta ara dispara també al rival quiet: li tornem la vida plena perquè no mora (ni li caiga cap cura endarrerida) abans de les proves següents
+        match.ApplyHeal(rival, 200, 0f);
+        yield return new WaitForSecondsRealtime(1.0f);
         Vector2 where = new Vector2(s.Players[rival].x, s.Players[rival].y);
         float beforeMine = match.Fighters[rival].health;
         Fx.Explode(where, 1.2f, 0, 4, hero.transform, mine: true);
@@ -155,9 +159,7 @@ public partial class NetBot
         if (near.HasValue) PutPlayer(near.Value);
         fullMe = match.Fighters[me].health;
         fromRival = 0;
-        var wiggling = StartCoroutine(Wiggle(3.6f));   // l'amfitrió es belluga mentre el client posa la torreta: si no, no dispara
-        yield return Order("own", "own");
-        yield return wiggling;
+        yield return Order("own", "own");   // l'amfitrió es queda quiet: la torreta del client li dispara igualment
         if (failed) yield break;
         if (!Expect(match.Fighters[me].health < fullMe, "la torreta del client em lleva vida (" + match.Fighters[me].health + ")")) yield break;
         if (!Expect(lastAnswer.EndsWith(":ok"), "a la pantalla del client, la seua torreta no dispara a ell: " + lastAnswer)) yield break;
@@ -197,20 +199,22 @@ public partial class NetBot
             {
                 PutPlayer(new Vector2(float.Parse(parts[1]), float.Parse(parts[2])));
                 yield return WaitFor(() => FindObjectsByType<TurretUnit>(FindObjectsSortMode.None).Any(t => t.VisualOwner == host), 10, "el client veu la torreta de l'amfitrió");
-                yield return new WaitForSecondsRealtime(1.0f);   // el salt compta com a moviment: temps de gràcia
+                yield return new WaitForSecondsRealtime(1.0f);
                 atMe = 0; atHost = 0;
-                yield return new WaitForSecondsRealtime(1.2f);
-                // quiet: cap bala; però el canó de la còpia remota de la torreta mira el client (és el rival de l'amfitrió)
+                yield return new WaitForSecondsRealtime(2.2f);
+                // quiet: la torreta li dispara igualment, i el canó de la còpia remota mira el client (és el rival de l'amfitrió)
                 var copy = FindObjectsByType<TurretUnit>(FindObjectsSortMode.None).FirstOrDefault(t => t.VisualOwner == host);
                 var hero = GameObject.FindWithTag("Player");
                 if (atHost > 0) result = "la torreta remota ha disparat a l'amo " + atHost + " vegades";
-                else if (atMe > 0) result = "la torreta ha disparat a un client quiet (" + atMe + " bales)";
                 else if (copy != null && Vector2.Distance(copy.transform.position, hero.transform.position) < TurretUnit.PvpRange - .2f)
                 {
+                    if (atMe == 0) result = "la torreta no ha disparat a un client quiet dins de l'abast (ha de disparar igual)";
+                    else {
                     Vector2 d = hero.transform.position - copy.transform.position;
                     float want = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
                     if (copy.WatchedRival != me) result = "la còpia remota de la torreta no mira el client (mira " + copy.WatchedRival + ")";
                     else if (Mathf.Abs(Mathf.DeltaAngle(copy.BarrelAngle, want)) > 8f) result = "el canó de la còpia remota apunta a " + copy.BarrelAngle.ToString("0") + "° i hauria de ser " + want.ToString("0") + "°";
+                    }
                 }
             }
             else if (parts[0] == "move")

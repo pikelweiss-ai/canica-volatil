@@ -1,0 +1,658 @@
+# 10 · Noms dels blocs (GENERAT per gen-blocs.py: no s'edita a mà; edita blocs-arrels.txt)
+Banyera dre ## Bañera der. ## Bathtub right ## אמבטיה ימין
+Banyera esq ## Bañera izq. ## Bathtub left ## אמבטיה שמאל
+Catifa bany NE ## Alfombra de baño NE ## Bath mat NE ## שטיחון אמבטיה צפון-מזרח
+Catifa bany NO ## Alfombra de baño NO ## Bath mat NW ## שטיחון אמבטיה צפון-מערב
+Catifa bany SE ## Alfombra de baño SE ## Bath mat SE ## שטיחון אמבטיה דרום-מזרח
+Catifa bany SO ## Alfombra de baño SO ## Bath mat SW ## שטיחון אמבטיה דרום-מערב
+Catifa bany centre ## Alfombra de baño centro ## Bath mat centre ## שטיחון אמבטיה מרכז
+Cistella roba NE ## Cesto de la ropa NE ## Laundry basket NE ## סל כביסה צפון-מזרח
+Cistella roba NO ## Cesto de la ropa NO ## Laundry basket NW ## סל כביסה צפון-מערב
+Cistella roba SE ## Cesto de la ropa SE ## Laundry basket SE ## סל כביסה דרום-מזרח
+Cistella roba SO ## Cesto de la ropa SO ## Laundry basket SW ## סל כביסה דרום-מערב
+Cistella roba centre ## Cesto de la ropa centro ## Laundry basket centre ## סל כביסה מרכז
+Cortina dutxa ## Cortina de ducha ## Shower curtain ## וילון מקלחת
+Lavabo NE ## Lavabo NE ## Sink NE ## כיור צפון-מזרח
+Lavabo NO ## Lavabo NO ## Sink NW ## כיור צפון-מערב
+Lavabo SE ## Lavabo SE ## Sink SE ## כיור דרום-מזרח
+Lavabo SO ## Lavabo SO ## Sink SW ## כיור דרום-מערב
+Lavabo centre ## Lavabo centro ## Sink centre ## כיור מרכז
+Mirall ## Espejo ## Mirror ## מראה
+Mosaic bany ## Mosaico de baño ## Bathroom mosaic ## פסיפס אמבטיה
+Paret bany blau ## Pared de baño azul ## Blue bathroom wall ## קיר אמבטיה כחול
+Plat dutxa centre ## Plato de ducha centro ## Shower tray centre ## אגן מקלחת מרכז
+Rajola bany blava ## Baldosa de baño azul ## Blue bathroom tile ## אריח אמבטיה כחול
+Rajola bany verda ## Baldosa de baño verde ## Green bathroom tile ## אריח אמבטיה ירוק
+Tovalloler ## Toallero ## Towel rail ## מתלה מגבות
+Vater NE ## Inodoro NE ## Toilet NE ## אסלה צפון-מזרח
+Vater NO ## Inodoro NO ## Toilet NW ## אסלה צפון-מערב
+Vater SE ## Inodoro SE ## Toilet SE ## אסלה דרום-מזרח
+Vater SO ## Inodoro SO ## Toilet SW ## אסלה דרום-מערב
+Vater centre ## Inodoro centro ## Toilet centre ## אסלה מרכז
+Cadira cuina NE ## Silla de cocina NE ## Kitchen chair NE ## כיסא מטבח צפון-מזרח
+Cadira cuina NO ## Silla de cocina NO ## Kitchen chair NW ## כיסא מטבח צפון-מערב
+Cadira cuina SE ## Silla de cocina SE ## Kitchen chair SE ## כיסא מטבח דרום-מזרח
+Cadira cuina SO ## Silla de cocina SO ## Kitchen chair SW ## כיסא מטבח דרום-מערב
+Cadira cuina centre ## Silla de cocina centro ## Kitchen chair centre ## כיסא מטבח מרכז
+Cistella fruita NE ## Cesta de fruta NE ## Fruit basket NE ## סל פירות צפון-מזרח
+Cistella fruita NO ## Cesta de fruta NO ## Fruit basket NW ## סל פירות צפון-מערב
+Cistella fruita SE ## Cesta de fruta SE ## Fruit basket SE ## סל פירות דרום-מזרח
+Cistella fruita SO ## Cesta de fruta SO ## Fruit basket SW ## סל פירות דרום-מערב
+Cistella fruita centre ## Cesta de fruta centro ## Fruit basket centre ## סל פירות מרכז
+Encimera fusta ## Encimera de madera ## Wooden countertop ## משטח עבודה מעץ
+Encimera granit ## Encimera de granito ## Granite countertop ## משטח עבודה מגרניט
+Encimera marbre ## Encimera de mármol ## Marble countertop ## משטח עבודה משיש
+Fogons apagats centre ## Fogones apagados centro ## Stove (off) centre ## כיריים כבויות מרכז
+Fogons encesos centre ## Fogones encendidos centro ## Stove (on) centre ## כיריים דולקות מרכז
+Fregadora centre ## Fregadero centro ## Kitchen sink centre ## כיור מטבח מרכז
+Nevera dalt centre ## Nevera (parte alta) centro ## Fridge (top) centre ## מקרר (חלק עליון) מרכז
+Olla NE ## Olla NE ## Pot NE ## סיר צפון-מזרח
+Olla NO ## Olla NO ## Pot NW ## סיר צפון-מערב
+Olla SE ## Olla SE ## Pot SE ## סיר דרום-מזרח
+Olla SO ## Olla SO ## Pot SW ## סיר דרום-מערב
+Olla centre ## Olla centro ## Pot centre ## סיר מרכז
+Paella centre ## Paella centro ## Paella pan centre ## מחבת פאייה מרכז
+Paret cuina blanca ## Pared de cocina blanca ## White kitchen wall ## קיר מטבח לבן
+Rajola cuina negra ## Baldosa de cocina negra ## Black kitchen tile ## אריח מטבח שחור
+Rentadora centre ## Lavadora centro ## Washing machine centre ## מכונת כביסה מרכז
+Taula cuina fusta NE ## Mesa de cocina de madera NE ## Wooden kitchen table NE ## שולחן מטבח מעץ צפון-מזרח
+Taula cuina fusta NO ## Mesa de cocina de madera NO ## Wooden kitchen table NW ## שולחן מטבח מעץ צפון-מערב
+Taula cuina fusta SE ## Mesa de cocina de madera SE ## Wooden kitchen table SE ## שולחן מטבח מעץ דרום-מזרח
+Taula cuina fusta SO ## Mesa de cocina de madera SO ## Wooden kitchen table SW ## שולחן מטבח מעץ דרום-מערב
+Taula cuina fusta centre ## Mesa de cocina de madera centro ## Wooden kitchen table centre ## שולחן מטבח מעץ מרכז
+Taula cuina mantell NE ## Mesa de cocina con mantel NE ## Kitchen table with cloth NE ## שולחן מטבח עם מפה צפון-מזרח
+Taula cuina mantell NO ## Mesa de cocina con mantel NO ## Kitchen table with cloth NW ## שולחן מטבח עם מפה צפון-מערב
+Taula cuina mantell SE ## Mesa de cocina con mantel SE ## Kitchen table with cloth SE ## שולחן מטבח עם מפה דרום-מזרח
+Taula cuina mantell SO ## Mesa de cocina con mantel SO ## Kitchen table with cloth SW ## שולחן מטבח עם מפה דרום-מערב
+Taula cuina mantell centre ## Mesa de cocina con mantel centro ## Kitchen table with cloth centre ## שולחן מטבח עם מפה מרכז
+Cadira classe marro NE ## Silla de clase marrón NE ## Brown classroom chair NE ## כיסא כיתה חום צפון-מזרח
+Cadira classe marro NO ## Silla de clase marrón NO ## Brown classroom chair NW ## כיסא כיתה חום צפון-מערב
+Cadira classe marro SE ## Silla de clase marrón SE ## Brown classroom chair SE ## כיסא כיתה חום דרום-מזרח
+Cadira classe marro SO ## Silla de clase marrón SO ## Brown classroom chair SW ## כיסא כיתה חום דרום-מערב
+Cadira classe marro centre ## Silla de clase marrón centro ## Brown classroom chair centre ## כיסא כיתה חום מרכז
+Cadira classe verda NE ## Silla de clase verde NE ## Green classroom chair NE ## כיסא כיתה ירוק צפון-מזרח
+Cadira classe verda NO ## Silla de clase verde NO ## Green classroom chair NW ## כיסא כיתה ירוק צפון-מערב
+Cadira classe verda SE ## Silla de clase verde SE ## Green classroom chair SE ## כיסא כיתה ירוק דרום-מזרח
+Cadira classe verda SO ## Silla de clase verde SO ## Green classroom chair SW ## כיסא כיתה ירוק דרום-מערב
+Cadira classe verda centre ## Silla de clase verde centro ## Green classroom chair centre ## כיסא כיתה ירוק מרכז
+Linoleum escola ## Linóleo de escuela ## School linoleum ## לינולאום בית ספר
+Llibres NE ## Libros NE ## Books NE ## ספרים צפון-מזרח
+Llibres NO ## Libros NO ## Books NW ## ספרים צפון-מערב
+Llibres SE ## Libros SE ## Books SE ## ספרים דרום-מזרח
+Llibres SO ## Libros SO ## Books SW ## ספרים דרום-מערב
+Llibres centre ## Libros centro ## Books centre ## ספרים מרכז
+Mapa mundi ## Mapamundi ## World map ## מפת עולם
+Motxilla blava NE ## Mochila azul NE ## Blue backpack NE ## תיק גב כחול צפון-מזרח
+Motxilla blava NO ## Mochila azul NO ## Blue backpack NW ## תיק גב כחול צפון-מערב
+Motxilla blava SE ## Mochila azul SE ## Blue backpack SE ## תיק גב כחול דרום-מזרח
+Motxilla blava SO ## Mochila azul SO ## Blue backpack SW ## תיק גב כחול דרום-מערב
+Motxilla blava centre ## Mochila azul centro ## Blue backpack centre ## תיק גב כחול מרכז
+Motxilla roja NE ## Mochila roja NE ## Red backpack NE ## תיק גב אדום צפון-מזרח
+Motxilla roja NO ## Mochila roja NO ## Red backpack NW ## תיק גב אדום צפון-מערב
+Motxilla roja SE ## Mochila roja SE ## Red backpack SE ## תיק גב אדום דרום-מזרח
+Motxilla roja SO ## Mochila roja SO ## Red backpack SW ## תיק גב אדום דרום-מערב
+Motxilla roja centre ## Mochila roja centro ## Red backpack centre ## תיק גב אדום מרכז
+Paret escola ## Pared de escuela ## School wall ## קיר בית ספר
+Pissarra ## Pizarra ## Blackboard ## לוח
+Prestatge llibres ## Estantería de libros ## Bookshelf ## מדף ספרים
+Pupitre marro NE ## Pupitre marrón NE ## Brown school desk NE ## שולחן תלמיד חום צפון-מזרח
+Pupitre marro NO ## Pupitre marrón NO ## Brown school desk NW ## שולחן תלמיד חום צפון-מערב
+Pupitre marro SE ## Pupitre marrón SE ## Brown school desk SE ## שולחן תלמיד חום דרום-מזרח
+Pupitre marro SO ## Pupitre marrón SO ## Brown school desk SW ## שולחן תלמיד חום דרום-מערב
+Pupitre marro centre ## Pupitre marrón centro ## Brown school desk centre ## שולחן תלמיד חום מרכז
+Pupitre verd NE ## Pupitre verde NE ## Green school desk NE ## שולחן תלמיד ירוק צפון-מזרח
+Pupitre verd NO ## Pupitre verde NO ## Green school desk NW ## שולחן תלמיד ירוק צפון-מערב
+Pupitre verd SE ## Pupitre verde SE ## Green school desk SE ## שולחן תלמיד ירוק דרום-מזרח
+Pupitre verd SO ## Pupitre verde SO ## Green school desk SW ## שולחן תלמיד ירוק דרום-מערב
+Pupitre verd centre ## Pupitre verde centro ## Green school desk centre ## שולחן תלמיד ירוק מרכז
+Rellotge ## Reloj ## Clock ## שעון
+Taula classe marro NE ## Mesa de clase marrón NE ## Brown classroom table NE ## שולחן כיתה חום צפון-מזרח
+Taula classe marro NO ## Mesa de clase marrón NO ## Brown classroom table NW ## שולחן כיתה חום צפון-מערב
+Taula classe marro SE ## Mesa de clase marrón SE ## Brown classroom table SE ## שולחן כיתה חום דרום-מזרח
+Taula classe marro SO ## Mesa de clase marrón SO ## Brown classroom table SW ## שולחן כיתה חום דרום-מערב
+Taula classe marro centre ## Mesa de clase marrón centro ## Brown classroom table centre ## שולחן כיתה חום מרכז
+Taula classe verda NE ## Mesa de clase verde NE ## Green classroom table NE ## שולחן כיתה ירוק צפון-מזרח
+Taula classe verda NO ## Mesa de clase verde NO ## Green classroom table NW ## שולחן כיתה ירוק צפון-מערב
+Taula classe verda SE ## Mesa de clase verde SE ## Green classroom table SE ## שולחן כיתה ירוק דרום-מזרח
+Taula classe verda SO ## Mesa de clase verde SO ## Green classroom table SW ## שולחן כיתה ירוק דרום-מערב
+Taula classe verda centre ## Mesa de clase verde centro ## Green classroom table centre ## שולחן כיתה ירוק מרכז
+Taula llarga marro dre ## Mesa larga marrón der. ## Brown long table right ## שולחן ארוך חום ימין
+Taula llarga marro esq ## Mesa larga marrón izq. ## Brown long table left ## שולחן ארוך חום שמאל
+Taula llarga marro mig ## Mesa larga marrón medio ## Brown long table middle ## שולחן ארוך חום אמצע
+Taula llarga verda dre ## Mesa larga verde der. ## Green long table right ## שולחן ארוך ירוק ימין
+Taula llarga verda esq ## Mesa larga verde izq. ## Green long table left ## שולחן ארוך ירוק שמאל
+Taula llarga verda mig ## Mesa larga verde medio ## Green long table middle ## שולחן ארוך ירוק אמצע
+Taula professor ## Mesa del profesor ## Teacher's desk ## שולחן המורה
+Armariet medicaments ## Armario de medicamentos ## Medicine cabinet ## ארון תרופות
+Balanca NE ## Báscula NE ## Scale NE ## משקל צפון-מזרח
+Balanca NO ## Báscula NO ## Scale NW ## משקל צפון-מערב
+Balanca SE ## Báscula SE ## Scale SE ## משקל דרום-מזרח
+Balanca SO ## Báscula SO ## Scale SW ## משקל דרום-מערב
+Balanca centre ## Báscula centro ## Scale centre ## משקל מרכז
+Banc espera dre ## Banco de espera der. ## Waiting bench right ## ספסל המתנה ימין
+Banc espera esq ## Banco de espera izq. ## Waiting bench left ## ספסל המתנה שמאל
+Banc espera mig ## Banco de espera medio ## Waiting bench middle ## ספסל המתנה אמצע
+Cadira rodes NE ## Silla de ruedas NE ## Wheelchair NE ## כיסא גלגלים צפון-מזרח
+Cadira rodes NO ## Silla de ruedas NO ## Wheelchair NW ## כיסא גלגלים צפון-מערב
+Cadira rodes SE ## Silla de ruedas SE ## Wheelchair SE ## כיסא גלגלים דרום-מזרח
+Cadira rodes SO ## Silla de ruedas SO ## Wheelchair SW ## כיסא גלגלים דרום-מערב
+Cadira rodes centre ## Silla de ruedas centro ## Wheelchair centre ## כיסא גלגלים מרכז
+Carro medicaments NE ## Carro de medicamentos NE ## Medicine trolley NE ## עגלת תרופות צפון-מזרח
+Carro medicaments NO ## Carro de medicamentos NO ## Medicine trolley NW ## עגלת תרופות צפון-מערב
+Carro medicaments SE ## Carro de medicamentos SE ## Medicine trolley SE ## עגלת תרופות דרום-מזרח
+Carro medicaments SO ## Carro de medicamentos SO ## Medicine trolley SW ## עגלת תרופות דרום-מערב
+Carro medicaments centre ## Carro de medicamentos centro ## Medicine trolley centre ## עגלת תרופות מרכז
+Cortina hospital ## Cortina de hospital ## Hospital curtain ## וילון בית חולים
+Gotejador NE ## Gotero NE ## IV drip NE ## עירוי צפון-מזרח
+Gotejador NO ## Gotero NO ## IV drip NW ## עירוי צפון-מערב
+Gotejador SE ## Gotero SE ## IV drip SE ## עירוי דרום-מזרח
+Gotejador SO ## Gotero SO ## IV drip SW ## עירוי דרום-מערב
+Gotejador centre ## Gotero centro ## IV drip centre ## עירוי מרכז
+Lavabo hospital NE ## Lavabo de hospital NE ## Hospital sink NE ## כיור בית חולים צפון-מזרח
+Lavabo hospital NO ## Lavabo de hospital NO ## Hospital sink NW ## כיור בית חולים צפון-מערב
+Lavabo hospital SE ## Lavabo de hospital SE ## Hospital sink SE ## כיור בית חולים דרום-מזרח
+Lavabo hospital SO ## Lavabo de hospital SO ## Hospital sink SW ## כיור בית חולים דרום-מערב
+Lavabo hospital centre ## Lavabo de hospital centro ## Hospital sink centre ## כיור בית חולים מרכז
+Linoleum blau ## Linóleo azul ## Blue linoleum ## לינולאום כחול
+Llit hospital cap ## Cama de hospital cabecera ## Hospital bed head ## מיטת בית חולים ראש
+Llit hospital peus ## Cama de hospital pies ## Hospital bed foot ## מיטת בית חולים רגליים
+Llitera NE ## Litera NE ## Bunk bed NE ## מיטת קומותיים צפון-מזרח
+Llitera NO ## Litera NO ## Bunk bed NW ## מיטת קומותיים צפון-מערב
+Llitera SE ## Litera SE ## Bunk bed SE ## מיטת קומותיים דרום-מזרח
+Llitera SO ## Litera SO ## Bunk bed SW ## מיטת קומותיים דרום-מערב
+Llitera centre ## Litera centro ## Bunk bed centre ## מיטת קומותיים מרכז
+Llum quirurgic centre ## Luz quirúrgica centro ## Surgical light centre ## מנורת ניתוח מרכז
+Monitor constants NE ## Monitor de constantes NE ## Vital signs monitor NE ## מוניטור סימנים חיוניים צפון-מזרח
+Monitor constants NO ## Monitor de constantes NO ## Vital signs monitor NW ## מוניטור סימנים חיוניים צפון-מערב
+Monitor constants SE ## Monitor de constantes SE ## Vital signs monitor SE ## מוניטור סימנים חיוניים דרום-מזרח
+Monitor constants SO ## Monitor de constantes SO ## Vital signs monitor SW ## מוניטור סימנים חיוניים דרום-מערב
+Monitor constants centre ## Monitor de constantes centro ## Vital signs monitor centre ## מוניטור סימנים חיוניים מרכז
+Mostrador dre ## Mostrador der. ## Counter right ## דלפק ימין
+Mostrador esq ## Mostrador izq. ## Counter left ## דלפק שמאל
+Mostrador mig ## Mostrador medio ## Counter middle ## דלפק אמצע
+Paret quirofan ## Pared de quirófano ## Operating room wall ## קיר חדר ניתוח
+Passadis linia ## Pasillo con línea ## Corridor with line ## מסדרון עם קו
+Rajola quirofan ## Baldosa de quirófano ## Operating room tile ## אריח חדר ניתוח
+Senyal creu ## Señal de cruz ## Cross sign ## שלט צלב
+Taula quirurgica centre ## Mesa quirúrgica centro ## Operating table centre ## שולחן ניתוח מרכז
+Armari reactius ## Armario de reactivos ## Reagent cabinet ## ארון ריאגנטים
+Balanca precisio NE ## Balanza de precisión NE ## Precision balance NE ## משקל דיוק צפון-מזרח
+Balanca precisio NO ## Balanza de precisión NO ## Precision balance NW ## משקל דיוק צפון-מערב
+Balanca precisio SE ## Balanza de precisión SE ## Precision balance SE ## משקל דיוק דרום-מזרח
+Balanca precisio SO ## Balanza de precisión SO ## Precision balance SW ## משקל דיוק דרום-מערב
+Balanca precisio centre ## Balanza de precisión centro ## Precision balance centre ## משקל דיוק מרכז
+Banc blanc dre ## Banco blanco der. ## White bench right ## שולחן עבודה לבן ימין
+Banc blanc esq ## Banco blanco izq. ## White bench left ## שולחן עבודה לבן שמאל
+Banc blanc mig ## Banco blanco medio ## White bench middle ## שולחן עבודה לבן אמצע
+Banc lab dre ## Banco de laboratorio der. ## Lab bench right ## שולחן מעבדה ימין
+Banc lab esq ## Banco de laboratorio izq. ## Lab bench left ## שולחן מעבדה שמאל
+Banc lab mig ## Banco de laboratorio medio ## Lab bench middle ## שולחן מעבדה אמצע
+Bec bunsen NE ## Mechero Bunsen NE ## Bunsen burner NE ## מבער בונזן צפון-מזרח
+Bec bunsen NO ## Mechero Bunsen NO ## Bunsen burner NW ## מבער בונזן צפון-מערב
+Bec bunsen SE ## Mechero Bunsen SE ## Bunsen burner SE ## מבער בונזן דרום-מזרח
+Bec bunsen SO ## Mechero Bunsen SO ## Bunsen burner SW ## מבער בונזן דרום-מערב
+Bec bunsen centre ## Mechero Bunsen centro ## Bunsen burner centre ## מבער בונזן מרכז
+Bobina tesla NE ## Bobina Tesla NE ## Tesla coil NE ## סליל טסלה צפון-מזרח
+Bobina tesla NO ## Bobina Tesla NO ## Tesla coil NW ## סליל טסלה צפון-מערב
+Bobina tesla SE ## Bobina Tesla SE ## Tesla coil SE ## סליל טסלה דרום-מזרח
+Bobina tesla SO ## Bobina Tesla SO ## Tesla coil SW ## סליל טסלה דרום-מערב
+Bobina tesla centre ## Bobina Tesla centro ## Tesla coil centre ## סליל טסלה מרכז
+Campana extractora ## Campana extractora ## Extractor hood ## קולט אדים
+Centrifuga NE ## Centrífuga NE ## Centrifuge NE ## צנטריפוגה צפון-מזרח
+Centrifuga NO ## Centrífuga NO ## Centrifuge NW ## צנטריפוגה צפון-מערב
+Centrifuga SE ## Centrífuga SE ## Centrifuge SE ## צנטריפוגה דרום-מזרח
+Centrifuga SO ## Centrífuga SO ## Centrifuge SW ## צנטריפוגה דרום-מערב
+Centrifuga centre ## Centrífuga centro ## Centrifuge centre ## צנטריפוגה מרכז
+Cuba blava ## Cuba azul ## Blue vat ## בריכת מעבדה כחולה
+Cuba lila ## Cuba lila ## Purple vat ## בריכת מעבדה סגולה
+Cuba taronja ## Cuba naranja ## Orange vat ## בריכת מעבדה כתומה
+Cuba verda ## Cuba verde ## Green vat ## בריכת מעבדה ירוקה
+Espectrometre NE ## Espectrómetro NE ## Spectrometer NE ## ספקטרומטר צפון-מזרח
+Espectrometre NO ## Espectrómetro NO ## Spectrometer NW ## ספקטרומטר צפון-מערב
+Espectrometre SE ## Espectrómetro SE ## Spectrometer SE ## ספקטרומטר דרום-מזרח
+Espectrometre SO ## Espectrómetro SO ## Spectrometer SW ## ספקטרומטר דרום-מערב
+Espectrometre centre ## Espectrómetro centro ## Spectrometer centre ## ספקטרומטר מרכז
+Gabia ratolins NE ## Jaula de ratones NE ## Mouse cage NE ## כלוב עכברים צפון-מזרח
+Gabia ratolins NO ## Jaula de ratones NO ## Mouse cage NW ## כלוב עכברים צפון-מערב
+Gabia ratolins SE ## Jaula de ratones SE ## Mouse cage SE ## כלוב עכברים דרום-מזרח
+Gabia ratolins SO ## Jaula de ratones SO ## Mouse cage SW ## כלוב עכברים דרום-מערב
+Gabia ratolins centre ## Jaula de ratones centro ## Mouse cage centre ## כלוב עכברים מרכז
+Gradeta provetes NE ## Gradilla de tubos NE ## Test tube rack NE ## מעמד מבחנות צפון-מזרח
+Gradeta provetes NO ## Gradilla de tubos NO ## Test tube rack NW ## מעמד מבחנות צפון-מערב
+Gradeta provetes SE ## Gradilla de tubos SE ## Test tube rack SE ## מעמד מבחנות דרום-מזרח
+Gradeta provetes SO ## Gradilla de tubos SO ## Test tube rack SW ## מעמד מבחנות דרום-מערב
+Gradeta provetes centre ## Gradilla de tubos centro ## Test tube rack centre ## מעמד מבחנות מרכז
+Matras blau NE ## Matraz azul NE ## Blue flask NE ## בקבוק כחול צפון-מזרח
+Matras blau NO ## Matraz azul NO ## Blue flask NW ## בקבוק כחול צפון-מערב
+Matras blau SE ## Matraz azul SE ## Blue flask SE ## בקבוק כחול דרום-מזרח
+Matras blau SO ## Matraz azul SO ## Blue flask SW ## בקבוק כחול דרום-מערב
+Matras blau centre ## Matraz azul centro ## Blue flask centre ## בקבוק כחול מרכז
+Matras lila NE ## Matraz lila NE ## Purple flask NE ## בקבוק סגול צפון-מזרח
+Matras lila NO ## Matraz lila NO ## Purple flask NW ## בקבוק סגול צפון-מערב
+Matras lila SE ## Matraz lila SE ## Purple flask SE ## בקבוק סגול דרום-מזרח
+Matras lila SO ## Matraz lila SO ## Purple flask SW ## בקבוק סגול דרום-מערב
+Matras lila centre ## Matraz lila centro ## Purple flask centre ## בקבוק סגול מרכז
+Matras verd NE ## Matraz verde NE ## Green flask NE ## בקבוק ירוק צפון-מזרח
+Matras verd NO ## Matraz verde NO ## Green flask NW ## בקבוק ירוק צפון-מערב
+Matras verd SE ## Matraz verde SE ## Green flask SE ## בקבוק ירוק דרום-מזרח
+Matras verd SO ## Matraz verde SO ## Green flask SW ## בקבוק ירוק דרום-מערב
+Matras verd centre ## Matraz verde centro ## Green flask centre ## בקבוק ירוק מרכז
+Matras vermell NE ## Matraz rojo NE ## Red flask NE ## בקבוק אדום צפון-מזרח
+Matras vermell NO ## Matraz rojo NO ## Red flask NW ## בקבוק אדום צפון-מערב
+Matras vermell SE ## Matraz rojo SE ## Red flask SE ## בקבוק אדום דרום-מזרח
+Matras vermell SO ## Matraz rojo SO ## Red flask SW ## בקבוק אדום דרום-מערב
+Matras vermell centre ## Matraz rojo centro ## Red flask centre ## בקבוק אדום מרכז
+Microscopi NE ## Microscopio NE ## Microscope NE ## מיקרוסקופ צפון-מזרח
+Microscopi NO ## Microscopio NO ## Microscope NW ## מיקרוסקופ צפון-מערב
+Microscopi SE ## Microscopio SE ## Microscope SE ## מיקרוסקופ דרום-מזרח
+Microscopi SO ## Microscopio SO ## Microscope SW ## מיקרוסקופ דרום-מערב
+Microscopi centre ## Microscopio centro ## Microscope centre ## מיקרוסקופ מרכז
+Paret lab blanca ## Pared de laboratorio blanca ## White lab wall ## קיר מעבדה לבן
+Paret lab metall ## Pared de laboratorio metálica ## Metal lab wall ## קיר מעבדה מתכת
+Rajola lab blanca ## Baldosa de laboratorio blanca ## White lab tile ## אריח מעבדה לבן
+Senyal biologic ## Señal de riesgo biológico ## Biohazard sign ## שלט סכנה ביולוגית
+Senyal radioactiu ## Señal radiactiva ## Radioactive sign ## שלט קרינה
+Sol epoxi ## Suelo epoxi ## Epoxy floor ## רצפת אפוקסי
+Sol perill ## Suelo de peligro ## Hazard floor ## רצפת סכנה
+Sol reixa ## Suelo de rejilla ## Grate floor ## רצפת רשת
+Tamboret NE ## Taburete NE ## Stool NE ## שרפרף צפון-מזרח
+Tamboret NO ## Taburete NO ## Stool NW ## שרפרף צפון-מערב
+Tamboret SE ## Taburete SE ## Stool SE ## שרפרף דרום-מזרח
+Tamboret SO ## Taburete SO ## Stool SW ## שרפרף דרום-מערב
+Tamboret centre ## Taburete centro ## Stool centre ## שרפרף מרכז
+Tanc mostra blau centre ## Tanque de muestras azul centro ## Blue sample tank centre ## מיכל דגימות כחול מרכז
+Tanc mostra lila centre ## Tanque de muestras lila centro ## Purple sample tank centre ## מיכל דגימות סגול מרכז
+Tanc mostra verd centre ## Tanque de muestras verde centro ## Green sample tank centre ## מיכל דגימות ירוק מרכז
+Tuberia H ## Tubería H ## Pipe H ## צינור H
+Tuberia T ## Tubería T ## Pipe T ## צינור T
+Tuberia V ## Tubería V ## Pipe V ## צינור V
+Tuberia canto NE ## Tubería esquina NE ## Pipe corner NE ## צינור פינה צפון-מזרח
+Tuberia canto NO ## Tubería esquina NO ## Pipe corner NW ## צינור פינה צפון-מערב
+Tuberia canto SE ## Tubería esquina SE ## Pipe corner SE ## צינור פינה דרום-מזרח
+Tuberia canto SO ## Tubería esquina SO ## Pipe corner SW ## צינור פינה דרום-מערב
+Tuberia creu ## Tubería cruz ## Pipe cross ## צינור צלב
+Tuberia verda H ## Tubería verde H ## Green pipe H ## צינור ירוק H
+Tuberia verda V ## Tubería verde V ## Green pipe V ## צינור ירוק V
+Tuberia verda canto NE ## Tubería verde esquina NE ## Green pipe corner NE ## צינור ירוק פינה צפון-מזרח
+Tuberia verda canto NO ## Tubería verde esquina NO ## Green pipe corner NW ## צינור ירוק פינה צפון-מערב
+Tuberia verda canto SE ## Tubería verde esquina SE ## Green pipe corner SE ## צינור ירוק פינה דרום-מזרח
+Tuberia verda canto SO ## Tubería verde esquina SO ## Green pipe corner SW ## צינור ירוק פינה דרום-מערב
+Valvula NE ## Válvula NE ## Valve NE ## שסתום צפון-מזרח
+Valvula NO ## Válvula NO ## Valve NW ## שסתום צפון-מערב
+Valvula SE ## Válvula SE ## Valve SE ## שסתום דרום-מזרח
+Valvula SO ## Válvula SO ## Valve SW ## שסתום דרום-מערב
+Valvula centre ## Válvula centro ## Valve centre ## שסתום מרכז
+Antilliscant blau ## Antideslizante azul ## Blue anti-slip ## מונע החלקה כחול
+Antilliscant daurat ## Antideslizante dorado ## Gold anti-slip ## מונע החלקה זהוב
+Antilliscant fosc ## Antideslizante oscuro ## Dark anti-slip ## מונע החלקה כהה
+Antilliscant gris ## Antideslizante gris ## Grey anti-slip ## מונע החלקה אפור
+Antilliscant rovellat ## Antideslizante oxidado ## Rusty anti-slip ## מונע החלקה חלוד
+Barres blau ## Barras azules ## Blue bars ## סורגים כחולים
+Barres fosc ## Barras oscuras ## Dark bars ## סורגים כהים
+Barres gris ## Barras grises ## Grey bars ## סורגים אפורים
+Metall placa ## Placa de metal ## Metal plate ## לוח מתכת
+Reixa metall ## Rejilla de metal ## Metal grate ## רשת מתכת
+CotxeVertical blanc cap ## Coche vertical blanco cabecera ## White car (vertical) head ## מכונית לבנה (אנכית) ראש
+CotxeVertical blanc peus ## Coche vertical blanco pies ## White car (vertical) foot ## מכונית לבנה (אנכית) רגליים
+CotxeVertical blau cap ## Coche vertical azul cabecera ## Blue car (vertical) head ## מכונית כחולה (אנכית) ראש
+CotxeVertical blau peus ## Coche vertical azul pies ## Blue car (vertical) foot ## מכונית כחולה (אנכית) רגליים
+CotxeVertical groc cap ## Coche vertical amarillo cabecera ## Yellow car (vertical) head ## מכונית צהובה (אנכית) ראש
+CotxeVertical groc peus ## Coche vertical amarillo pies ## Yellow car (vertical) foot ## מכונית צהובה (אנכית) רגליים
+CotxeVertical roig cap ## Coche vertical rojo cabecera ## Red car (vertical) head ## מכונית אדומה (אנכית) ראש
+CotxeVertical roig peus ## Coche vertical rojo pies ## Red car (vertical) foot ## מכונית אדומה (אנכית) רגליים
+Cotxe blanc dre ## Coche blanco der. ## White car right ## מכונית לבנה ימין
+Cotxe blanc esq ## Coche blanco izq. ## White car left ## מכונית לבנה שמאל
+Cotxe blau dre ## Coche azul der. ## Blue car right ## מכונית כחולה ימין
+Cotxe blau esq ## Coche azul izq. ## Blue car left ## מכונית כחולה שמאל
+Cotxe groc dre ## Coche amarillo der. ## Yellow car right ## מכונית צהובה ימין
+Cotxe groc esq ## Coche amarillo izq. ## Yellow car left ## מכונית צהובה שמאל
+Cotxe roig dre ## Coche rojo der. ## Red car right ## מכונית אדומה ימין
+Cotxe roig esq ## Coche rojo izq. ## Red car left ## מכונית אדומה שמאל
+Formigo pulit ## Hormigón pulido ## Polished concrete ## בטון מלוטש
+Laminat gris ## Laminado gris ## Grey laminate ## למינט אפור
+Linoleum verd ## Linóleo verde ## Green linoleum ## לינולאום ירוק
+Moqueta oficina ## Moqueta de oficina ## Office carpet ## שטיח משרד
+Paret cortina vidre ## Pared de muro cortina ## Glass curtain wall ## קיר מסך זכוכית
+Paret hospital ## Pared de hospital ## Hospital wall ## קיר בית חולים
+Paret oficina ## Pared de oficina ## Office wall ## קיר משרד
+Paret supermercat ## Pared de supermercado ## Supermarket wall ## קיר סופרמרקט
+Rajola cuina ## Baldosa de cocina ## Kitchen tile ## אריח מטבח
+Rajola hospital ## Baldosa de hospital ## Hospital tile ## אריח בית חולים
+Terrazzo ## Terrazo ## Terrazzo ## טרצו
+Aigua fosca ## Agua turbia ## Murky water ## מים עכורים
+Aigua nit ## Agua de noche ## Night water ## מי לילה
+Aigua profunda ## Agua profunda ## Deep water ## מים עמוקים
+Fulles ceri ## Hojas de cerezo ## Cherry leaves ## עלי דובדבן
+Fulles tardor ## Hojas de otoño ## Autumn leaves ## עלי סתיו
+Fulles verd ## Hojas verdes ## Green leaves ## עלים ירוקים
+Gel bombolles ## Hielo con burbujas ## Bubbly ice ## קרח עם בועות
+Gel esquerdat ## Hielo agrietado ## Cracked ice ## קרח סדוק
+Gel esquerdat estrella ## Hielo agrietado en estrella ## Star-cracked ice ## קרח סדוק בצורת כוכב
+Gel esquerdat forat ## Hielo agrietado con agujero ## Cracked ice with hole ## קרח סדוק עם חור
+Gel esquerdat fosc ## Hielo agrietado oscuro ## Dark cracked ice ## קרח סדוק כהה
+Gel esquerdat llarga ## Hielo agrietado largo ## Long cracked ice ## קרח סדוק ארוך
+Gel esquerdat xarxa ## Hielo agrietado en red ## Web-cracked ice ## קרח סדוק ברשת
+Gel glacera ## Hielo glaciar ## Glacier ice ## קרח קרחון
+Gel net ## Hielo limpio ## Clear ice ## קרח צלול
+Gel trencat ## Hielo roto ## Broken ice ## קרח שבור
+Gespa 1 ## Césped 1 ## Grass 1 ## דשא 1
+Gespa alta ## Césped alto ## Tall grass ## דשא גבוה
+Gespa cami T ## Camino en el césped T ## Grass path T ## שביל בדשא T
+Gespa cami canto ## Camino en el césped (esquina) ## Grass path (corner) ## שביל בדשא (פינה)
+Gespa cami creu ## Camino en el césped cruz ## Grass path cross ## שביל בדשא צלב
+Gespa cami final ## Camino en el césped (final) ## Grass path (end) ## שביל בדשא (סוף)
+Gespa cami recte ## Camino en el césped (recto) ## Grass path (straight) ## שביל בדשא (ישר)
+Gespa flors blaves ## Césped con flores azules ## Grass with blue flowers ## דשא עם פרחים כחולים
+Gespa flors grogues ## Césped con flores amarillas ## Grass with yellow flowers ## דשא עם פרחים צהובים
+Gespa flors liles ## Césped con flores lilas ## Grass with lilac flowers ## דשא עם פרחים סגולים
+Gespa flors margarides ## Césped con margaritas ## Grass with daisies ## דשא עם חיננית
+Gespa flors mixtes ## Césped con flores variadas ## Grass with mixed flowers ## דשא עם פרחים מעורבים
+Gespa flors roselles ## Césped con amapolas ## Grass with poppies ## דשא עם פרגים
+Gespa flors roses ## Césped con flores rosas ## Grass with pink flowers ## דשא עם פרחים ורודים
+Gespa fosca ## Césped oscuro ## Dark grass ## דשא כהה
+Gespa lavanda ## Césped con lavanda ## Grass with lavender ## דשא עם לבנדר
+Gespa seca ## Césped seco ## Dry grass ## דשא יבש
+Gespa trevols ## Césped con tréboles ## Grass with clovers ## דשא עם תלתן
+Mineral ametista ## Mineral de amatista ## Amethyst ore ## עפרת אמטיסט
+Mineral carbo ## Mineral de carbón ## Coal ore ## עפרת פחם
+Mineral coure ## Mineral de cobre ## Copper ore ## עפרת נחושת
+Mineral diamant ## Mineral de diamante ## Diamond ore ## עפרת יהלום
+Mineral ferro ## Mineral de hierro ## Iron ore ## עפרת ברזל
+Mineral maragda ## Mineral de esmeralda ## Emerald ore ## עפרת אזמרגד
+Mineral or ## Mineral de oro ## Gold ore ## עפרת זהב
+Mineral robi ## Mineral de rubí ## Ruby ore ## עפרת אודם
+Molsa ## Musgo ## Moss ## אזוב
+Roca cova 1 ## Roca de cueva 1 ## Cave rock 1 ## סלע מערה 1
+Roca cova blava ## Roca de cueva azul ## Blue cave rock ## סלע מערה כחול
+Roca cova gran ## Roca de cueva grande ## Large cave rock ## סלע מערה גדול
+Roca cova magma ## Roca de cueva de magma ## Magma cave rock ## סלע מערה של מאגמה
+Roca cova marro ## Roca de cueva marrón ## Brown cave rock ## סלע מערה חום
+Roca cova molsa ## Roca de cueva con musgo ## Mossy cave rock ## סלע מערה מכוסה אזוב
+Armari metal ## Armario de metal ## Metal cabinet ## ארון מתכת
+Cadira oficina ## Silla de oficina ## Office chair ## כיסא משרד
+Caixa registradora ## Caja registradora ## Cash register ## קופה רושמת
+Carro compra ## Carrito de la compra ## Shopping cart ## עגלת קניות
+Estanteria begudes ## Estantería de bebidas ## Drinks shelf ## מדף משקאות
+Estanteria fruita ## Estantería de fruta ## Fruit shelf ## מדף פירות
+Estanteria llaunes ## Estantería de latas ## Cans shelf ## מדף שימורים
+Estanteria neteja ## Estantería de limpieza ## Cleaning shelf ## מדף ניקיון
+Estanteria pa ## Estantería de pan ## Bread shelf ## מדף לחם
+Estanteria snacks ## Estantería de snacks ## Snacks shelf ## מדף חטיפים
+Fanal carrer ## Farola ## Street lamp ## פנס רחוב
+Llit blau cap ## Cama azul cabecera ## Blue bed head ## מיטה כחולה ראש
+Llit blau peus ## Cama azul pies ## Blue bed foot ## מיטה כחולה רגליים
+Llit roig cap ## Cama roja cabecera ## Red bed head ## מיטה אדומה ראש
+Llit roig peus ## Cama roja pies ## Red bed foot ## מיטה אדומה רגליים
+Llit verd cap ## Cama verde cabecera ## Green bed head ## מיטה ירוקה ראש
+Llit verd peus ## Cama verde pies ## Green bed foot ## מיטה ירוקה רגליים
+Llum paret ## Luz de pared ## Wall light ## מנורת קיר
+Llum peu ## Lámpara de pie ## Floor lamp ## מנורה עומדת
+Llum sostre ## Luz de techo ## Ceiling light ## מנורת תקרה
+Maquina vending ## Máquina expendedora ## Vending machine ## מכונת מכירה
+Monitor ## Monitor ## Monitor ## מסך מחשב
+Nau caixa carrega ## Nave: caja de carga ## Ship: cargo crate ## חללית: ארגז מטען
+Nau consola ## Nave: consola ## Ship: console ## חללית: קונסולה
+Nau consola cap ## Nave: consola cabecera ## Ship: console head ## חללית: קונסולה ראש
+Nau criopod ## Nave: criocápsula ## Ship: cryopod ## חללית: תא הקפאה
+Nau motor ## Nave: motor ## Ship: engine ## חללית: מנוע
+Nau reactor ## Nave: reactor ## Ship: reactor ## חללית: כור
+Neo cartell ## Cartel de neón ## Neon sign ## שלט ניאון
+Nevera super ## Nevera de supermercado ## Supermarket fridge ## מקרר סופרמרקט
+Paperera ## Papelera ## Bin ## פח
+Planta test ## Planta de prueba ## Test plant ## צמח ניסוי
+Sofa gris dre ## Sofá gris der. ## Grey sofa right ## ספה אפורה ימין
+Sofa gris esq ## Sofá gris izq. ## Grey sofa left ## ספה אפורה שמאל
+Sofa roig dre ## Sofá rojo der. ## Red sofa right ## ספה אדומה ימין
+Sofa roig esq ## Sofá rojo izq. ## Red sofa left ## ספה אדומה שמאל
+Taula blanca ## Mesa blanca ## White table ## שולחן לבן
+Taula fusta ## Mesa de madera ## Wooden table ## שולחן עץ
+Taulell blanc ## Mostrador blanco ## White counter ## דלפק לבן
+Taulell fusta ## Mostrador de madera ## Wooden counter ## דלפק עץ
+Televisio ## Televisión ## Television ## טלוויזיה
+Arxivador ## Archivador ## Filing cabinet ## ארון תיוק
+Cadira oficina blava NE ## Silla de oficina azul NE ## Blue office chair NE ## כיסא משרד כחול צפון-מזרח
+Cadira oficina blava NO ## Silla de oficina azul NO ## Blue office chair NW ## כיסא משרד כחול צפון-מערב
+Cadira oficina blava SE ## Silla de oficina azul SE ## Blue office chair SE ## כיסא משרד כחול דרום-מזרח
+Cadira oficina blava SO ## Silla de oficina azul SO ## Blue office chair SW ## כיסא משרד כחול דרום-מערב
+Cadira oficina blava centre ## Silla de oficina azul centro ## Blue office chair centre ## כיסא משרד כחול מרכז
+Cadira oficina negra NE ## Silla de oficina negra NE ## Black office chair NE ## כיסא משרד שחור צפון-מזרח
+Cadira oficina negra NO ## Silla de oficina negra NO ## Black office chair NW ## כיסא משרד שחור צפון-מערב
+Cadira oficina negra SE ## Silla de oficina negra SE ## Black office chair SE ## כיסא משרד שחור דרום-מזרח
+Cadira oficina negra SO ## Silla de oficina negra SO ## Black office chair SW ## כיסא משרד שחור דרום-מערב
+Cadira oficina negra centre ## Silla de oficina negra centro ## Black office chair centre ## כיסא משרד שחור מרכז
+Cadira oficina vermella NE ## Silla de oficina roja NE ## Red office chair NE ## כיסא משרד אדום צפון-מזרח
+Cadira oficina vermella NO ## Silla de oficina roja NO ## Red office chair NW ## כיסא משרד אדום צפון-מערב
+Cadira oficina vermella SE ## Silla de oficina roja SE ## Red office chair SE ## כיסא משרד אדום דרום-מזרח
+Cadira oficina vermella SO ## Silla de oficina roja SO ## Red office chair SW ## כיסא משרד אדום דרום-מערב
+Cadira oficina vermella centre ## Silla de oficina roja centro ## Red office chair centre ## כיסא משרד אדום מרכז
+Cadira reunio NE ## Silla de reunión NE ## Meeting chair NE ## כיסא ישיבות צפון-מזרח
+Cadira reunio NO ## Silla de reunión NO ## Meeting chair NW ## כיסא ישיבות צפון-מערב
+Cadira reunio SE ## Silla de reunión SE ## Meeting chair SE ## כיסא ישיבות דרום-מזרח
+Cadira reunio SO ## Silla de reunión SO ## Meeting chair SW ## כיסא ישיבות דרום-מערב
+Cadira reunio centre ## Silla de reunión centro ## Meeting chair centre ## כיסא ישיבות מרכז
+Dispensador aigua ## Dispensador de agua ## Water dispenser ## מתקן מים
+Escriptori ordinador NE ## Escritorio con ordenador NE ## Computer desk NE ## שולחן מחשב צפון-מזרח
+Escriptori ordinador NO ## Escritorio con ordenador NO ## Computer desk NW ## שולחן מחשב צפון-מערב
+Escriptori ordinador SE ## Escritorio con ordenador SE ## Computer desk SE ## שולחן מחשב דרום-מזרח
+Escriptori ordinador SO ## Escritorio con ordenador SO ## Computer desk SW ## שולחן מחשב דרום-מערב
+Escriptori ordinador centre ## Escritorio con ordenador centro ## Computer desk centre ## שולחן מחשב מרכז
+Fotocopiadora centre ## Fotocopiadora centro ## Photocopier centre ## מכונת צילום מרכז
+Grafic paret ## Gráfico de pared ## Wall chart ## תרשים קיר
+Impressora NE ## Impresora NE ## Printer NE ## מדפסת צפון-מזרח
+Impressora NO ## Impresora NO ## Printer NW ## מדפסת צפון-מערב
+Impressora SE ## Impresora SE ## Printer SE ## מדפסת דרום-מזרח
+Impressora SO ## Impresora SO ## Printer SW ## מדפסת דרום-מערב
+Impressora centre ## Impresora centro ## Printer centre ## מדפסת מרכז
+Moqueta blava ## Moqueta azul ## Blue carpet ## שטיח כחול
+Moqueta ratlles ## Moqueta de rayas ## Striped carpet ## שטיח פסים
+Moqueta verda ## Moqueta verde ## Green carpet ## שטיח ירוק
+Mostrador oficina dre ## Mostrador de oficina der. ## Office counter right ## דלפק משרד ימין
+Mostrador oficina esq ## Mostrador de oficina izq. ## Office counter left ## דלפק משרד שמאל
+Mostrador oficina mig ## Mostrador de oficina medio ## Office counter middle ## דלפק משרד אמצע
+Panell T ## Panel T ## Panel T ## מחיצה T
+Panell canto NE ## Panel esquina NE ## Panel corner NE ## מחיצה פינה צפון-מזרח
+Panell canto NO ## Panel esquina NO ## Panel corner NW ## מחיצה פינה צפון-מערב
+Panell canto SE ## Panel esquina SE ## Panel corner SE ## מחיצה פינה דרום-מזרח
+Panell canto SO ## Panel esquina SO ## Panel corner SW ## מחיצה פינה דרום-מערב
+Panell creu ## Panel cruz ## Panel cross ## מחיצה צלב
+Panell recte H ## Panel recto H ## Panel straight H ## מחיצה ישר H
+Panell recte V ## Panel recto V ## Panel straight V ## מחיצה ישר V
+Panell tela ## Panel de tela ## Fabric panel ## מחיצת בד
+Paperera dalt NE ## Papelera (vista de arriba) NE ## Bin (top view) NE ## פח (מבט מלמעלה) צפון-מזרח
+Paperera dalt NO ## Papelera (vista de arriba) NO ## Bin (top view) NW ## פח (מבט מלמעלה) צפון-מערב
+Paperera dalt SE ## Papelera (vista de arriba) SE ## Bin (top view) SE ## פח (מבט מלמעלה) דרום-מזרח
+Paperera dalt SO ## Papelera (vista de arriba) SO ## Bin (top view) SW ## פח (מבט מלמעלה) דרום-מערב
+Paperera dalt centre ## Papelera (vista de arriba) centro ## Bin (top view) centre ## פח (מבט מלמעלה) מרכז
+Paret oficina blanca ## Pared de oficina blanca ## White office wall ## קיר משרד לבן
+Parquet oficina ## Parquet de oficina ## Office parquet ## פרקט משרד
+Pila papers NE ## Pila de papeles NE ## Stack of papers NE ## ערימת ניירות צפון-מזרח
+Pila papers NO ## Pila de papeles NO ## Stack of papers NW ## ערימת ניירות צפון-מערב
+Pila papers SE ## Pila de papeles SE ## Stack of papers SE ## ערימת ניירות דרום-מזרח
+Pila papers SO ## Pila de papeles SO ## Stack of papers SW ## ערימת ניירות דרום-מערב
+Pila papers centre ## Pila de papeles centro ## Stack of papers centre ## ערימת ניירות מרכז
+Pissarra blanca ## Pizarra blanca ## Whiteboard ## לוח לבן
+Planta NE ## Planta NE ## Plant NE ## צמח צפון-מזרח
+Planta NO ## Planta NO ## Plant NW ## צמח צפון-מערב
+Planta SE ## Planta SE ## Plant SE ## צמח דרום-מזרח
+Planta SO ## Planta SO ## Plant SW ## צמח דרום-מערב
+Planta centre ## Planta centro ## Plant centre ## צמח מרכז
+Portatil NE ## Portátil NE ## Laptop NE ## מחשב נייד צפון-מזרח
+Portatil NO ## Portátil NO ## Laptop NW ## מחשב נייד צפון-מערב
+Portatil SE ## Portátil SE ## Laptop SE ## מחשב נייד דרום-מזרח
+Portatil SO ## Portátil SO ## Laptop SW ## מחשב נייד דרום-מערב
+Portatil centre ## Portátil centro ## Laptop centre ## מחשב נייד מרכז
+Rajola oficina ## Baldosa de oficina ## Office tile ## אריח משרד
+Taula reunions dre ## Mesa de reuniones der. ## Meeting table right ## שולחן ישיבות ימין
+Taula reunions esq ## Mesa de reuniones izq. ## Meeting table left ## שולחן ישיבות שמאל
+Taula reunions mig ## Mesa de reuniones medio ## Meeting table middle ## שולחן ישיבות אמצע
+Tauler corcho ## Tablón de corcho ## Cork board ## לוח שעם
+Telefon NE ## Teléfono NE ## Telephone NE ## טלפון צפון-מזרח
+Telefon NO ## Teléfono NO ## Telephone NW ## טלפון צפון-מערב
+Telefon SE ## Teléfono SE ## Telephone SE ## טלפון דרום-מזרח
+Telefon SO ## Teléfono SO ## Telephone SW ## טלפון דרום-מערב
+Telefon centre ## Teléfono centro ## Telephone centre ## טלפון מרכז
+Bala palla ## Bala de paja ## Hay bale ## חבילת קש
+Castell blocs ## Bloques de castillo ## Castle blocks ## בלוקי טירה
+Castell fosc ## Castillo oscuro ## Dark castle ## טירה כהה
+Nau casc ## Nave: casco ## Ship: hull ## חללית: גוף
+Nau finestra ## Nave: ventana ## Ship: window ## חללית: חלון
+Nau panell ## Nave: panel ## Ship: panel ## חללית: לוח
+Palla ## Paja ## Straw ## קש
+Paret blava ## Pared azul ## Blue wall ## קיר כחול
+Paret casa ## Pared de casa ## House wall ## קיר בית
+Paret fusta vertical ## Pared de madera vertical ## Vertical wooden wall ## קיר עץ אנכי
+Paret roig fosc ## Pared roja oscura ## Dark red wall ## קיר אדום כהה
+Teulada blava ## Tejado azul ## Blue roof ## גג כחול
+Teulada vermella ## Tejado rojo ## Red roof ## גג אדום
+Totxo blanc ## Ladrillo blanco ## White brick ## לבנה לבנה
+Totxo vermell ## Ladrillo rojo ## Red brick ## לבנה אדומה
+Vidre ## Cristal ## Glass ## זכוכית
+Vidre fosc ## Cristal oscuro ## Dark glass ## זכוכית כהה
+Ancora NE ## Ancla NE ## Anchor NE ## עוגן צפון-מזרח
+Ancora NO ## Ancla NO ## Anchor NW ## עוגן צפון-מערב
+Ancora SE ## Ancla SE ## Anchor SE ## עוגן דרום-מזרח
+Ancora SO ## Ancla SO ## Anchor SW ## עוגן דרום-מערב
+Ancora centre ## Ancla centro ## Anchor centre ## עוגן מרכז
+Barana H ## Barandilla H ## Railing H ## מעקה H
+Barana V ## Barandilla V ## Railing V ## מעקה V
+Barana canto NE ## Barandilla esquina NE ## Railing corner NE ## מעקה פינה צפון-מזרח
+Barana canto NO ## Barandilla esquina NO ## Railing corner NW ## מעקה פינה צפון-מערב
+Barana canto SE ## Barandilla esquina SE ## Railing corner SE ## מעקה פינה דרום-מזרח
+Barana canto SO ## Barandilla esquina SO ## Railing corner SW ## מעקה פינה דרום-מערב
+Barca cap ## Barca cabecera ## Boat head ## סירה ראש
+Barca popa ## Barca popa ## Boat stern ## סירה ירכתיים
+Barril NE ## Barril NE ## Barrel NE ## חבית צפון-מזרח
+Barril NO ## Barril NO ## Barrel NW ## חבית צפון-מערב
+Barril SE ## Barril SE ## Barrel SE ## חבית דרום-מזרח
+Barril SO ## Barril SO ## Barrel SW ## חבית דרום-מערב
+Barril centre ## Barril centro ## Barrel centre ## חבית מרכז
+Bolard NE ## Noray NE ## Bollard NE ## בולארד צפון-מזרח
+Bolard NO ## Noray NO ## Bollard NW ## בולארד צפון-מערב
+Bolard SE ## Noray SE ## Bollard SE ## בולארד דרום-מזרח
+Bolard SO ## Noray SO ## Bollard SW ## בולארד דרום-מערב
+Bolard centre ## Noray centro ## Bollard centre ## בולארד מרכז
+Caixa fusta NE ## Caja de madera NE ## Wooden crate NE ## ארגז עץ צפון-מזרח
+Caixa fusta NO ## Caja de madera NO ## Wooden crate NW ## ארגז עץ צפון-מערב
+Caixa fusta SE ## Caja de madera SE ## Wooden crate SE ## ארגז עץ דרום-מזרח
+Caixa fusta SO ## Caja de madera SO ## Wooden crate SW ## ארגז עץ דרום-מערב
+Caixa fusta centre ## Caja de madera centro ## Wooden crate centre ## ארגז עץ מרכז
+Caixa peix NE ## Caja de pescado NE ## Fish crate NE ## ארגז דגים צפון-מזרח
+Caixa peix NO ## Caja de pescado NO ## Fish crate NW ## ארגז דגים צפון-מערב
+Caixa peix SE ## Caja de pescado SE ## Fish crate SE ## ארגז דגים דרום-מזרח
+Caixa peix SO ## Caja de pescado SO ## Fish crate SW ## ארגז דגים דרום-מערב
+Caixa peix centre ## Caja de pescado centro ## Fish crate centre ## ארגז דגים מרכז
+Coberta vaixell ## Cubierta de barco ## Ship deck ## סיפון ספינה
+Contenidor blau dre ## Contenedor azul der. ## Blue container right ## מכולה כחולה ימין
+Contenidor blau esq ## Contenedor azul izq. ## Blue container left ## מכולה כחולה שמאל
+Contenidor blau mig ## Contenedor azul medio ## Blue container middle ## מכולה כחולה אמצע
+Contenidor roig dre ## Contenedor rojo der. ## Red container right ## מכולה אדומה ימין
+Contenidor roig esq ## Contenedor rojo izq. ## Red container left ## מכולה אדומה שמאל
+Contenidor roig mig ## Contenedor rojo medio ## Red container middle ## מכולה אדומה אמצע
+Contenidor verd dre ## Contenedor verde der. ## Green container right ## מכולה ירוקה ימין
+Contenidor verd esq ## Contenedor verde izq. ## Green container left ## מכולה ירוקה שמאל
+Contenidor verd mig ## Contenedor verde medio ## Green container middle ## מכולה ירוקה אמצע
+Corda enrotllada NE ## Cuerda enrollada NE ## Coiled rope NE ## חבל מגולגל צפון-מזרח
+Corda enrotllada NO ## Cuerda enrollada NO ## Coiled rope NW ## חבל מגולגל צפון-מערב
+Corda enrotllada SE ## Cuerda enrollada SE ## Coiled rope SE ## חבל מגולגל דרום-מזרח
+Corda enrotllada SO ## Cuerda enrollada SO ## Coiled rope SW ## חבל מגולגל דרום-מערב
+Corda enrotllada centre ## Cuerda enrollada centro ## Coiled rope centre ## חבל מגולגל מרכז
+Far dalt centre ## Faro (parte alta) centro ## Lighthouse (top) centre ## מגדלור (חלק עליון) מרכז
+Moll formigo perill ## Muelle de hormigón de peligro ## Hazard concrete pier ## רציף בטון מסוכן
+Moll fusta ## Muelle de madera ## Wooden pier ## רציף עץ
+Moll pedra ## Muelle de piedra ## Stone pier ## רציף אבן
+Paret ondulada blava ## Pared ondulada azul ## Blue corrugated wall ## קיר גלי כחול
+Paret ondulada gris ## Pared ondulada gris ## Grey corrugated wall ## קיר גלי אפור
+Paret ondulada roja ## Pared ondulada roja ## Red corrugated wall ## קיר גלי אדום
+Paret ondulada verda ## Pared ondulada verde ## Green corrugated wall ## קיר גלי ירוק
+Paret port fusta ## Pared de puerto de madera ## Wooden harbour wall ## קיר נמל עץ
+Pilar fusta NE ## Pilar de madera NE ## Wooden pillar NE ## עמוד עץ צפון-מזרח
+Pilar fusta NO ## Pilar de madera NO ## Wooden pillar NW ## עמוד עץ צפון-מערב
+Pilar fusta SE ## Pilar de madera SE ## Wooden pillar SE ## עמוד עץ דרום-מזרח
+Pilar fusta SO ## Pilar de madera SO ## Wooden pillar SW ## עמוד עץ דרום-מערב
+Pilar fusta centre ## Pilar de madera centro ## Wooden pillar centre ## עמוד עץ מרכז
+Salvavides NE ## Salvavidas NE ## Lifebuoy NE ## גלגל הצלה צפון-מזרח
+Salvavides NO ## Salvavidas NO ## Lifebuoy NW ## גלגל הצלה צפון-מערב
+Salvavides SE ## Salvavidas SE ## Lifebuoy SE ## גלגל הצלה דרום-מזרח
+Salvavides SO ## Salvavidas SO ## Lifebuoy SW ## גלגל הצלה דרום-מערב
+Salvavides centre ## Salvavidas centro ## Lifebuoy centre ## גלגל הצלה מרכז
+Timo centre ## Timón centro ## Helm centre ## הגה מרכז
+Xarxa pesca NE ## Red de pesca NE ## Fishing net NE ## רשת דיג צפון-מזרח
+Xarxa pesca NO ## Red de pesca NO ## Fishing net NW ## רשת דיג צפון-מערב
+Xarxa pesca SE ## Red de pesca SE ## Fishing net SE ## רשת דיג דרום-מזרח
+Xarxa pesca SO ## Red de pesca SO ## Fishing net SW ## רשת דיג דרום-מערב
+Xarxa pesca centre ## Red de pesca centro ## Fishing net centre ## רשת דיג מרכז
+Asfalt ## Asfalto ## Asphalt ## אספלט
+Asfalt linia ## Asfalto con línea ## Asphalt with line ## אספלט עם קו
+Catifa gris ## Alfombra gris ## Grey carpet ## שטיח אפור
+Catifa vermella ## Alfombra roja ## Red carpet ## שטיח אדום
+Escacs ## Ajedrez ## Chess ## שחמט
+Escala mecanica ## Escalera mecánica ## Escalator ## מדרגות נעות
+Formigo ## Hormigón ## Concrete ## בטון
+Formigo fosc ## Hormigón oscuro ## Dark concrete ## בטון כהה
+Fusta clara ## Madera clara ## Light wood ## עץ בהיר
+Fusta fosca ## Madera oscura ## Dark wood ## עץ כהה
+Fusta taulons ## Madera de tablones ## Plank wood ## עץ לוחות
+Fusta vella ## Madera vieja ## Old wood ## עץ ישן
+Grava ## Grava ## Gravel ## חצץ
+Marbre ## Mármol ## Marble ## שיש
+Nau airlock ## Nave: esclusa ## Ship: airlock ## חללית: חדר אוויר
+Nau antilliscant ## Nave: antideslizante ## Ship: anti-slip ## חללית: מונע החלקה
+Nau placa ## Nave: placa ## Ship: plate ## חללית: לוח
+Nau placa fosca ## Nave: placa oscura ## Ship: dark plate ## חללית: לוח כהה
+Nau pont ## Nave: puente ## Ship: bridge ## חללית: גשר
+Nau reixa ## Nave: rejilla ## Ship: grate ## חללית: רשת
+Neu 1 ## Nieve 1 ## Snow 1 ## שלג 1
+Neu 2 ## Nieve 2 ## Snow 2 ## שלג 2
+Neu pisada ## Nieve pisada ## Trampled snow ## שלג רמוס
+Parquet ## Parqué ## Parquet ## פרקט
+Passos vianants ## Paso de peatones ## Pedestrian crossing ## מעבר חצייה
+Rajola bany ## Baldosa de baño ## Bathroom tile ## אריח אמבטיה
+Rajola blanca ## Baldosa blanca ## White tile ## אריח לבן
+Rajola blava ## Baldosa azul ## Blue tile ## אריח כחול
+Rajola franja groga ## Baldosa con franja amarilla ## Tile with yellow stripe ## אריח עם פס צהוב
+Rajola negra ## Baldosa negra ## Black tile ## אריח שחור
+Rajola supermercat ## Baldosa de supermercado ## Supermarket tile ## אריח סופרמרקט
+Sorra ## Arena ## Sand ## חול
+Terra ## Tierra ## Dirt ## אדמה
+Vorera ## Acera ## Pavement ## מדרכה
+Bolet lila ## Seta lila ## Purple mushroom ## פטרייה סגולה
+Bolet lluminos ## Seta luminosa ## Glowing mushroom ## פטרייה זוהרת
+Bolet marro ## Seta marrón ## Brown mushroom ## פטרייה חומה
+Bolet vermell ## Seta roja ## Red mushroom ## פטרייה אדומה
+Bolets grup ## Grupo de setas ## Mushroom group ## קבוצת פטריות
+Cactus ## Cactus ## Cactus ## קקטוס
+Cactus petit ## Cactus pequeño ## Small cactus ## קקטוס קטן
+Canyes ## Cañas ## Reeds ## קנים
+Falguera ## Helecho ## Fern ## שרך
+Mata herba ## Mata de hierba ## Grass tuft ## ציצת עשב
+Nenufar ## Nenúfar ## Water lily ## נופר
+Pedres ## Piedras ## Stones ## אבנים
+Roca gran ## Roca grande ## Large rock ## סלע גדול
+Roca musgo ## Roca con musgo ## Mossy rock ## סלע מכוסה אזוב
+Roca petita ## Roca pequeña ## Small rock ## סלע קטן
+Soca ## Tocón ## Stump ## גדם
+Tronc betula ## Tronco de abedul ## Birch trunk ## גזע ליבנה
+Tronc caigut ## Tronco caído ## Fallen log ## בול עץ שנפל
+Tronc caigut cap ## Tronco caído cabecera ## Fallen log head ## בול עץ שנפל ראש
+Tronc cara ## Tronco con cara ## Face trunk ## גזע עם פנים
+Tronc escorca ## Tronco con corteza ## Bark trunk ## גזע עם קליפה
+Tronc pi ## Tronco de pino ## Pine trunk ## גזע אורן
+Flor gira sol ## Flor de girasol ## Sunflower ## חמנייה
+Flor lavanda ## Flor de lavanda ## Lavender flower ## פרח לבנדר
+Flor lliri blau ## Flor de lirio azul ## Blue iris flower ## פרח איריס כחול
+Flor margarida ## Flor de margarita ## Daisy flower ## פרח חיננית
+Flor mata mixta ## Flores variadas ## Mixed flowers ## פרחים מעורבים
+Flor rosa ## Flor rosa ## Pink flower ## פרח ורוד
+Flor rosa blanca ## Flor rosa blanca ## White rose flower ## פרח ורד לבן
+Flor tulipa groga ## Tulipán amarillo ## Yellow tulip ## צבעוני צהוב
+Flor tulipa vermella ## Tulipán rojo ## Red tulip ## צבעוני אדום
+Seto alt ## Seto alto ## Tall hedge ## גדר חיה גבוהה
+Seto baies ## Seto de bayas ## Berry hedge ## גדר חיה עם פירות יער
+Seto dens ## Seto denso ## Dense hedge ## גדר חיה צפופה
+Seto flors blanques ## Seto con flores blancas ## Hedge with white flowers ## גדר חיה עם פרחים לבנים
+Seto flors roses ## Seto con flores rosas ## Hedge with pink flowers ## גדר חיה עם פרחים ורודים
+Seto lila ## Seto lila ## Lilac hedge ## גדר חיה סגולה
+Seto neu ## Seto nevado ## Snowy hedge ## גדר חיה מושלגת
+Seto roselles ## Seto con amapolas ## Hedge with poppies ## גדר חיה עם פרגים
+Seto tardor ## Seto de otoño ## Autumn hedge ## גדר חיה סתווית
+Seto verd ## Seto verde ## Green hedge ## גדר חיה ירוקה

@@ -213,6 +213,10 @@ def port_vell():
     fix_los_open(m, 17, 17, 36, 36, [PO('Caixa_fusta_centre'), PO('Barril_centre')])
     m.fix_los(17, 17, 36, 36, ids=[PO('Caixa_fusta_centre'), PO('Barril_centre')])
     m.shops(3, 3, 18, 14)
+    # Ferran (5/12, 2a): quatre caixes de la banda oest de l'atri no deixaven passar. Es lleven (la resta del mapa queda igual)
+    gone = [(23, 24), (23, 26), (23, 27), (23, 28)]
+    for x, y in gone: m.o[y][x] = None; m.lock[y][x] = True
+    m.fix_los(17, 17, 36, 36, ids=[PO('Caixa_fusta_centre'), PO('Barril_centre')])
     return m
 
 

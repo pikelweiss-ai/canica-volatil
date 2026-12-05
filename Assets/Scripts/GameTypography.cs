@@ -68,4 +68,4 @@ public static class GameTypography
         if(text.fontSharedMaterial != shadowMaterial) text.fontSharedMaterial=shadowMaterial;
     }
 }
-public class TypographyPump : MonoBehaviour { void LateUpdate() { GameTypography.Flush(); } }
+public class TypographyPump : MonoBehaviour { void LateUpdate() { GameTypography.Flush(); Loc.Sweep(); } }

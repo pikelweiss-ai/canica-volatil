@@ -523,7 +523,6 @@ public class TurretUnit : MonoBehaviour
             // PvP: mai l'amo (a la pantalla dels altres la torreta és «remota»), ni altres torretes, ni el que no es pot colpejar
             if (enemy.pvp != null && (enemy.pvp.id == VisualOwner || enemy.pvp.id >= PvpMatch.TurretIdBase || !enemy.pvp.Targetable)) continue;
             if (enemy.pvp != null && enemy.pvp.id > 0 && enemy.pvp.id < PvpMatch.TurretIdBase && !IsRival(enemy.pvp.id)) continue; // v1.7.1: mai un company
-            if (pvpMode && enemy.pvp != null && enemy.pvp.id > 0 && enemy.pvp.id < PvpMatch.TurretIdBase && !IsMoving(enemy.pvp.id)) continue; // v1.7.1: un rival quiet no li fa res: no dispara
             float d = ((Vector2)enemy.transform.position - (Vector2)transform.position).sqrMagnitude;
             if (d >= best) continue;
             if (TileNav.Ready() && !TileNav.LineOfSight(transform.position, enemy.transform.position, 0f, true)) continue;
@@ -608,10 +607,8 @@ public class TurretUnit : MonoBehaviour
         }
     }
 
-    // ---- v1.7.1 · PvP: el canó mira el rival més prop dins de l'abast i la torreta només dispara a qui es mou ----
-    public const float MovingGrace = .6f, MovingStep = .12f, BarrelTurnSpeed = 540f;
-    struct Motion { public Vector2 anchor; public float moved; }
-    readonly Dictionary<int, Motion> motion = new Dictionary<int, Motion>();
+    // ---- v1.7.1 · PvP: el canó mira el rival més prop dins de l'abast (la torreta dispara a qualsevol rival, es moga o no) ----
+    public const float BarrelTurnSpeed = 540f;
     float barrelAngle;
     PlayerHealth localHero;
     public float BarrelAngle => barrelAngle;
@@ -634,9 +631,6 @@ public class TurretUnit : MonoBehaviour
         foreach (int id in NetSession.Instance.Players.Keys)
         {
             if (id == OwnerId || !RivalPosition(id, out var p)) continue;
-            if (!motion.TryGetValue(id, out var m)) m = new Motion { anchor = p, moved = -99f };
-            if ((p - m.anchor).sqrMagnitude > MovingStep * MovingStep) { m.anchor = p; m.moved = Time.time; }
-            motion[id] = m;
             float d = (p - (Vector2)transform.position).sqrMagnitude;
             if (d < best) { best = d; nearest = id; where = p; }
         }
@@ -646,8 +640,6 @@ public class TurretUnit : MonoBehaviour
         barrelAngle = Mathf.MoveTowardsAngle(barrelAngle, want, BarrelTurnSpeed * Time.deltaTime);
         SetBarrel(barrelAngle);
     }
-
-    bool IsMoving(int id) => motion.TryGetValue(id, out var m) && Time.time - m.moved < MovingGrace;
 
     IEnumerator Tracer(Vector2 from, Vector2 to)
     {

@@ -62,6 +62,7 @@ public partial class NetBot : MonoBehaviour
     {
         if (role == "maps170") { StartCoroutine(Maps170()); StartCoroutine(Watchdog()); return; }
         if (role == "mapsduel172") { StartCoroutine(MapsDuel172()); StartCoroutine(Watchdog()); return; }
+        if (role == "locwalk171") { StartCoroutine(LocWalk171()); StartCoroutine(Watchdog()); return; }
         if ((role == "bots170" || role == "fix170")) { StartCoroutine(Bots170()); StartCoroutine(Watchdog()); return; }
         if (role == "look170") { StartCoroutine(Look170()); StartCoroutine(Watchdog()); return; }
         if (role == "masmorra170") { StartCoroutine(Masmorra170()); StartCoroutine(Watchdog()); return; }
@@ -1788,6 +1789,7 @@ public partial class NetBot : MonoBehaviour
         var prev = cam.targetTexture; cam.targetTexture = rt;
         yield return null; yield return null; yield return null;
         // En -batchmode les cameres no es dibuixen soles: ho demanem explicitament
+        Loc.Sweep();   // v1.7.1: com al joc de veritat, els textos que el codi torna a escriure en valencià es retradueixen abans de pintar
         Canvas.ForceUpdateCanvases();
         var request = new UnityEngine.Rendering.RenderPipeline.StandardRequest { destination = rt };
         if (UnityEngine.Rendering.RenderPipeline.SupportsRenderRequest(cam, request)) UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(cam, request);

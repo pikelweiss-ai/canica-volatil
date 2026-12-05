@@ -1,0 +1,320 @@
+Mapa creat	Mapa creado	Custom map	מפה שנוצרה
+Battle royale	Battle royale	Battle royale	באטל רויאל
+Destruir el nexe	Destruir el nexo	Destroy the nexus	השמדת הנקסוס
+Atrapa la bandera	Captura la bandera	Capture the flag	לכוד את הדגל
+1 contra 1	1 contra 1	1 vs 1	1 נגד 1
+Mapa lliure	Mapa libre	Free map	מפה חופשית
+Masmorra procedural	Mazmorra procedural	Procedural dungeon	מבוך פרוצדורלי
+~Mode de joc: 	Modo de juego: 	Game mode: 	מצב משחק: 
+MODE DE JOC	MODO DE JUEGO	GAME MODE	מצב משחק
+Sala online	Sala online	Online room	חדר מקוון
+Adreça directa	Dirección directa	Direct address	כתובת ישירה
+COPIAR IP	COPIAR IP	COPY IP	העתקת IP
+1 vs 1	1 vs 1	1 vs 1	1 נגד 1
+MAPA CREAT	MAPA CREADO	CUSTOM MAP	מפה שנוצרה
+Joystick per moure't · Toca el xat i ESTIC LLEST	Joystick para moverte · Toca el chat y ESTOY LISTO	Joystick to move · Tap the chat and I'M READY	ג'ויסטיק לתנועה · הקישו על הצ'אט ו"אני מוכן"
+~WASD per moure't ·	WASD para moverte ·	WASD to move ·	WASD לתנועה ·
+~ per xatejar · R per estar llest	 para chatear · R para estar listo	 to chat · R to get ready	 לצ'אט · R להיות מוכן
+~Codi 	Código 	Code 	קוד 
+~ copiat. Passa'l als teus amics!	 copiado. ¡Pásalo a tus amigos!	 copied. Pass it to your friends!	 הועתק. העבירו אותו לחברים!
+~Adreça 	Dirección 	Address 	כתובת 
+~ copiada. Els amics l'escriuen a UNIR-SE AMB CODI.	 copiada. Los amigos la escriben en UNIRSE CON CÓDIGO.	 copied. Friends type it in JOIN WITH CODE.	 הועתקה. החברים מקלידים אותה ב"הצטרפות בקוד".
+~ copiada. Des d'una altra casa cal la IP pública i el port TCP 	 copiada. Desde otra casa hace falta la IP pública y el puerto TCP 	 copied. From another home you need the public IP and TCP port 	 הועתקה. מבית אחר צריך את ה-IP הציבורי ואת יציאת ה-TCP 
+~ reenviat al router.	 reenviado al router.	 forwarded on the router.	 מועבר בנתב.
+L'amfitrió ha aturat el compte enrere.	El anfitrión ha detenido la cuenta atrás.	The host stopped the countdown.	המארח עצר את הספירה לאחור.
+XARXA LOCAL	RED LOCAL	LOCAL NETWORK	רשת מקומית
+~ · PÚBLICA	 · PÚBLICA	 · PUBLIC	 · ציבורי
+~ · PRIVADA	 · PRIVADA	 · PRIVATE	 · פרטי
+~ · CONTRASENYA	 · CONTRASEÑA	 · PASSWORD	 · סיסמה
+A Internet	En Internet	On the Internet	באינטרנט
+~ + directe	 + directo	 + direct	 + ישיר
+~EN LÍNIA ·	EN LÍNEA ·	ONLINE ·	מקוון ·
+~CONNECTANT ·	CONECTANDO ·	CONNECTING ·	מתחבר ·
+~· sense IP ni ports	· sin IP ni puertos	· no IP or ports	· בלי IP ובלי יציאות
+~EN LÍNIA · relay	EN LÍNEA · relay	ONLINE · relay	מקוון · ריליי
+~surt a la llista del relay	sale en la lista del relay	shown in the relay list	מופיע ברשימת הריליי
+~privada, només amb el codi	privada, solo con el código	private, code only	פרטי, בקוד בלבד
+~EN LÍNIA · directe	EN LÍNEA · directo	ONLINE · direct	מקוון · ישיר
+~· passa-la als amics	· pásala a tus amigos	· pass it to your friends	· העבירו לחברים
+~DIRECTE	DIRECTO	DIRECT	ישיר
+~Buscant el router...	Buscando el router...	Looking for the router...	מחפש את הנתב...
+~· LAN: 	· LAN: 	· LAN: 	· LAN: 
+~IP DIRECTA	IP DIRECTA	DIRECT IP	IP ישיר
+~· de fora: IP pública, port TCP 	· desde fuera: IP pública, puerto TCP 	· from outside: public IP, TCP port 	· מבחוץ: IP ציבורי, יציאת TCP 
+~ obert	 abierto	 open	 פתוח
+~JUGADORS  	JUGADORES  	PLAYERS  	שחקנים  
+~(tu)	(tú)	(you)	(אתם)
+EQUIPS I MAPA	EQUIPOS Y MAPA	TEAMS AND MAP	קבוצות ומפה
+COMENÇAR (SOLO)	EMPEZAR (SOLO)	START (SOLO)	התחלה (יחיד)
+COMENÇAR PARTIDA	EMPEZAR PARTIDA	START GAME	התחלת משחק
+~ESPERANT 	ESPERANDO 	WAITING FOR 	ממתינים ל־ 
+~ LLESTOS	 LISTOS	 TO BE READY	 להיות מוכנים
+~Joystick per moure't · Toca COMENÇAR · Codi 	Joystick para moverte · Toca EMPEZAR · Código 	Joystick to move · Tap START · Code 	ג'ויסטיק לתנועה · הקישו על התחלה · קוד 
+~ per xatejar · R per començar · Comparteix el codi 	 para chatear · R para empezar · Comparte el código 	 to chat · R to start · Share the code 	 לצ'אט · R להתחלה · שתפו את הקוד 
+JA NO ESTIC LLEST	YA NO ESTOY LISTO	I'M NOT READY ANYMORE	אני כבר לא מוכן
+ESTIC LLEST	ESTOY LISTO	I'M READY	אני מוכן
+Joystick per moure't · Toca ESTIC LLEST · Espera l'amfitrió	Joystick para moverte · Toca ESTOY LISTO · Espera al anfitrión	Joystick to move · Tap I'M READY · Wait for the host	ג'ויסטיק לתנועה · הקישו על "אני מוכן" · המתינו למארח
+~ per xatejar · R per estar llest · Espera que l'amfitrió comence	 para chatear · R para estar listo · Espera a que el anfitrión empiece	 to chat · R to get ready · Wait for the host to start	 לצ'אט · R להיות מוכן · המתינו שהמארח יתחיל
+Toca per xatejar	Toca para chatear	Tap to chat	הקישו לצ'אט
+Prem Intro per xatejar	Pulsa Intro para chatear	Press Enter to chat	לחצו Enter לצ'אט
+~Prem 	Pulsa 	Press 	לחצו 
+~ per xatejar	 para chatear	 to chat	 לצ'אט
+Prem T per xatejar	Pulsa T para chatear	Press T to chat	לחצו T לצ'אט
+Jugadors online	Jugadores online	Online players	שחקנים מקוונים
+~SALA 	SALA 	ROOM 	חדר 
+~ (tu)	 (tú)	 (you)	 (אתם)
+~ · pis 	 · piso 	 · floor 	 · קומה 
+~ · lluny	 · lejos	 · far away	 · רחוק
+Retirar Creatiu	Quitar Creativo	Remove Creative	הסרת יצירתי
+Donar Creatiu	Dar Creativo	Give Creative	מתן יצירתי
+Confirmar tornada al lobby	Confirmar vuelta al lobby	Confirm return to lobby	אישור חזרה ללובי
+TORNAR TOTS AL LOBBY?	¿VOLVER TODOS AL LOBBY?	SEND EVERYONE BACK TO THE LOBBY?	להחזיר את כולם ללובי?
+Tots eixiran de la partida actual.	Todos saldrán de la partida actual.	Everyone will leave the current game.	כולם יצאו מהמשחק הנוכחי.
+Tornem al lobby!	¡Volvemos al lobby!	Back to the lobby!	חוזרים ללובי!
+estic llest	estoy listo	I'm ready	אני מוכן
+Sales online	Salas online	Online rooms	חדרים מקוונים
+< TORNAR	< VOLVER	< BACK	< חזרה
+SALES ONLINE	SALAS ONLINE	ONLINE ROOMS	חדרים מקוונים
+Crea una sala o tria'n una: per Internet, sense IPs ni ports	Crea una sala o elige una: por Internet, sin IPs ni puertos	Create a room or pick one: over the Internet, no IPs or ports	צרו חדר או בחרו אחד: דרך האינטרנט, בלי IP ובלי יציאות
+EL TEU NOM	TU NOMBRE	YOUR NAME	השם שלכם
+INTERNET · PÚBLIQUES	INTERNET · PÚBLICAS	INTERNET · PUBLIC	אינטרנט · ציבוריים
+XARXA LOCAL · LAN	RED LOCAL · LAN	LOCAL NETWORK · LAN	רשת מקומית · LAN
+Cerca sala o amfitrió...	Busca sala o anfitrión...	Search room or host...	חיפוש חדר או מארח...
+NOMÉS AMB LLOC	SOLO CON SITIO	ONLY WITH SPACE	רק עם מקום פנוי
+NOMÉS SENSE CONTRASENYA	SOLO SIN CONTRASEÑA	ONLY WITHOUT PASSWORD	רק בלי סיסמה
+NOM DE LA SALA	NOMBRE DE LA SALA	ROOM NAME	שם החדר
+SERVIDOR PROPI (opcional)	SERVIDOR PROPIO (opcional)	OWN SERVER (optional)	שרת משלכם (אופציונלי)
+buit = automàtic	vacío = automático	empty = automatic	ריק = אוטומטי
+UNIR-SE AMB CODI	UNIRSE CON CÓDIGO	JOIN WITH CODE	הצטרפות בקוד
+Codi de 6 lletres · Internet o xarxa local	Código de 6 letras · Internet o red local	6-letter code · Internet or local network	קוד בן 6 אותיות · אינטרנט או רשת מקומית
+CREAR SALA	CREAR SALA	CREATE ROOM	יצירת חדר
+ENTRAR A LA SALA	ENTRAR EN LA SALA	ENTER THE ROOM	כניסה לחדר
+~No s'ha pogut obrir el mapa: 	No se ha podido abrir el mapa: 	Could not open the map: 	לא ניתן היה לפתוח את המפה: 
+~No es pot hostejar este mapa: 	No se puede alojar este mapa: 	This map cannot be hosted: 	אי אפשר לארח את המפה הזו: 
+~» és l'adreça d'exemple de la guia. Posa la del relay real (wss://.../canica).	» es la dirección de ejemplo de la guía. Pon la del relay real (wss://.../canica).	» is the example address from the guide. Enter the real relay's (wss://.../canica).	» היא כתובת הדוגמה מהמדריך. הזינו את זו של הריליי האמיתי (wss://.../canica).
+Servidor esborrat: el relay es buscarà sol.	Servidor borrado: el relay se buscará solo.	Server cleared: the relay will be found automatically.	השרת נמחק: הריליי יימצא אוטומטית.
+~Servidor de sales desat: 	Servidor de salas guardado: 	Room server saved: 	שרת החדרים נשמר: 
+~MÈTODE: 	MÉTODO: 	METHOD: 	שיטה: 
+Buscant sales...	Buscando salas...	Searching for rooms...	מחפש חדרים...
+Sales de la teua xarxa i d'altres aules del centre (mateixa IP pública). Les privades no surten: entra amb el codi o la IP.	Salas de tu red y de otras aulas del centro (misma IP pública). Las privadas no salen: entra con el código o la IP.	Rooms on your network and in other classrooms of the school (same public IP). Private ones are not listed: join with the code or the IP.	חדרים ברשת שלכם ובכיתות אחרות במרכז (אותו IP ציבורי). הפרטיים לא מופיעים: היכנסו עם הקוד או ה-IP.
+~Mètode 	Método 	Method 	שיטה 
+Prova UNIR-SE AMB CODI amb IP:port.	Prueba UNIRSE CON CÓDIGO con IP:puerto.	Try JOIN WITH CODE using IP:port.	נסו הצטרפות בקוד עם IP:יציאה.
+Si falla la llista, comprova ntfy.sh. Prova XARXA LOCAL (LAN), un altre MÈTODE o uneix-te per IP.	Si falla la lista, comprueba ntfy.sh. Prueba RED LOCAL (LAN), otro MÉTODO o únete por IP.	If the list fails, check ntfy.sh. Try LOCAL NETWORK (LAN), another METHOD or join by IP.	אם הרשימה נכשלת, בדקו את ntfy.sh. נסו רשת מקומית (LAN), שיטה אחרת או הצטרפו לפי IP.
+Comprova l'adreça del relay i que estiga arrancat, o canvia de MÈTODE.	Comprueba la dirección del relay y que esté arrancado, o cambia de MÉTODO.	Check the relay address and that it is running, or change METHOD.	בדקו את כתובת הריליי ושהוא פועל, או החליפו שיטה.
+Cap sala coincideix amb la cerca o els filtres.	Ninguna sala coincide con la búsqueda o los filtros.	No room matches your search or filters.	אף חדר לא תואם לחיפוש או למסננים.
+No hi ha cap sala a la teua xarxa local.\nCrea'n una amb <color=#EBB347>CREAR SALA</color> o demana el codi a qui la tinga.	No hay ninguna sala en tu red local.\nCrea una con <color=#EBB347>CREAR SALA</color> o pide el código a quien la tenga.	There are no rooms on your local network.\nCreate one with <color=#EBB347>CREATE ROOM</color> or ask for the code from whoever has it.	אין חדרים ברשת המקומית שלכם.\nצרו אחד עם <color=#EBB347>יצירת חדר</color> או בקשו את הקוד ממי שיש לו.
+No hi ha cap sala pública ara mateix.\nSigues el primer: <color=#EBB347>CREAR SALA</color> i els teus amics la veuran ací.\n<size=80%><color=#5C7478>La llista s'actualitza sola cada pocs segons.</color></size>	No hay ninguna sala pública ahora mismo.\nSé el primero: <color=#EBB347>CREAR SALA</color> y tus amigos la verán aquí.\n<size=80%><color=#5C7478>La lista se actualiza sola cada pocos segundos.</color></size>	There are no public rooms right now.\nBe the first: <color=#EBB347>CREATE ROOM</color> and your friends will see it here.\n<size=80%><color=#5C7478>The list refreshes itself every few seconds.</color></size>	אין כרגע חדרים ציבוריים.\nהיו הראשונים: <color=#EBB347>יצירת חדר</color> והחברים שלכם יראו אותו כאן.\n<size=80%><color=#5C7478>הרשימה מתעדכנת מעצמה כל כמה שניות.</color></size>
+<color=#D9544D>ALTRA VERSIÓ</color>	<color=#D9544D>OTRA VERSIÓN</color>	<color=#D9544D>OTHER VERSION</color>	<color=#D9544D>גרסה אחרת</color>
+<color=#5CC772>AL LOBBY</color>	<color=#5CC772>EN EL LOBBY</color>	<color=#5CC772>IN THE LOBBY</color>	<color=#5CC772>בלובי</color>
+<color=#EBB347>EN PARTIDA</color>	<color=#EBB347>EN PARTIDA</color>	<color=#EBB347>IN GAME</color>	<color=#EBB347>במשחק</color>
+Tria una sala	Elige una sala	Pick a room	בחרו חדר
+<color=#8AA4A8>Clica una sala de la llista per veure'n els detalls.\nDoble clic per entrar directament.</color>	<color=#8AA4A8>Haz clic en una sala de la lista para ver sus detalles.\nDoble clic para entrar directamente.</color>	<color=#8AA4A8>Click a room in the list to see its details.\nDouble click to join directly.</color>	<color=#8AA4A8>לחצו על חדר ברשימה לפרטים.\nלחיצה כפולה לכניסה ישירה.</color>
+~<color=#8AA4A8>Amfitrió</color>  	<color=#8AA4A8>Anfitrión</color>  	<color=#8AA4A8>Host</color>  	<color=#8AA4A8>מארח</color>  
+~<color=#8AA4A8>Mode</color>  	<color=#8AA4A8>Modo</color>  	<color=#8AA4A8>Mode</color>  	<color=#8AA4A8>מצב</color>  
+~<color=#8AA4A8>Jugadors</color>  	<color=#8AA4A8>Jugadores</color>  	<color=#8AA4A8>Players</color>  	<color=#8AA4A8>שחקנים</color>  
+~<color=#8AA4A8>Accés</color>  	<color=#8AA4A8>Acceso</color>  	<color=#8AA4A8>Access</color>  	<color=#8AA4A8>גישה</color>  
+~<color=#EBB347>amb contrasenya</color>	<color=#EBB347>con contraseña</color>	<color=#EBB347>with password</color>	<color=#EBB347>עם סיסמה</color>
+~<color=#8AA4A8>Xarxa</color>  	<color=#8AA4A8>Red</color>  	<color=#8AA4A8>Network</color>  	<color=#8AA4A8>רשת</color>  
+Internet · sense IP	Internet · sin IP	Internet · no IP	אינטרנט · בלי IP
+Internet · servidor	Internet · servidor	Internet · server	אינטרנט · שרת
+~LAN · 	LAN · 	LAN · 	LAN · 
+DEMANAR ENTRAR	PEDIR ENTRAR	ASK TO JOIN	בקשת כניסה
+SALA PLENA	SALA LLENA	ROOM FULL	החדר מלא
+ALTRA VERSIÓ	OTRA VERSIÓN	OTHER VERSION	גרסה אחרת
+JA HAN COMENÇAT	YA HAN EMPEZADO	ALREADY STARTED	כבר התחילו
+Escriu el codi de la sala (o una IP).	Escribe el código de la sala (o una IP).	Type the room code (or an IP).	הקלידו את קוד החדר (או כתובת IP).
+~Buscant la sala 	Buscando la sala 	Looking for room 	מחפש את החדר 
+~Entrant a 	Entrando en 	Joining 	נכנס אל 
+NO S'HA POGUT ENTRAR	NO SE HA PODIDO ENTRAR	COULD NOT JOIN	לא ניתן היה להיכנס
+Error desconegut.	Error desconocido.	Unknown error.	שגיאה לא ידועה.
+SALA AMB CONTRASENYA	SALA CON CONTRASEÑA	ROOM WITH PASSWORD	חדר עם סיסמה
+Demana-la a l'amfitrió de la sala.	Pídesela al anfitrión de la sala.	Ask the room host for it.	בקשו אותה ממארח החדר.
+Escriu la contrasenya.	Escribe la contraseña.	Type the password.	הקלידו את הסיסמה.
+Comprovant la contrasenya...	Comprobando la contraseña...	Checking the password...	בודק את הסיסמה...
+~Mapa actual: 	Mapa actual: 	Current map: 	המפה הנוכחית: 
+~PvP · 	PvP · 	PvP · 	PvP · 
+Masmorra procedural amb una llavor compartida.	Mazmorra procedural con una semilla compartida.	Procedural dungeon with a shared seed.	מבוך פרוצדורלי עם זרע משותף.
+Escena de proves inclosa en el joc.	Escena de pruebas incluida en el juego.	Test scene included in the game.	סצנת בדיקה שנכללת במשחק.
+Tots contra tots, 100 de vida, armes a terra i zona que es tanca.	Todos contra todos, 100 de vida, armas en el suelo y zona que se cierra.	Free for all, 100 health, weapons on the ground and a closing zone.	כולם נגד כולם, 100 חיים, נשקים על הרצפה ואזור שנסגר.
+Dos equips. Guanya qui destrueix el nexe rival.	Dos equipos. Gana quien destruye el nexo rival.	Two teams. The one that destroys the enemy nexus wins.	שתי קבוצות. מנצחת זו שמשמידה את הנקסוס של היריבה.
+Dos equips. Guanya qui captura 3 banderes.	Dos equipos. Gana quien captura 3 banderas.	Two teams. The one that captures 3 flags wins.	שתי קבוצות. מנצחת זו שלוכדת 3 דגלים.
+Duel de 2 jugadors al millor de 3 rondes. L'amfitrió tria les armes.	Duelo de 2 jugadores al mejor de 3 rondas. El anfitrión elige las armas.	2-player duel, best of 3 rounds. The host picks the weapons.	דו-קרב של 2 שחקנים, הטוב מ-3 סיבובים. המארח בוחר את הנשקים.
+El mapa seleccionat s'envia als companys en començar.	El mapa seleccionado se envía a los compañeros al empezar.	The selected map is sent to your teammates when the game starts.	המפה שנבחרה נשלחת לשחקנים האחרים בתחילת המשחק.
+Nom de la sala	Nombre de la sala	Room name	שם החדר
+MAPA DE PARTIDA	MAPA DE LA PARTIDA	GAME MAP	מפת המשחק
+JUGADORS MÀXIMS	JUGADORES MÁXIMOS	MAX PLAYERS	מקסימום שחקנים
+~de 2 a 	de 2 a 	from 2 to 	מ-2 עד 
+Surt a la llista de sales d'Internet.	Sale en la lista de salas de Internet.	Shown in the Internet room list.	מופיע ברשימת חדרי האינטרנט.
+Surt només a la llista de la teua xarxa local (wifi o cable). Per a tot el món, tria INTERNET.	Sale solo en la lista de tu red local (wifi o cable). Para todo el mundo, elige INTERNET.	Only shown in your local network list (wifi or cable). For everyone, pick INTERNET.	מופיע רק ברשימת הרשת המקומית שלכם (ווייפיי או כבל). לכולם, בחרו אינטרנט.
+No surt a la llista: només s'hi entra amb el codi.	No sale en la lista: solo se entra con el código.	Not listed: you can only join with the code.	לא מופיע ברשימה: נכנסים רק עם הקוד.
+Opcional · sense contrasenya	Opcional · sin contraseña	Optional · no password	אופציונלי · בלי סיסמה
+Per a tot el món. Tria com es connecta a MÈTODE.	Para todo el mundo. Elige cómo se conecta en MÉTODO.	For everyone. Choose how it connects in METHOD.	לכולם. בחרו איך מתחברים תחת שיטה.
+Només la teua wifi o cable (casa, classe). Més ràpid.	Solo tu wifi o cable (casa, clase). Más rápido.	Only your wifi or cable (home, class). Faster.	רק הווייפיי או הכבל שלכם (בית, כיתה). מהיר יותר.
+Primer configura el servidor de sales a la pestanya INTERNET.	Primero configura el servidor de salas en la pestaña INTERNET.	First set up the room server in the INTERNET tab.	קודם הגדירו את שרת החדרים בלשונית אינטרנט.
+Creant la sala...	Creando la sala...	Creating the room...	יוצר את החדר...
+NO S'HA POGUT CREAR	NO SE HA PODIDO CREAR	COULD NOT CREATE	לא ניתן היה ליצור
+D'ACORD	DE ACUERDO	OK	אישור
+Mapes creats	Mapas creados	Custom maps	מפות שנוצרו
+ELS TEUS MAPES	TUS MAPAS	YOUR MAPS	המפות שלכם
+Encara no tens cap mapa creat.\nFes-ne un al CREADOR (menú principal) i torna ací.	Aún no tienes ningún mapa creado.\nHaz uno en el CREADOR (menú principal) y vuelve aquí.	You have no custom maps yet.\nMake one in the CREATOR (main menu) and come back.	עדיין אין לכם מפות שנוצרו.\nצרו אחת ביוצר (בתפריט הראשי) וחזרו לכאן.
+~   (triat)	   (elegido)	   (chosen)	   (נבחר)
+No s'ha pogut triar eixe mapa.	No se ha podido elegir ese mapa.	Could not choose that map.	לא ניתן היה לבחור את המפה הזו.
+Unir-se a la partida	Unirse a la partida	Join the game	הצטרפות למשחק
+ACCEPTAR (F5)	ACEPTAR (F5)	ACCEPT (F5)	אישור (F5)
+REBUTJAR (F6)	RECHAZAR (F6)	DECLINE (F6)	דחייה (F6)
+~</b> vol unir-se a la partida\n<size=75%><color=#8AA4A8>Entrarà quan acabe la sala ·	</b> quiere unirse a la partida\n<size=75%><color=#8AA4A8>Entrará cuando acabe la sala ·	</b> wants to join the game\n<size=75%><color=#8AA4A8>They will enter when the room ends ·	</b> רוצה להצטרף למשחק\n<size=75%><color=#8AA4A8>ייכנס כשהחדר יסתיים ·
+~ més en espera	 más en espera	 more waiting	 נוספים ממתינים
+Mètode DIRECTE: estes sales no surten a cap llista. Entra amb IP pública:port a UNIR-SE AMB CODI, o canvia el mètode.	Método DIRECTO: estas salas no salen en ninguna lista. Entra con IP pública:puerto en UNIRSE CON CÓDIGO, o cambia el método.	DIRECT method: these rooms are not listed. Join with public IP:port in JOIN WITH CODE, or change the method.	שיטה ישירה: החדרים האלה לא מופיעים באף רשימה. היכנסו עם IP ציבורי:יציאה בהצטרפות בקוד, או החליפו שיטה.
+Mètode RELAY: no hi ha cap relay en marxa (ni trobat ni desat a SERVIDOR).	Método RELAY: no hay ningún relay en marcha (ni encontrado ni guardado en SERVIDOR).	RELAY method: no relay is running (neither found nor saved in SERVER).	שיטת ריליי: אין ריליי פעיל (לא נמצא ולא שמור בשרת).
+~\nTúnel: 	\nTúnel: 	\nTunnel: 	\nמנהרה: 
+Resposta inesperada del servidor.	Respuesta inesperada del servidor.	Unexpected server response.	תשובה בלתי צפויה מהשרת.
+~Relay · etapa directori: 	Relay · etapa directorio: 	Relay · directory stage: 	ריליי · שלב הספרייה: 
+~No es pot arribar a cap servei de connexió (	No se puede llegar a ningún servicio de conexión (	Cannot reach any connection service (	אי אפשר להגיע לאף שירות חיבור (
+~). Prova XARXA LOCAL (LAN) o unir-te per IP. Si falla la llista, comprova també ntfy.sh.	). Prueba RED LOCAL (LAN) o únete por IP. Si falla la lista, comprueba también ntfy.sh.	). Try LOCAL NETWORK (LAN) or join by IP. If the list fails, also check ntfy.sh.	). נסו רשת מקומית (LAN) או הצטרפו לפי IP. אם הרשימה נכשלת, בדקו גם את ntfy.sh.
+~Sala de 	Sala de 	Room of 	החדר של 
+Tria un mapa creat abans de crear la sala.	Elige un mapa creado antes de crear la sala.	Pick a custom map before creating the room.	בחרו מפה שנוצרה לפני יצירת החדר.
+~No s'ha pogut carregar el mapa creat: 	No se ha podido cargar el mapa creado: 	Could not load the custom map: 	לא ניתן היה לטעון את המפה שנוצרה: 
+~El mapa creat no és vàlid: 	El mapa creado no es válido: 	The custom map is not valid: 	המפה שנוצרה אינה תקינה: 
+~Este mapa no es pot enviar als companys: 	Este mapa no se puede enviar a los compañeros: 	This map cannot be sent to your teammates: 	אי אפשר לשלוח את המפה הזו לשחקנים האחרים: 
+relay fallit; provem el túnel	relay fallido; probamos el túnel	relay failed; trying the tunnel	הריליי נכשל; מנסים את המנהרה
+~Relay: 	Relay: 	Relay: 	ריליי: 
+Temps d'espera esgotat	Tiempo de espera agotado	Timed out	הזמן אזל
+~Túnel · etapa connexió: no es pot arribar a 	Túnel · etapa conexión: no se puede llegar a 	Tunnel · connection stage: cannot reach 	מנהרה · שלב החיבור: אי אפשר להגיע אל 
+~. Prova XARXA LOCAL (LAN), el mètode RELAY o unir-te per IP.	. Prueba RED LOCAL (LAN), el método RELAY o únete por IP.	. Try LOCAL NETWORK (LAN), the RELAY method or join by IP.	. נסו רשת מקומית (LAN), שיטת ריליי או הצטרפו לפי IP.
+~Relay · etapa connexió: 	Relay · etapa conexión: 	Relay · connection stage: 	ריליי · שלב החיבור: 
+~Relay · etapa publicació: 	Relay · etapa publicación: 	Relay · publishing stage: 	ריליי · שלב הפרסום: 
+sala registrada	sala registrada	room registered	החדר נרשם
+No s'ha pogut obrir cap port (7777-7787). Tens una altra sala oberta?	No se ha podido abrir ningún puerto (7777-7787). ¿Tienes otra sala abierta?	Could not open any port (7777-7787). Do you have another room open?	לא ניתן היה לפתוח אף יציאה (7777-7787). יש לכם חדר אחר פתוח?
+Buscant el router (UPnP)...	Buscando el router (UPnP)...	Looking for the router (UPnP)...	מחפש את הנתב (UPnP)...
+~Connexió directa no disponible: 	Conexión directa no disponible: 	Direct connection unavailable: 	חיבור ישיר לא זמין: 
+Connexió directa preparada	Conexión directa preparada	Direct connection ready	חיבור ישיר מוכן
+~INTERNET · túnel 	INTERNET · túnel 	INTERNET · tunnel 	אינטרנט · מנהרה 
+~, sense IP	, sin IP	, no IP	, בלי IP
+~INTERNET · relay 	INTERNET · relay 	INTERNET · relay 	אינטרנט · ריליי 
+INTERNET · directe (UPnP)	INTERNET · directo (UPnP)	INTERNET · direct (UPnP)	אינטרנט · ישיר (UPnP)
+~XARXA LOCAL · 	RED LOCAL · 	LOCAL NETWORK · 	רשת מקומית · 
+Publicant la sala a Internet...	Publicando la sala en Internet...	Publishing the room on the Internet...	מפרסם את החדר באינטרנט...
+~Sala oberta a Internet. Els teus amics la veuran a INTERNET · PÚBLIQUES o hi entraran amb el codi 	Sala abierta en Internet. Tus amigos la verán en INTERNET · PÚBLICAS o entrarán con el código 	Room open on the Internet. Your friends will see it in INTERNET · PUBLIC or join with the code 	החדר פתוח באינטרנט. החברים שלכם יראו אותו באינטרנט · ציבוריים או ייכנסו עם הקוד 
+~. Si UPnP funciona, primer provaran connexió directa; si no, usaran el túnel.	. Si UPnP funciona, primero probarán conexión directa; si no, usarán el túnel.	. If UPnP works, they will try a direct connection first; otherwise they will use the tunnel.	. אם UPnP עובד, קודם ינסו חיבור ישיר; אחרת ישתמשו במנהרה.
+Sala directa (sense intermediaris). Quan el router obri el port, passa als teus amics la IP pública i el port de la fila de baix; ho escriuen a UNIR-SE AMB CODI.	Sala directa (sin intermediarios). Cuando el router abra el puerto, pasa a tus amigos la IP pública y el puerto de la fila de abajo; lo escriben en UNIRSE CON CÓDIGO.	Direct room (no middlemen). When the router opens the port, give your friends the public IP and the port from the row below; they type it in JOIN WITH CODE.	חדר ישיר (בלי מתווכים). כשהנתב יפתח את היציאה, העבירו לחברים את ה-IP הציבורי ואת היציאה מהשורה שלמטה; הם מקלידים אותם בהצטרפות בקוד.
+~Has creat la sala. Comparteix el codi 	Has creado la sala. Comparte el código 	You created the room. Share the code 	יצרתם את החדר. שתפו את הקוד 
+~ amb els teus amics.	 con tus amigos.	 with your friends.	 עם החברים שלכם.
+Relay · etapa connexió	Relay · etapa conexión	Relay · connection stage	ריליי · שלב החיבור
+Relay · etapa entrada a la sala	Relay · etapa entrada a la sala	Relay · room entry stage	ריליי · שלב הכניסה לחדר
+relay connectat amb l’amfitrió	relay conectado con el anfitrión	relay connected to the host	הריליי מחובר למארח
+entrada rebutjada pel relay	entrada rechazada por el relay	entry rejected by the relay	הכניסה נדחתה על ידי הריליי
+~: no s'ha pogut connectar amb la sala (	: no se ha podido conectar con la sala (	: could not connect to the room (	: לא ניתן היה להתחבר לחדר (
+L'adreça no és vàlida. Exemple: 192.168.1.20:7777	La dirección no es válida. Ejemplo: 192.168.1.20:7777	The address is not valid. Example: 192.168.1.20:7777	הכתובת אינה תקינה. דוגמה: 192.168.1.20:7777
+Els codis de sala tenen 6 caràcters (p. ex. K7QX2M).	Los códigos de sala tienen 6 caracteres (p. ej. K7QX2M).	Room codes have 6 characters (e.g. K7QX2M).	קודי חדר כוללים 6 תווים (למשל K7QX2M).
+~No hi ha cap sala 	No hay ninguna sala 	There is no room 	אין חדר 
+~ a la teua xarxa. Amb el mètode DIRECTE, escriu la IP pública i el port de l'amfitrió (p. ex. 85.10.20.30:7777).	 en tu red. Con el método DIRECTO, escribe la IP pública y el puerto del anfitrión (p. ej. 85.10.20.30:7777).	 on your network. With the DIRECT method, type the host's public IP and port (e.g. 85.10.20.30:7777).	 ברשת שלכם. בשיטה הישירה, הקלידו את ה-IP הציבורי ואת היציאה של המארח (למשל 85.10.20.30:7777).
+~No hi ha cap sala amb el codi 	No hay ninguna sala con el código 	There is no room with the code 	אין חדר עם הקוד 
+~ ni a la teua xarxa ni a Internet. Comprova el codi (o que la sala continue oberta).	 ni en tu red ni en Internet. Comprueba el código (o que la sala siga abierta).	 neither on your network nor on the Internet. Check the code (or that the room is still open).	 לא ברשת שלכם ולא באינטרנט. בדקו את הקוד (או שהחדר עדיין פתוח).
+~INTERNET · sala pública (	INTERNET · sala pública (	INTERNET · public room (	אינטרנט · חדר ציבורי (
+L'amfitrió t'ha expulsat de la sala.	El anfitrión te ha expulsado de la sala.	The host kicked you out of the room.	המארח הוציא אתכם מהחדר.
+~ ha sigut expulsat.	 ha sido expulsado.	 was kicked out.	 הוצא מהחדר.
+La partida comença en 3 segons!	¡La partida empieza en 3 segundos!	The game starts in 3 seconds!	המשחק מתחיל בעוד 3 שניות!
+L'amfitrió ha tancat la sala.	El anfitrión ha cerrado la sala.	The host closed the room.	המארח סגר את החדר.
+S'ha perdut la connexió amb el servidor de sales. La sala continua per a la xarxa local.	Se ha perdido la conexión con el servidor de salas. La sala continúa para la red local.	Connection to the room server was lost. The room continues for the local network.	החיבור לשרת החדרים אבד. החדר ממשיך עבור הרשת המקומית.
+SENSE CONNEXIÓ	SIN CONEXIÓN	NO CONNECTION	אין חיבור
+~ ha perdut la connexió.	 ha perdido la conexión.	 lost connection.	 איבד את החיבור.
+Compte enrere cancel·lat: algú ja no està llest.	Cuenta atrás cancelada: alguien ya no está listo.	Countdown cancelled: someone is no longer ready.	הספירה לאחור בוטלה: מישהו כבר לא מוכן.
+Reconnectant amb Internet...	Reconectando con Internet...	Reconnecting to the Internet...	מתחבר מחדש לאינטרנט...
+A Internet: surt a la llista de sales públiques	En Internet: sale en la lista de salas públicas	On the Internet: listed in the public rooms	באינטרנט: מופיע ברשימת החדרים הציבוריים
+A Internet: privada, només amb el codi	En Internet: privada, solo con el código	On the Internet: private, code only	באינטרנט: פרטי, בקוד בלבד
+~Versió diferent: la sala és 	Versión diferente: la sala es 	Different version: the room is 	גרסה שונה: החדר הוא 
+~ i tu tens 	 y tú tienes 	 and you have 	 ואתם עם 
+~ (protocols 	 (protocolos 	 (protocols 	 (פרוטוקולים 
+La partida està a punt de començar. Torna a provar-ho d'ací uns segons.	La partida está a punto de empezar. Vuelve a probar dentro de unos segundos.	The game is about to start. Try again in a few seconds.	המשחק עומד להתחיל. נסו שוב בעוד כמה שניות.
+Hi ha una partida PvP en marxa. Espera que tornen al lobby.	Hay una partida PvP en marcha. Espera a que vuelvan al lobby.	A PvP game is in progress. Wait for them to return to the lobby.	משחק PvP מתנהל. המתינו שיחזרו ללובי.
+Esta sala és d'1 contra 1 i ja té els dos jugadors.	Esta sala es de 1 contra 1 y ya tiene los dos jugadores.	This is a 1 vs 1 room and it already has both players.	החדר הזה הוא 1 נגד 1 ויש בו כבר שני שחקנים.
+~La sala està plena (	La sala está llena (	The room is full (	החדר מלא (
+Aquesta sala té contrasenya.	Esta sala tiene contraseña.	This room has a password.	לחדר הזה יש סיסמה.
+Contrasenya incorrecta.	Contraseña incorrecta.	Wrong password.	סיסמה שגויה.
+~ ha entrat a la sala.	 ha entrado en la sala.	 entered the room.	 נכנס לחדר.
+~ ha eixit de la sala.	 ha salido de la sala.	 left the room.	 יצא מהחדר.
+S'ha perdut la connexió amb l'amfitrió.	Se ha perdido la conexión con el anfitrión.	Connection to the host was lost.	החיבור למארח אבד.
+L'amfitrió ha tancat la connexió.	El anfitrión ha cerrado la conexión.	The host closed the connection.	המארח סגר את החיבור.
+L'amfitrió no respon. S'ha tancat la connexió.	El anfitrión no responde. Se ha cerrado la conexión.	The host is not responding. The connection was closed.	המארח לא מגיב. החיבור נסגר.
+~No s'ha pogut rebre el mapa de l'amfitrió: 	No se ha podido recibir el mapa del anfitrión: 	Could not receive the map from the host: 	לא ניתן היה לקבל את המפה מהמארח: 
+~ vol unir-se a la partida.	 quiere unirse a la partida.	 wants to join the game.	 רוצה להצטרף למשחק.
+L'amfitrió no t'ha deixat entrar a la partida.	El anfitrión no te ha dejado entrar en la partida.	The host did not let you join the game.	המארח לא אפשר לכם להצטרף למשחק.
+La sala està plena.	La sala está llena.	The room is full.	החדר מלא.
+~ ha tornat a la partida.	 ha vuelto a la partida.	 came back to the game.	 חזר למשחק.
+~ s'ha unit a la partida.	 se ha unido a la partida.	 joined the game.	 הצטרף למשחק.
+La partida s'ha acabat. Torna a entrar al lobby.	La partida se ha acabado. Vuelve a entrar en el lobby.	The game is over. Go back into the lobby.	המשחק הסתיים. היכנסו שוב ללובי.
+L'amfitrió no ha contestat.	El anfitrión no ha contestado.	The host did not answer.	המארח לא ענה.
+La partida ja ha començat. Esperant que l'amfitrió t'autoritze...	La partida ya ha empezado. Esperando a que el anfitrión te autorice...	The game has already started. Waiting for the host to let you in...	המשחק כבר התחיל. ממתינים שהמארח יאשר אתכם...
+~Bot 	Bot 	Bot 	בוט 
+Només l'amfitrió pot triar el mapa, i abans de començar.	Solo el anfitrión puede elegir el mapa, y antes de empezar.	Only the host can pick the map, before the game starts.	רק המארח יכול לבחור את המפה, ולפני תחילת המשחק.
+TRIEU MAPA I EQUIPS	ELEGID MAPA Y EQUIPOS	PICK MAP AND TEAMS	בחרו מפה וקבוצות
+TRIEU EL MAPA	ELEGID EL MAPA	PICK THE MAP	בחרו את המפה
+Les armes i el loot a terra es trien dins de la partida, abans de la ronda 1.	Las armas y el loot en el suelo se eligen dentro de la partida, antes de la ronda 1.	Weapons and ground loot are chosen in the game, before round 1.	הנשקים והשלל על הרצפה נבחרים בתוך המשחק, לפני סיבוב 1.
+EQUIP BLAU	EQUIPO AZUL	BLUE TEAM	קבוצה כחולה
+EQUIP ROIG	EQUIPO ROJO	RED TEAM	קבוצה אדומה
+ESPERANT QUE TOTS ESTIGUEN LLESTOS	ESPERANDO A QUE TODOS ESTÉN LISTOS	WAITING FOR EVERYONE TO BE READY	ממתינים שכולם יהיו מוכנים
+L'amfitrió triarà el mapa i començarà la partida.	El anfitrión elegirá el mapa y empezará la partida.	The host will pick the map and start the game.	המארח יבחר את המפה ויתחיל את המשחק.
+Es triarà un mapa a l'atzar en començar.	Se elegirá un mapa al azar al empezar.	A random map will be picked when the game starts.	מפה אקראית תיבחר בתחילת המשחק.
+~  <color=#8AA4A8>bot</color>	  <color=#8AA4A8>bot</color>	  <color=#8AA4A8>bot</color>	  <color=#8AA4A8>בוט</color>
+~  <color=#8AA4A8>(tu)</color>	  <color=#8AA4A8>(tú)</color>	  <color=#8AA4A8>(you)</color>	  <color=#8AA4A8>(אתם)</color>
+~  <color=#EBB347>no llest</color>	  <color=#EBB347>no listo</color>	  <color=#EBB347>not ready</color>	  <color=#EBB347>לא מוכן</color>
+A ROIG >	A ROJO >	TO RED >	לאדום >
+< A BLAU	< A AZUL	< TO BLUE	< לכחול
++ AFEGIR BOT	+ AÑADIR BOT	+ ADD BOT	+ הוספת בוט
+A l'atzar	Al azar	Random	אקראי
+PREPARACIÓ · 1 CONTRA 1	PREPARACIÓN · 1 CONTRA 1	PREPARATION · 1 VS 1	הכנה · 1 נגד 1
+Tria les armes de la partida i el loot. Quan estigues llest, comença.	Elige las armas de la partida y el loot. Cuando estés listo, empieza.	Pick the game's weapons and the loot. When you are ready, start.	בחרו את נשקי המשחק ואת השלל. כשתהיו מוכנים, התחילו.
+L'amfitrió tria les armes. Toca una arma per suggerir-la (★).	El anfitrión elige las armas. Toca un arma para sugerirla (★).	The host picks the weapons. Tap a weapon to suggest it (★).	המארח בוחר את הנשקים. הקישו על נשק כדי להציע אותו (★).
+Esperant que l'amfitrió comence…	Esperando a que el anfitrión empiece…	Waiting for the host to start…	ממתינים שהמארח יתחיל…
+~ARMES: 	ARMAS: 	WEAPONS: 	נשקים: 
+~LOOT A TERRA: 	LOOT EN EL SUELO: 	GROUND LOOT: 	שלל על הרצפה: 
+~  (ho tria l'amfitrió)	  (lo elige el anfitrión)	  (chosen by the host)	  (נבחר על ידי המארח)
+PVP ACTIVAT	PVP ACTIVADO	PVP ON	PVP פעיל
+VIDA 100	VIDA 100	HEALTH 100	חיים 100
+~VIDA 	VIDA 	HEALTH 	חיים 
+PVP ACTIVAT: els jugadors es fan mal entre ells	PVP ACTIVADO: los jugadores se hacen daño entre ellos	PVP ON: players hurt each other	PVP פעיל: השחקנים פוגעים זה בזה
+PVP DESACTIVAT	PVP DESACTIVADO	PVP OFF	PVP כבוי
+~ monedes al teu total</size>	 monedas a tu total</size>	 coins added to your total</size>	 מטבעות נוספו לסך שלכם</size>
+~Ronda 	Ronda 	Round 	סיבוב 
+~: punt per a l'equip 	: punto para el equipo 	: point for team 	: נקודה לקבוצה 
+~: empat, es repetix.	: empate, se repite.	: draw, it is replayed.	: תיקו, חוזרים על הסיבוב.
+~Armes de la partida: 	Armas de la partida: 	Game weapons: 	נשקי המשחק: 
+~ · sense loot a terra	 · sin loot en el suelo	 · no ground loot	 · בלי שלל על הרצפה
++30 % de mal	+30 % de daño	+30% damage	‎+30% נזק
+RUGIT! +30 %	¡RUGIDO! +30 %	ROAR! +30%	שאגה! ‎+30%
+COLP PARAT!	¡GOLPE PARADO!	HIT BLOCKED!	המכה נחסמה!
+ESPINES -5	ESPINAS -5	THORNS -5	קוצים ‎-5
+~ s'ha salvat amb la Ploma de fènix!	 se ha salvado con la Pluma de fénix!	 was saved by the Phoenix feather!	 ניצל בעזרת נוצת עוף החול!
++30 DE VIDA	+30 DE VIDA	+30 HEALTH	‎+30 חיים
+~ ha eliminat 	 ha eliminado a 	 eliminated 	 חיסל את 
+~ s'ha quedat fora de la zona	 se ha quedado fuera de la zona	 stayed outside the zone	 נשאר מחוץ לאזור
+~<size=62%>AMULET NOU: 	<size=62%>AMULETO NUEVO: 	<size=62%>NEW AMULET: 	<size=62%>קמע חדש: 
+~Zona: 	Zona: 	Zone: 	אזור: 
+La zona es tanca	La zona se cierra	The zone is closing	האזור נסגר
+Zona final	Zona final	Final zone	אזור סופי
+~<size=62%>LA ZONA ES TANCA!</size>\n<size=40%>Cap al centre · fora fa 	<size=62%>¡LA ZONA SE CIERRA!</size>\n<size=40%>Hacia el centro · fuera hace 	<size=62%>THE ZONE IS CLOSING!</size>\n<size=40%>Head to the centre · outside deals 	<size=62%>האזור נסגר!</size>\n<size=40%>לכיוון המרכז · בחוץ גורם 
+~ de mal per segon</size>	 de daño por segundo</size>	 damage per second</size>	 נזק לשנייה</size>
+<size=60%>La zona es tanca en 5 s</size>\n<size=40%>Vés cap al centre del mapa</size>	<size=60%>La zona se cierra en 5 s</size>\n<size=40%>Ve hacia el centro del mapa</size>	<size=60%>The zone closes in 5 s</size>\n<size=40%>Head to the centre of the map</size>	<size=60%>האזור נסגר בעוד 5 שניות</size>\n<size=40%>רוצו למרכז המפה</size>
+~ ha capturat la bandera!	 ha capturado la bandera!	 captured the flag!	 לכד את הדגל!
+~ · ESCUT 	 · ESCUDO 	 · SHIELD 	 · מגן 
+NEXE BLAU	NEXO AZUL	BLUE NEXUS	נקסוס כחול
+NEXE ROIG	NEXO ROJO	RED NEXUS	נקסוס אדום
+Nexe blau	Nexo azul	Blue nexus	נקסוס כחול
+Nexe roig	Nexo rojo	Red nexus	נקסוס אדום
+~ · <color=#59A6FF>EQUIP BLAU</color>	 · <color=#59A6FF>EQUIPO AZUL</color>	 · <color=#59A6FF>BLUE TEAM</color>	 · <color=#59A6FF>קבוצה כחולה</color>
+~ · <color=#FF6159>EQUIP ROIG</color>	 · <color=#FF6159>EQUIPO ROJO</color>	 · <color=#FF6159>RED TEAM</color>	 · <color=#FF6159>קבוצה אדומה</color>
+~ · PRÀCTICA	 · PRÁCTICA	 · PRACTICE	 · אימון
+~RONDA 	RONDA 	ROUND 	סיבוב 
+~   (a 	   (a 	   (to 	   (עד 
+~  <color=#FFD35A>PORTES LA BANDERA!</color>	  <color=#FFD35A>LLEVAS LA BANDERA!</color>	  <color=#FFD35A>YOU CARRY THE FLAG!</color>	  <color=#FFD35A>אתם נושאים את הדגל!</color>
+~NEXE 	NEXO 	NEXUS 	נקסוס 
+~BLAU  	AZUL  	BLUE  	כחול  
+~ROIG  	ROJO  	RED  	אדום  
+~ · ESCUT	 · ESCUDO	 · SHIELD	 · מגן
+~<size=60%>Reapareixes en 	<size=60%>Reapareces en 	<size=60%>Respawning in 	<size=60%>חוזרים בעוד 
+HAS GUANYAT!	¡HAS GANADO!	YOU WON!	ניצחתם!
+EMPAT	EMPATE	DRAW	תיקו
+~Guanya 	Gana 	Winner: 	מנצח: 
+~GUANYA 	GANA 	WINNER: 	מנצח: 
+<color=#59A6FF>GUANYA L'EQUIP BLAU</color>	<color=#59A6FF>GANA EL EQUIPO AZUL</color>	<color=#59A6FF>BLUE TEAM WINS</color>	<color=#59A6FF>הקבוצה הכחולה מנצחת</color>
+<color=#FF6159>GUANYA L'EQUIP ROIG</color>	<color=#FF6159>GANA EL EQUIPO ROJO</color>	<color=#FF6159>RED TEAM WINS</color>	<color=#FF6159>הקבוצה האדומה מנצחת</color>

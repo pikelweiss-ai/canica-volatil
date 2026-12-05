@@ -1,0 +1,136 @@
+# 08 · Restes trobades en recórrer les pantalles (-canicaLocLog): mètodes de xarxa, amulets, capçaleres i patrons genèrics
+# ---- Mètodes de connexió
+TÚNEL (BORE) ## TÚNEL (BORE) ## TUNNEL (BORE) ## מנהרה (BORE)
+RELAY ## RELAY ## RELAY ## ריליי
+DIRECTE ## DIRECTO ## DIRECT ## ישיר
+AUTOMÀTIC ## AUTOMÁTICO ## AUTOMATIC ## אוטומטי
+Túnel bore.pub + llista ntfy.sh. Funciona a casa; a Batoi està bloquejat. ## Túnel bore.pub + lista ntfy.sh. Funciona en casa; en Batoi está bloqueado. ## bore.pub tunnel + ntfy.sh list. Works at home; blocked at Batoi. ## מנהרת bore.pub + רשימת ntfy.sh. עובד בבית; ב-Batoi חסום.
+Només el relay (WSS pel 443). ## Solo el relay (WSS por el 443). ## Relay only (WSS over 443). ## רק הריליי (WSS בפורט 443).
+Cap relay en marxa ara mateix (ni trobat ni desat a SERVIDOR). ## Ningún relay en marcha ahora mismo (ni encontrado ni guardado en SERVIDOR). ## No relay is running right now (neither found nor saved in SERVER). ## אין ריליי פעיל כרגע (לא נמצא ולא שמור בשרת).
+Sense intermediaris: UPnP obri el port. Comparteix IP:port; no surt a llista. ## Sin intermediarios: UPnP abre el puerto. Comparte IP:puerto; no sale en la lista. ## No middlemen: UPnP opens the port. Share IP:port; it is not listed. ## בלי מתווכים: UPnP פותח את היציאה. שתפו IP:יציאה; הוא לא מופיע ברשימה.
+Relay trobat: es prova primer; si falla, el túnel Bore. ## Relay encontrado: se prueba primero; si falla, el túnel Bore. ## Relay found: it is tried first; if it fails, the Bore tunnel. ## נמצא ריליי: מנסים אותו קודם; אם הוא נכשל, מנהרת Bore.
+Busca un relay en marxa; si no, túnel Bore (+ directe amb UPnP). ## Busca un relay en marcha; si no, túnel Bore (+ directo con UPnP). ## Looks for a running relay; otherwise the Bore tunnel (+ direct with UPnP). ## מחפש ריליי פעיל; אחרת מנהרת Bore (+ ישיר עם UPnP).
+# ---- Amulets que faltaven
+Ferradura ## Herradura ## Horseshoe ## פרסה
+Imant ## Imán ## Magnet ## מגנט
+# ---- Capçaleres de les novetats i pantalles
+ARREGLOS ## ARREGLOS ## FIXES ## תיקונים
+COSMÈTICS ## COSMÉTICOS ## COSMETICS ## קוסמטיקה
+ALTRES ## OTROS ## OTHER ## אחרים
+BOTIGA ## TIENDA ## SHOP ## חנות
+MENÚ ## MENÚ ## MENU ## תפריט
+MASMORRES ## MAZMORRAS ## DUNGEONS ## מבוכים
+COMBAT ## COMBATE ## COMBAT ## קרב
+ESTÈTICA ## ESTÉTICA ## LOOKS ## מראה
+COOLDOWN ## COOLDOWN ## COOLDOWN ## קולדאון
+MÉS ## MÁS ## MORE ## עוד
+Online ## Online ## Online ## מקוון
+SELECCIÓ ## SELECCIÓN ## SELECTION ## בחירה
+HISTORIAL ## HISTORIAL ## HISTORY ## היסטוריה
+Original ## Original ## Original ## מקורי
+parets ## paredes ## walls ## קירות
+terres ## suelos ## floors ## רצפות
+TOTES LES FAMÍLIES   ▼ ## TODAS LAS FAMILIAS   ▼ ## ALL FAMILIES   ▼ ## כל המשפחות   ▼
+BANY ## BAÑO ## BATHROOM ## אמבטיה
+CUINA ## COCINA ## KITCHEN ## מטבח
+ESCOLA ## ESCUELA ## SCHOOL ## בית ספר
+HOSPITAL ## HOSPITAL ## HOSPITAL ## בית חולים
+LABORATORI ## LABORATORIO ## LABORATORY ## מעבדה
+METALL ## METAL ## METAL ## מתכת
+MODERNS ## MODERNOS ## MODERN ## מודרני
+NATURA ## NATURALEZA ## NATURE ## טבע
+OBJECTES ## OBJETOS ## OBJECTS ## עצמים
+OFICINA ## OFICINA ## OFFICE ## משרד
+PARETS ## PAREDES ## WALLS ## קירות
+PORT ## PUERTO ## HARBOUR ## נמל
+TERRES ## SUELOS ## FLOORS ## רצפות
+TRONCS ## TRONCOS ## TRUNKS ## גזעים
+VEGETACIÓ ## VEGETACIÓN ## VEGETATION ## צמחייה
+# ---- Patrons genèrics
+{0}  ·  {1}  ·  {2} ## {0}  ·  {1}  ·  {2} ## {0}  ·  {1}  ·  {2} ## {0}  ·  {1}  ·  {2}
+{0}  ·  {1} ## {0}  ·  {1} ## {0}  ·  {1} ## {0}  ·  {1}
+{0}   ▼ ## {0}   ▼ ## {0}   ▼ ## {0}   ▼
+Col·lecció   {0} ## Colección   {0} ## Collection   {0} ## אוסף   {0}
+Tenda   {0} ## Tienda   {0} ## Shop   {0} ## חנות   {0}
+Enemic: {0} ## Enemigo: {0} ## Enemy: {0} ## אויב: {0}
+Cofre: {0} ## Cofre: {0} ## Chest: {0} ## תיבה: {0}
+CAPA: {0} ## CAPA: {0} ## LAYER: {0} ## שכבה: {0}
+CAPA: {0}  ·  ESBORRANT (E) ## CAPA: {0}  ·  BORRANDO (E) ## LAYER: {0}  ·  ERASING (E) ## שכבה: {0}  ·  מוחקים (E)
+Clic dret · usar cura seleccionada ## Clic derecho · usar la cura seleccionada ## Right click · use the selected heal ## לחיצה ימנית · שימוש בריפוי שנבחר
+Mètode {0}: {1} ## Método {0}: {1} ## Method {0}: {1} ## שיטה {0}: {1}
+MÈTODE: {0}  > ## MÉTODO: {0}  > ## METHOD: {0}  > ## שיטה: {0}  >
+Vida {0} · Velocitat {1} ## Vida {0} · Velocidad {1} ## Health {0} · Speed {1} ## חיים {0} · מהירות {1}
+Dany {0} · {1} trets/s · abast {2} ## Daño {0} · {1} disparos/s · alcance {2} ## Damage {0} · {1} shots/s · range {2} ## נזק {0} · {1} יריות/שנ' · טווח {2}
+# ---- Trobats en les partides PvP i el lobby
+NO ## NO ## NO ## לא
+blau ## azul ## blue ## כחולה
+roig ## rojo ## red ## אדומה
+EQUIP BLAU  ({0}) ## EQUIPO AZUL  ({0}) ## BLUE TEAM  ({0}) ## קבוצה כחולה  ({0})
+EQUIP ROIG  ({0}) ## EQUIPO ROJO  ({0}) ## RED TEAM  ({0}) ## קבוצה אדומה  ({0})
+Ronda {0}: punt per a l'equip {1} ({2}—{3}) ## Ronda {0}: punto para el equipo {1} ({2}—{3}) ## Round {0}: point for the {1} team ({2}—{3}) ## סיבוב {0}: נקודה לקבוצה {1} ({2}—{3})
+Ronda {0}: empat, es repetix. ## Ronda {0}: empate, se repite. ## Round {0}: draw, it is replayed. ## סיבוב {0}: תיקו, חוזרים על הסיבוב.
+{0} ha eliminat {1} ## {0} ha eliminado a {1} ## {0} eliminated {1} ## {0} חיסל את {1}
+{0} s'ha quedat fora de la zona ## {0} se ha quedado fuera de la zona ## {0} stayed outside the zone ## {0} נשאר מחוץ לאזור
+{0} ha capturat la bandera! ## {0} ha capturado la bandera! ## {0} captured the flag! ## {0} לכד את הדגל!
+{0} s'ha salvat amb la Ploma de fènix! ## {0} se ha salvado con la Pluma de fénix! ## {0} was saved by the Phoenix feather! ## {0} ניצל בעזרת נוצת עוף החול!
+{0} ha entrat a la sala. ## {0} ha entrado en la sala. ## {0} entered the room. ## {0} נכנס לחדר.
+{0} ha eixit de la sala. ## {0} ha salido de la sala. ## {0} left the room. ## {0} יצא מהחדר.
+{0} ha sigut expulsat. ## {0} ha sido expulsado. ## {0} was kicked out. ## {0} הוצא מהחדר.
+{0} ha perdut la connexió. ## {0} ha perdido la conexión. ## {0} lost connection. ## {0} איבד את החיבור.
+{0} ha tornat a la partida. ## {0} ha vuelto a la partida. ## {0} came back to the game. ## {0} חזר למשחק.
+{0} s'ha unit a la partida. ## {0} se ha unido a la partida. ## {0} joined the game. ## {0} הצטרף למשחק.
+{0} vol unir-se a la partida. ## {0} quiere unirse a la partida. ## {0} wants to join the game. ## {0} רוצה להצטרף למשחק.
+ARMES: {0} ## ARMAS: {0} ## WEAPONS: {0} ## נשקים: {0}
+LOOT A TERRA: {0} ## LOOT EN EL SUELO: {0} ## GROUND LOOT: {0} ## שלל על הרצפה: {0}
+JUGADORS  ({0}) ## JUGADORES  ({0}) ## PLAYERS  ({0}) ## שחקנים  ({0})
+JUGADORS  <color=#8AA4A8>{0} / {1}</color> ## JUGADORES  <color=#8AA4A8>{0} / {1}</color> ## PLAYERS  <color=#8AA4A8>{0} / {1}</color> ## שחקנים  <color=#8AA4A8>{0} / {1}</color>
+SALA {0} ## SALA {0} ## ROOM {0} ## חדר {0}
+{0} · lluny ## {0} · lejos ## {0} · far away ## {0} · רחוק
+{0} (tu) ## {0} (tú) ## {0} (you) ## {0} (אתם)
+{0} (tu) · {1} ## {0} (tú) · {1} ## {0} (you) · {1} ## {0} (אתם) · {1}
+Comuna ## Común ## Common ## נפוצה
+Rara ## Rara ## Rare ## נדירה
+Èpica ## Épica ## Epic ## אפית
+Llegendària ## Legendaria ## Legendary ## אגדית
+LLEST ## LISTO ## READY ## מוכן
+esperant... ## esperando... ## waiting... ## ממתין...
+Tornaràs quan netegen la sala o al pis següent ## Volverás cuando limpien la sala o en el piso siguiente ## You will be back when the room is cleared or on the next floor ## תחזרו כשינקו את החדר או בקומה הבאה
+Esperant els companys... ## Esperando a los compañeros... ## Waiting for your teammates... ## ממתינים לחברים...
+{0} · A / D o clic per canviar de company ## {0} · A / D o clic para cambiar de compañero ## {0} · A / D or click to change teammate ## {0} · A / D או לחיצה להחלפת חבר
+<b>{0}</b> · {1} ## <b>{0}</b> · {1} ## <b>{0}</b> · {1} ## <b>{0}</b> · {1}
+# ---- Noms interns d'armes (noms dels fitxers) i modes en majúscules
+AK47 ## AK-47 ## AK-47 ## AK-47
+ArcLlum ## Arco de luz ## Light Bow ## קשת אור
+BaculTorreta ## Bastón de torreta ## Turret Staff ## מטה צריח
+BallestaCristall ## Ballesta de cristal ## Crystal Crossbow ## קשת מכנית מקריסטל
+DiscCometa ## Rebotador ## Rebounder ## קופצן
+EspasaVidre ## Espada de cristal ## Glass Sword ## חרב זכוכית
+Ganxo ## Gancho de abordaje ## Boarding Hook ## וו עלייה לספינה
+Laser ## Láser ## Laser ## לייזר
+Llancaflames ## Lanzallamas ## Flamethrower ## להביור
+Llancagranades ## Lanzagranadas ## Grenade Launcher ## משגר רימונים
+Llancamines ## Lanzaminas ## Mine Launcher ## משגר מוקשים
+LlancaTempesta ## Lanza de tormenta ## Storm Spear ## רומח סערה
+MartellOrbital ## Martillo orbital ## Orbital Hammer ## פטיש אורביטלי
+ProjectorPolsos ## Proyector de pulsos ## Pulse Projector ## מקרן פולסים
+SabreCorall ## Sable de coral ## Coral Saber ## סיף אלמוג
+Shuriken ## Shuriken ## Shuriken ## שוריקן
+Vareta ## Varita mágica ## Magic Wand ## שרביט קסמים
+VaretaCurativa ## Varita curativa ## Healing Wand ## שרביט ריפוי
+VaretaEspores ## Varita de esporas ## Spore Wand ## שרביט נבגים
+PocioVida ## Poción de vida ## Health potion ## שיקוי חיים
+BatutVerd ## Batido verde ## Green shake ## שייק ירוק
+DESTRUIR EL NEXE ## DESTRUIR EL NEXO ## DESTROY THE NEXUS ## השמדת הנקסוס
+ATRAPA LA BANDERA ## CAPTURA LA BANDERA ## CAPTURE THE FLAG ## לכוד את הדגל
+MASMORRA PROCEDURAL ## MAZMORRA PROCEDURAL ## PROCEDURAL DUNGEON ## מבוך פרוצדורלי
+Armes de la partida: {0} ## Armas de la partida: {0} ## Game weapons: {0} ## נשקי המשחק: {0}
+Armes de la partida: {0} · sense loot a terra ## Armas de la partida: {0} · sin loot en el suelo ## Game weapons: {0} · no ground loot ## נשקי המשחק: {0} · בלי שלל על הרצפה
+NEXE BLAU  {0} ## NEXO AZUL  {0} ## BLUE NEXUS  {0} ## נקסוס כחול  {0}
+NEXE ROIG  {0} ## NEXO ROJO  {0} ## RED NEXUS  {0} ## נקסוס אדום  {0}
+NEXE BLAU  {0} · ESCUT ## NEXO AZUL  {0} · ESCUDO ## BLUE NEXUS  {0} · SHIELD ## נקסוס כחול  {0} · מגן
+NEXE ROIG  {0} · ESCUT ## NEXO ROJO  {0} · ESCUDO ## RED NEXUS  {0} · SHIELD ## נקסוס אדום  {0} · מגן
+{0} · ESCUT {1} s ## {0} · ESCUDO {1} s ## {0} · SHIELD {1} s ## {0} · מגן {1} שנ'
+{0} · {1} ## {0} · {1} ## {0} · {1} ## {0} · {1}
+~␣vol␣unir-se␣a␣la␣partida ## ~␣quiere␣unirse␣a␣la␣partida ## ~␣wants␣to␣join␣the␣game ## ~␣רוצה␣להצטרף␣למשחק
+Entrarà quan acabe la sala · {0} ## Entrará cuando acabe la sala · {0} ## They will enter when the room ends · {0} ## ייכנס כשהחדר יסתיים · {0}
+{0} s · {1} més en espera ## {0} s · {1} más en espera ## {0} s · {1} more waiting ## {0} שנ' · {1} נוספים ממתינים

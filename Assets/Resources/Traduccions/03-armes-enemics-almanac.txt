@@ -1,0 +1,408 @@
+ALMANAC	ALMANAQUE	ALMANAC	אלמנך
+TANCAR	CERRAR	CLOSE	סגירה
+ARMES	ARMAS	WEAPONS	נשקים
+ENEMICS	ENEMIGOS	ENEMIES	אויבים
+BOSSES	JEFES	BOSSES	בוסים
+AMULETS	AMULETOS	AMULETS	קמעות
+BLOCS	BLOQUES	BLOCKS	בלוקים
+Busca pel nom	Busca por nombre	Search by name	חיפוש לפי שם
+Família	Familia	Family	משפחה
+Tema	Tema	Theme	נושא
+Tots	Todos	All	הכול
+Qualitat	Calidad	Quality	איכות
+PERSONALITZAR	PERSONALIZAR	CUSTOMIZE	התאמה אישית
+Personalitzar	Personalizar	Customize	התאמה אישית
+TIRAR	TIRAR	DROP	השלכה
+TRIAR	ELEGIR	CHOOSE	בחירה
+SUBSTITUIR	SUSTITUIR	REPLACE	החלפה
+BARRETS	SOMBREROS	HATS	כובעים
+CANIQUES	CANICAS	MARBLES	גולות
+ESTELES	ESTELAS	TRAILS	שובלים
+ONLINE	ONLINE	ONLINE	מקוון
+MASMORRA	MAZMORRA	DUNGEON	מבוך
+Verd	Verde	Green	ירוק
+Verda	Verde	Green	ירוקה
+Comú	Común	Common	נפוץ
+Rar	Raro	Rare	נדיר
+Èpic	Épico	Epic	אפי
+Llegendari	Legendario	Legendary	אגדי
+Especial	Especial	Special	מיוחד
+ESPECIAL	ESPECIAL	SPECIAL	מיוחד
+RAR	RARO	RARE	נדיר
+ÈPIC	ÉPICO	EPIC	אפי
+LLEGENDARI	LEGENDARIO	LEGENDARY	אגדי
+Poc comuna	Poco común	Uncommon	לא נפוץ
+TOTS	TODOS	ALL	הכול
+Cofre	Cofre	Chest	תיבה
+COFRE	COFRE	CHEST	תיבה
+COFRES	COFRES	CHESTS	תיבות
+MENJAR	COMIDA	FOOD	אוכל
+Restablir	Restablecer	Reset	איפוס
+Fet	Hecho	Done	סיום
+EQUIPAT	EQUIPADO	EQUIPPED	מצויד
+UTILITZAR	USAR	USE	שימוש
+SORPREN-ME!	¡SORPRÉNDEME!	SURPRISE ME!	הפתיעו אותי!
+TENDA	TIENDA	SHOP	חנות
+Tenda	Tienda	Shop	חנות
+ARMARI	ARMARIO	WARDROBE	ארון
+EXCLUSIVA	EXCLUSIVA	EXCLUSIVE	בלעדי
+Exclusiva	Exclusiva	Exclusive	בלעדי
+GUARDAR	GUARDAR	SAVE	שמירה
+OBRIR	ABRIR	OPEN	פתיחה
+EXPORTAR	EXPORTAR	EXPORT	ייצוא
+IMPORTAR	IMPORTAR	IMPORT	ייבוא
+AJUDA	AYUDA	HELP	עזרה
+PINTAR	PINTAR	PAINT	ציור
+ESBORRAR	BORRAR	ERASE	מחיקה
+OMPLIR	RELLENAR	FILL	מילוי
+RECTANGLE	RECTÁNGULO	RECTANGLE	מלבן
+LÍNIA	LÍNEA	LINE	קו
+COMPTAGOTES	CUENTAGOTAS	EYEDROPPER	טפטפת
+CAPA	CAPA	LAYER	שכבה
+JUGADOR	JUGADOR	PLAYER	שחקן
+ENEMIC	ENEMIGO	ENEMY	אויב
+FINAL	FINAL	GOAL	סיום
+MERCADER	MERCADER	MERCHANT	סוחר
+COPIAR	COPIAR	COPY	העתקה
+PARET	PARED	WALL	קיר
+TERRA	SUELO	FLOOR	רצפה
+OBJECTE	OBJETO	OBJECT	עצם
+MANTINDRE	MANTENER	KEEP	להשאיר
+CONFIRMAR	CONFIRMAR	CONFIRM	אישור
+FAMÍLIA	FAMILIA	FAMILY	משפחה
+FAVORITS	FAVORITOS	FAVOURITES	מועדפים
+RECENTS	RECIENTES	RECENT	אחרונים
+KITS	KITS	KITS	ערכות
+An.	An.	W	רוחב
+Alt.	Alt.	H	גובה
+APUNTAR	APUNTAR	AIM	כיוון
+MOURE	MOVER	MOVE	תנועה
+Amunt	Arriba	Up	למעלה
+Avall	Abajo	Down	למטה
+Esquerra	Izquierda	Left	שמאל
+Dreta	Derecha	Right	ימין
+Atacar	Atacar	Attack	תקיפה
+Apuntat	Apuntar	Aim	כיוון
+Pausa	Pausa	Pause	השהיה
+Mapa	Mapa	Map	מפה
+Puny	Puño	Fist	אגרוף
+Enverinat!	¡Envenenado!	Poisoned!	מורעל!
+VELOCITAT!	¡VELOCIDAD!	SPEED!	מהירות!
+Carregant...	Cargando...	Loading...	טוען...
+Sobreescalfada	Sobrecalentada	Overheated	התחממות יתר
+Botiga	Tienda	Shop	חנות
+Màquina	Máquina	Machine	מכונה
+VENDRE	VENDER	SELL	מכירה
+COMPRAR	COMPRAR	BUY	קנייה
+OFERTA	OFERTA	OFFER	הצעה
+BOSS	JEFE	BOSS	בוס
+Pis	Piso	Floor	קומה
+RESUM	RESUMEN	SUMMARY	סיכום
+Temps	Tiempo	Time	זמן
+Ara	Ahora	Now	עכשיו
+Millor	Mejor	Best	הטוב ביותר
+EMBOSCADA!	¡EMBOSCADA!	AMBUSH!	מארב!
+CODI	CÓDIGO	CODE	קוד
+ROYALE	ROYALE	ROYALE	רויאל
+NEXE	NEXO	NEXUS	נקסוס
+BANDERA	BANDERA	FLAG	דגל
+JA!	¡YA!	GO!	קדימה!
+ATURAR	DETENER	STOP	עצירה
+COMENÇANT...	EMPEZANDO...	STARTING...	מתחיל...
+ENVIA	ENVÍA	SEND	שליחה
+ACTUALITZA	ACTUALIZA	REFRESH	רענון
+AMFITRIÓ	ANFITRIÓN	HOST	מארח
+MODE	MODO	MODE	מצב
+JUGADORS	JUGADORES	PLAYERS	שחקנים
+ESTAT	ESTADO	STATUS	מצב
+PING	PING	PING	פינג
+DESA	GUARDA	SAVE	שמירה
+ENTRAR	ENTRAR	ENTER	כניסה
+Contrasenya	Contraseña	Password	סיסמה
+VISIBILITAT	VISIBILIDAD	VISIBILITY	נראות
+PÚBLICA	PÚBLICA	PUBLIC	ציבורי
+PRIVADA	PRIVADA	PRIVATE	פרטי
+CONTRASENYA	CONTRASEÑA	PASSWORD	סיסמה
+XARXA	RED	NETWORK	רשת
+MÈTODE	MÉTODO	METHOD	שיטה
+COMENÇAR	EMPEZAR	START	התחלה
+PARAT	PARADO	STOPPED	עצור
+PREPARACIÓ	PREPARACIÓN	PREPARATION	הכנה
+~Dany 	Daño 	Damage 	נזק 
+~ trets/s · abast 	 disparos/s · alcance 	 shots/s · range 	 יריות/שנ' · טווח 
+Arma cos a cos.	Arma cuerpo a cuerpo.	Melee weapon.	נשק קרב צמוד.
+Arma especial.	Arma especial.	Special weapon.	נשק מיוחד.
+Arma de distància.	Arma a distancia.	Ranged weapon.	נשק טווח.
+~ Travessa enemics.	 Atraviesa enemigos.	 Pierces enemies.	 חודר דרך אויבים.
+~ Explota en impactar.	 Explota al impactar.	 Explodes on impact.	 מתפוצץ בפגיעה.
+~ Gasta combustible (	 Gasta combustible (	 Uses fuel (	 צורך דלק (
+~ trets).	 disparos).	 shots).	 יריות).
+~Vida 	Vida 	Health 	חיים 
+~ · Velocitat 	 · Velocidad 	 · Speed 	 · מהירות 
+Boss de la masmorra. Canvia d'atacs a mitja vida.	Jefe de la mazmorra. Cambia de ataques a mitad de vida.	Dungeon boss. Changes attacks at half health.	בוס המבוך. משנה התקפות בחצי חיים.
+Enemic de la masmorra.	Enemigo de la mazmorra.	Dungeon enemy.	אויב במבוך.
+Es pot travessar	Se puede atravesar	Can be walked through	אפשר לעבור דרכו
+Sòlid	Sólido	Solid	מוצק
+Para les bales	Detiene las balas	Stops bullets	עוצר קליעים
+Deixa passar les bales	Deja pasar las balas	Lets bullets through	מעביר קליעים
+Es pot trencar	Se puede romper	Can be broken	אפשר לשבור
+Indestructible	Indestructible	Indestructible	בלתי ניתן להשמדה
+~ de mal per segon	 de daño por segundo	 damage per second	 נזק לשנייה
+T'hi pots amagar	Te puedes esconder ahí	You can hide in it	אפשר להסתתר בו
+Fa llum	Emite luz	Gives off light	פולט אור
+Peça d'un objecte de diversos blocs	Pieza de un objeto de varios bloques	Part of a multi-block object	חלק מעצם בן כמה בלוקים
+~Hitbox 	Hitbox 	Hitbox 	היטבוקס 
+~ · Total 	 · Total 	 · Total 	 · סך הכול 
+Cap resultat.	Ningún resultado.	No results.	אין תוצאות.
+L'has vist, però encara no l'has derrotat.	Lo has visto, pero aún no lo has derrotado.	You have seen it, but you have not defeated it yet.	ראיתם אותו, אבל עוד לא הבסתם אותו.
+Recull esta arma per a descobrir-la.	Recoge esta arma para descubrirla.	Pick up this weapon to discover it.	אספו את הנשק הזה כדי לגלות אותו.
+Troba'l a la masmorra.	Encuéntralo en la mazmorra.	Find it in the dungeon.	מצאו אותו במבוך.
+Descobrix este bloc a la masmorra.	Descubre este bloque en la mazmorra.	Discover this block in the dungeon.	גלו את הבלוק הזה במבוך.
+Aconseguix l'amulet durant una partida de masmorra.	Consigue el amuleto durante una partida de mazmorra.	Get the amulet during a dungeon game.	השיגו את הקמע במהלך משחק במבוך.
+Derrota'l per a desbloquejar-lo.	Derrótalo para desbloquearlo.	Defeat it to unlock it.	הביסו אותו כדי לפתוח אותו.
+El cofre que mossega. Si el veus massa tranquil, dispara-li abans d'acostar-te.	El cofre que muerde. Si lo ves demasiado tranquilo, dispárale antes de acercarte.	The chest that bites. If it looks too calm, shoot it before you get close.	התיבה שנושכת. אם היא נראית רגועה מדי, ירו בה לפני שמתקרבים.
+Cura els seus amics amb un feix verd. Mata'l primer, que fuig.	Cura a sus amigos con un haz verde. Mátalo primero, que huye.	Heals its friends with a green beam. Kill it first, it runs away.	מרפא את חבריו בקרן ירוקה. חסלו אותו ראשון, הוא בורח.
+El seu escut para les bales. Cal obrir-lo a colps o voltar-lo.	Su escudo detiene las balas. Hay que abrirlo a golpes o rodearlo.	Its shield stops bullets. Break it open or get around it.	המגן שלו עוצר קליעים. צריך לפרוץ אותו במכות או להקיף אותו.
+Ataca des de sota terra. Si no et mous, et trobarà.	Ataca desde debajo de la tierra. Si no te mueves, te encontrará.	Attacks from underground. If you don't move, it will find you.	תוקף מתחת לאדמה. אם לא תזוזו, הוא ימצא אתכם.
+Apunta amb un làser i dispara un sol tret fort. Pega'l i l'interromps.	Apunta con un láser y dispara un solo tiro fuerte. Golpéalo y lo interrumpes.	Aims with a laser and fires one strong shot. Hit it and you interrupt it.	מכוון בלייזר ויורה ירייה חזקה אחת. פגעו בו וקטעו אותו.
+Fuig de tu i crida: t'empeny i et fa mal. No et quedes quiet.	Huye de ti y grita: te empuja y te hace daño. No te quedes quieto.	Runs from you and screams: it pushes you and hurts. Don't stand still.	בורח מכם וצורח: דוחף אתכם וגורם נזק. אל תעמדו במקום.
+Colp i fugida: s'atura, encén un cercle de foc i fuig. No el persegueixes: eviteu el foc.	Golpea y huye: se para, enciende un círculo de fuego y huye. No lo persigas: evita el fuego.	Hit and run: it stops, lights a circle of fire and flees. Don't chase it: avoid the fire.	פוגע ובורח: עוצר, מצית מעגל אש ובורח. אל תרדפו אחריו: הימנעו מהאש.
+Lent i enganxós. Deixa tolls d'àcid que et frenen i, en morir, es parteix en tres.	Lento y pegajoso. Deja charcos de ácido que te frenan y, al morir, se parte en tres.	Slow and sticky. It leaves acid puddles that slow you down and splits in three when it dies.	איטי ודביק. משאיר שלוליות חומצה שמאטות אתכם, וכשהוא מת הוא מתפצל לשלושה.
+L'escut del davant para colps i bales. Dóna-li la volta; la cua avisa abans de colpejar.	El escudo delantero detiene golpes y balas. Rodéalo; la cola avisa antes de golpear.	The front shield stops hits and bullets. Get behind it; the tail warns before it strikes.	המגן מלפנים עוצר מכות וקליעים. עקפו אותו; הזנב מתריע לפני המכה.
+Van en manada de tres. El líder udola i carreguen tots alhora: mata'l primer.	Van en manada de tres. El líder aúlla y cargan todos a la vez: mátalo primero.	They come in a pack of three. The leader howls and they all charge at once: kill it first.	הם מגיעים בלהקה של שלושה. המנהיג מייבב וכולם מסתערים יחד: חסלו אותו ראשון.
+Llança bombes amb un cercle roig. Les bombes també fan mal als altres enemics.	Lanza bombas con un círculo rojo. Las bombas también dañan a los otros enemigos.	Throws bombs with a red circle. The bombs also hurt other enemies.	זורק פצצות עם עיגול אדום. הפצצות פוגעות גם באויבים אחרים.
+Fixa, dispara només en línies de fila i columna i canvia d'eix cada 3 segons.	Fija, dispara solo en líneas de fila y columna y cambia de eje cada 3 segundos.	Fixed, it only shoots along rows and columns and switches axis every 3 seconds.	קבוע, יורה רק לאורך שורות ועמודות ומחליף ציר כל 3 שניות.
+Es fa bola i rebota, invulnerable. Quan s'atordeix, colpeja'l: deixa monedes.	Se hace una bola y rebota, invulnerable. Cuando se aturde, golpéalo: suelta monedas.	It rolls into a ball and bounces, invulnerable. When it is stunned, hit it: it drops coins.	מתגלגל לכדור וקופץ, בלתי פגיע. כשהוא המום, הכו אותו: הוא משאיר מטבעות.
+Tancat és immune. Quan obri l'ull dispara un feix giratori... i és vulnerable.	Cerrado es inmune. Cuando abre el ojo dispara un haz giratorio... y es vulnerable.	Closed, it is immune. When it opens its eye it fires a spinning beam... and is vulnerable.	כשהוא סגור הוא חסין. כשהוא פותח את העין הוא יורה קרן מסתובבת... והוא פגיע.
+La llengua t'estira cap a ella. Si la colpeges mentre la prepara, la talles.	La lengua te estira hacia ella. Si la golpeas mientras la prepara, la cortas.	Its tongue pulls you toward it. If you hit it while it prepares, you cut it off.	הלשון מושכת אתכם אליו. אם תפגעו בה בזמן שהוא מכין אותה, תקטעו אותה.
+Tres orbes de foc paren els colps. Sense orbes és vulnerable 4 segons.	Tres orbes de fuego detienen los golpes. Sin orbes es vulnerable 4 segundos.	Three fire orbs block the hits. Without orbs it is vulnerable for 4 seconds.	שלושה כדורי אש חוסמים את המכות. בלי כדורים הוא פגיע 4 שניות.
+Reina dels boscos i criptes. Invoca aranyes i carrega contra tu.	Reina de los bosques y criptas. Invoca arañas y carga contra ti.	Queen of the forests and crypts. Summons spiders and charges at you.	מלכת היערות והקריפטות. מזמנת עכבישים ומסתערת עליכם.
+Rei de les neus. Dispara anells i espirals de gel.	Rey de las nieves. Dispara anillos y espirales de hielo.	King of the snows. Fires rings and spirals of ice.	מלך השלגים. יורה טבעות וספירלות קרח.
+Aranya	Araña	Spider	עכביש
+Banshee	Banshee	Banshee	באנשי
+BoletVeri	Seta venenosa	Poison Mushroom	פטריית רעל
+Bombardier	Bombardero	Bomber	מפציץ
+CapHidra	Cabeza de hidra	Hydra Head	ראש היידרה
+CavallerCorrupte	Caballero corrupto	Corrupted Knight	אביר משחת
+Cavaller Corrupte	Caballero Corrupto	Corrupted Knight	אביר משחת
+CorCristall	Corazón de cristal	Crystal Heart	לב קריסטל
+Cor de Cristall	Corazón de Cristal	Crystal Heart	לב קריסטל
+Cranc	Cangrejo	Crab	סרטן
+CucSorra	Gusano de arena	Sandworm	תולעת חול
+Cuc de Sorra	Gusano de Arena	Sandworm	תולעת חול
+CuinerBoig	Cocinero loco	Mad Cook	טבח משוגע
+Cuiner Boig	Cocinero Loco	Mad Cook	טבח משוגע
+Escarabat	Escarabajo	Beetle	חיפושית
+EscarabatDaurat	Escarabajo dorado	Golden Beetle	חיפושית זהב
+Escarabat Daurat	Escarabajo Dorado	Golden Beetle	חיפושית זהב
+Escorpi	Escorpión	Scorpion	עקרב
+EscutGuerrer	Guerrero escudo	Shield Warrior	לוחם מגן
+Escut-guerrer	Guerrero escudo	Shield Warrior	לוחם מגן
+Esporer	Esporero	Spore Shooter	יורה נבגים
+Esquelet	Esqueleto	Skeleton	שלד
+FantasmaGel	Fantasma de hielo	Ice Ghost	רוח רפאים של קרח
+Fantasma de gel	Fantasma de hielo	Ice Ghost	רוח רפאים של קרח
+Fenix	Fénix	Phoenix	עוף החול
+Fènix	Fénix	Phoenix	עוף החול
+FranctiradorCristall	Francotirador de cristal	Crystal Sniper	צלף קריסטל
+Franctirador	Francotirador	Sniper	צלף
+Gargola	Gárgola	Gargoyle	גרגוייל
+Golem	Gólem	Golem	גולם
+GolemGegant	Gólem gigante	Giant Golem	גולם ענק
+Golem Gegant	Gólem Gigante	Giant Golem	גולם ענק
+GranotaGegant	Rana gigante	Giant Frog	צפרדע ענקית
+Granota Gegant	Rana Gigante	Giant Frog	צפרדע ענקית
+HidraLlac	Hidra del lago	Lake Hydra	היידרה של האגם
+Hidra del Llac	Hidra del Lago	Lake Hydra	היידרה של האגם
+Kamikaze	Kamikaze	Kamikaze	קמיקזה
+Llim	Limo	Slime	סליים
+LlimacAcid	Babosa ácida	Acid Slug	חילזון חומצי
+Llimac àcid	Babosa ácida	Acid Slug	חילזון חומצי
+LlopNeu	Lobo de nieve	Snow Wolf	זאב שלג
+Llop de neu	Lobo de nieve	Snow Wolf	זאב שלג
+Mag	Mago	Mage	קוסם
+MagCendra	Mago de ceniza	Ash Mage	קוסם אפר
+Mag de Cendra	Mago de Ceniza	Ash Mage	קוסם אפר
+MagFosc	Mago oscuro	Dark Mage	קוסם אפל
+Mag Fosc	Mago Oscuro	Dark Mage	קוסם אפל
+Malo	Malo	Enemy	הרשע
+Mimic	Mímico	Mimic	מימיק
+Mímic	Mímico	Mimic	מימיק
+OrbitaCristall	Órbita de cristal	Crystal Orbit	מסלול קריסטל
+ProfessorInfernal	Profesor infernal	Infernal Professor	פרופסור גיהנום
+Professor Infernal	Profesor Infernal	Infernal Professor	פרופסור גיהנום
+Ratpenat	Murciélago	Bat	עטלף
+ReiClavegueres	Rey de las alcantarillas	Sewer King	מלך הביוב
+Rei de les Clavegueres	Rey de las Alcantarillas	Sewer King	מלך הביוב
+ReiGel	Rey de hielo	Ice King	מלך הקרח
+Rei de Gel	Rey de Hielo	Ice King	מלך הקרח
+ReiLlim	Rey limo	King Slime	מלך הסליים
+Rei Llim	Rey Limo	King Slime	מלך הסליים
+ReinaAranya	Reina araña	Spider Queen	מלכת העכבישים
+Reina Aranya	Reina Araña	Spider Queen	מלכת העכבישים
+Salamandra	Salamandra	Salamander	סלמנדרה
+Sanador	Sanador	Healer	מרפא
+Talp	Topo	Mole	חפרפרת
+Tirador	Tirador	Shooter	יורה
+TorretaAntiga	Torreta antigua	Ancient Turret	צריח עתיק
+Torreta antiga	Torreta antigua	Ancient Turret	צריח עתיק
+UllFlotant	Ojo flotante	Floating Eye	עין צפה
+Ull Flotant	Ojo Flotante	Floating Eye	עין צפה
+ValvulaClavegueres	Válvula de alcantarilla	Sewer Valve	שסתום ביוב
+Orba de foc	Orbe de fuego	Fire orb	כדור אש
+Escut frontal	Escudo frontal	Front shield	מגן קדמי
+Bàcul de torreta	Bastón de torreta	Turret Staff	מטה צריח
+Làser	Láser	Laser	לייזר
+Llança de tempesta	Lanza de tormenta	Storm Spear	רומח סערה
+Llançaflames	Lanzallamas	Flamethrower	להביור
+Llançagranades	Lanzagranadas	Grenade Launcher	משגר רימונים
+Llançamines	Lanzaminas	Mine Launcher	משגר מוקשים
+Revòlver	Revólver	Revolver	רוולבר
+Revolver	Revólver	Revolver	רוולבר
+Vareta màgica	Varita mágica	Magic Wand	שרביט קסמים
+AK-47	AK-47	AK-47	AK-47
+Arc de llum	Arco de luz	Light Bow	קשת אור
+Ballesta	Ballesta	Crossbow	קשת מכנית
+Ballesta de cristall	Ballesta de cristal	Crystal Crossbow	קשת מכנית מקריסטל
+Bumerang	Bumerán	Boomerang	בומרנג
+Escopeta	Escopeta	Shotgun	רובה ציד
+Escut de mirall	Escudo de espejo	Mirror Shield	מגן מראה
+Espasa de vidre	Espada de cristal	Glass Sword	חרב זכוכית
+Ganxo d'abordatge	Gancho de abordaje	Boarding Hook	וו עלייה לספינה
+Martell orbital	Martillo orbital	Orbital Hammer	פטיש אורביטלי
+Minigun	Minigun	Minigun	מיניגאן
+Pedra	Piedra	Stone	אבן
+Pistola	Pistola	Pistol	אקדח
+Projector de polsos	Proyector de pulsos	Pulse Projector	מקרן פולסים
+Rebotador	Rebotador	Rebounder	קופצן
+SMG	SMG	SMG	SMG
+Sabre de corall	Sable de coral	Coral Saber	סיף אלמוג
+Shurikens	Shurikens	Shurikens	שוריקנים
+Sniper	Sniper	Sniper	צלף
+Vareta curativa	Varita curativa	Healing Wand	שרביט ריפוי
+Vareta d'espores	Varita de esporas	Spore Wand	שרביט נבגים
+Raig de polsos	Rayo de pulsos	Pulse beam	קרן פולסים
+Poció de vida	Poción de vida	Health potion	שיקוי חיים
+Bena	Venda	Bandage	תחבושת
+Farmaciola	Botiquín	First-aid kit	ערכת עזרה ראשונה
+Lean	Lean	Lean	ליין
+Matcha	Matcha	Matcha	מאצ'ה
+Poma	Manzana	Apple	תפוח
+Volcà	Volcán	Volcano	הר געש
+Bosc perdut	Bosque perdido	Lost Forest	היער האבוד
+Claveguera	Alcantarilla	Sewer	ביוב
+Cova	Cueva	Cave	מערה
+Cova de cristall	Cueva de cristal	Crystal Cave	מערת קריסטל
+Cripta	Cripta	Crypt	קריפטה
+Desert	Desierto	Desert	מדבר
+Neu i gel	Nieve y hielo	Snow and Ice	שלג וקרח
+General	General	General	כללי
+Bosc	Bosque	Forest	יער
+Neu	Nieve	Snow	שלג
+Cristall	Cristal	Crystal	קריסטל
+Escola	Escuela	School	בית ספר
+Cuina	Cocina	Kitchen	מטבח
+Laboratori	Laboratorio	Laboratory	מעבדה
+Oficina	Oficina	Office	משרד
+Hospital	Hospital	Hospital	בית חולים
+Bany	Baño	Bathroom	אמבטיה
+Port	Puerto	Harbour	נמל
+Natura	Naturaleza	Nature	טבע
+Terres	Suelos	Floors	רצפות
+Objectes	Objetos	Objects	עצמים
+Moderns	Modernos	Modern	מודרני
+Troncs	Troncos	Trunks	גזעים
+Vegetació	Vegetación	Vegetation	צמחייה
+Parets	Paredes	Walls	קירות
+Metall	Metal	Metal	מתכת
+Clàssica	Clásica	Classic	קלאסית
+Canica de vidre	Canica de cristal	Glass marble	גולת זכוכית
+Bola de foc	Bola de fuego	Fireball	כדור אש
+Glaçó	Cubito de hielo	Ice cube	קובית קרח
+Canica d'or	Canica de oro	Gold marble	גולת זהב
+Robot	Robot	Robot	רובוט
+Zombi	Zombi	Zombie	זומבי
+Ninja	Ninja	Ninja	נינג'ה
+Síndria	Sandía	Watermelon	אבטיח
+Fantasma	Fantasma	Ghost	רוח רפאים
+Cosmos	Cosmos	Cosmos	קוסמוס
+Flor	Flor	Flower	פרח
+Menta	Menta	Mint	נענע
+Irisada	Irisada	Iridescent	קשתית
+Bombolla	Burbuja	Bubble	בועה
+Capvespre	Capvespre	Capvespre	Capvespre
+Aurora	Aurora	Aurora	זוהר צפוני
+Coure	Cobre	Copper	נחושת
+Caramel	Caramelo	Caramel	קרמל
+Llima	Lima	Lime	ליים
+Safir	Zafiro	Sapphire	ספיר
+Perla	Perla	Pearl	פנינה
+Cíclop	Cíclope	Cyclops	ציקלופ
+Gat	Gato	Cat	חתול
+Gota	Gota	Drop	טיפה
+Llop	Lobo	Wolf	זאב
+Ciclotep	Ciclotep	Ciclotep	Ciclotep
+Postal	Postal	Postcard	גלויה
+Cristall d’Escarcha	Cristal de Escarcha	Frost Crystal	קריסטל כפור
+Brasa Esquerdada	Brasa Agrietada	Cracked Ember	גחלת סדוקה
+Eclipsi	Eclipse	Eclipse	ליקוי
+Seme Inxo	Seme Inxo	Seme Inxo	Seme Inxo
+~ aura 	 aura 	 aura 	 הילה 
+Cap	Ninguno	None	ללא
+Corona	Corona	Crown	כתר
+Gorra	Gorra	Cap	כובע מצחייה
+Banyes	Cuernos	Horns	קרניים
+Aureola	Aureola	Halo	הילה
+Bolet	Seta	Mushroom	פטרייה
+Casc d'astronauta	Casco de astronauta	Astronaut helmet	קסדת אסטרונאוט
+Samurai	Samurái	Samurai	סמוראי
+Pirata	Pirata	Pirate	פיראט
+Viking	Vikingo	Viking	ויקינג
+Copalta	Chistera	Top hat	כובע צילינדר
+Bruixa	Bruja	Witch	מכשפה
+Explorador	Explorador	Explorer	חוקר
+Enginyer	Ingeniero	Engineer	מהנדס
+Capità	Capitán	Captain	קפטן
+Cuiner	Cocinero	Cook	טבח
+Orelles de gat	Orejas de gato	Cat ears	אוזני חתול
+Cowboy	Cowboy	Cowboy	קאובוי
+Antenes	Antenas	Antennae	אנטנות
+Gorra de repartidor	Gorra de repartidor	Delivery cap	כובע שליח
+Con de trànsit	Cono de tráfico	Traffic cone	חרוט תנועה
+Kippà	Kipá	Kippah	כיפה
+Sultà	Sultán	Sultan	סולטן
+Barret de medusa	Sombrero de medusa	Jellyfish hat	כובע מדוזה
+Antena parabòlica	Antena parabólica	Satellite dish	צלחת לווין
+Turban	Turbante	Turban	טורבן
+Copa amb trenes	Copa con trenzas	Top hat with braids	כובע עם צמות
+Drac de paper	Dragón de papel	Paper dragon	דרקון נייר
+Blanc	Blanco	White	לבן
+Foc	Fuego	Fire	אש
+Elèctric	Eléctrico	Electric	חשמלי
+Toxic	Tóxico	Toxic	רעיל
+Arc de Sant Martí	Arcoíris	Rainbow	קשת בענן
+Corall	Coral	Coral	אלמוג
+Or	Oro	Gold	זהב
+Gel	Hielo	Ice	קרח
+Obsidiana	Obsidiana	Obsidian	אובסידיאן
+Pols d'estrelles	Polvo de estrellas	Stardust	אבק כוכבים
+Bombolles	Burbujas	Bubbles	בועות
+Petjades	Huellas	Footprints	עקבות
+Punts de pluja	Gotas de lluvia	Raindrops	טיפות גשם
+Espurnes	Chispas	Sparks	ניצוצות
+Ziga-zaga	Zigzag	Zigzag	זיגזג
+Cors	Corazones	Hearts	לבבות
+Flamarada	Llamarada	Blaze	להבה
+Floc de neu	Copo de nieve	Snowflake	פתית שלג
+Diamants	Diamantes	Diamonds	יהלומים
+Fulles	Hojas	Leaves	עלים
+Estrelles de colors	Estrellas de colores	Coloured stars	כוכבים צבעוניים
+Petjades d'ànec	Huellas de pato	Duck footprints	עקבות ברווז
+Segell lunar	Sello lunar	Lunar seal	חותם ירח
+Engranatges	Engranajes	Gears	גלגלי שיניים
+Glifs de neó	Glifos de neón	Neon glyphs	סמלי ניאון
+Notes de música	Notas musicales	Music notes	תווים מוזיקליים
+Planetes de butxaca	Planetas de bolsillo	Pocket planets	כוכבי לכת כיס
+~ copa	 copa	 crown	 כיפה
+~ esquerra	 izquierda	 left	 שמאל
+~ dreta	 derecha	 right	 ימין

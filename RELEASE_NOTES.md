@@ -1,3 +1,36 @@
+# Alpha v1.7.1 · publicada
+
+Paquets disponibles per a **Windows x86_64**, **Ubuntu/Linux x86_64** i **Android 8+**.
+
+Protocol online **38**: tots els jugadors necessiten esta versió (no juga amb la 1.7.0).
+
+### Novetats
+- **Mode nou: 1 contra 1.** Duel al millor de 3 rondes amb preparació dins de la partida (l'amfitrió tria de 1 a 4 armes i si hi ha loot), també contra un bot. 5 mapes de duel.
+- **Battle royale millor:** la zona es tanca més de pressa i **ben centrada en tots els mapes**; les llegendàries i els amulets que cauen en morir; l'escut de mirall; 2a i 3a posició amb monedes.
+- **Mapes nous de PvP** (battle royale, nexe, bandera i duel): 57 en total, amb temes nous i 29 blocs nous. S'han tret obstacles que molestaven en alguns (cactus, caixes, pedres, carretons i setos).
+- **Torreta en PvP:** el canó gira cap al rival més prop i tots ho veuen; dispara a qualsevol rival dins de l'abast, es moga o no.
+- **Amulets:** avís en pantalla quan fan efecte; al mapa lliure, pestanya AMULETS al Creatiu i **PVP lliure**.
+- **Armes i cofres:** armes reequilibrades per al PvP i cofres verds per al loot verd.
+- **Vida en PvP:** el roig i el sacseig de la barra de vida es poden regular a AJUSTOS > OPCIONS (per defecte, la meitat que abans) i ja no ix per damunt del menú de pausa.
+- **Traducció completa:** tot el joc (menús, armes, enemics, mapes, blocs, editor i novetats) està en castellà, anglés i hebreu (unes 2.300 frases).
+- Barret nou (Kippà) i diversos arreglos.
+
+### Descàrregues
+| Sistema | Fitxer | Com s'obri |
+|---|---|---|
+| Windows | `...Windows-x86_64.zip` | Extraure-ho tot i obrir `CanicaAlphaReview.exe` |
+| Ubuntu / Linux | `...Linux-x86_64.tar.gz` | Extraure-ho i executar `bash Jugar.sh` |
+| Android 8+ (ARM64/ARMv7) | `...Android.apk` | Instal·lar l'APK |
+
+L'APK està signat amb una clau de depuració. Si no s'instal·la damunt d'una versió anterior, cal desinstal·lar-la primer, i **es perd el progrés del mòbil**.
+
+### Límits coneguts
+- **L'hebreu l'ha escrit Claude i no l'ha revisat cap parlant natiu.**
+- Linux i Android no s'han executat en cap dispositiu.
+- No s'ha provat amb persones, per Internet entre dues cases ni a Batoi.
+- Algunes llistes de novetats llargues es tallen amb punts suspensius.
+- Alguns enemics ixen més grans que altres.
+
 # Alpha v1.7.0 · publicada
 
 Paquets disponibles per a **Windows x86_64**, **Ubuntu/Linux x86_64** i **Android 8+**.

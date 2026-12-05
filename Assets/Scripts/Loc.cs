@@ -40,19 +40,44 @@ public static class Loc
         var args = System.Environment.GetCommandLineArgs();
         for (int i = 0; i + 1 < args.Length; i++)
             if (args[i] == "-canicaLang" && int.TryParse(args[i + 1], out int forced)) current = (Language)Mathf.Clamp(forced, 0, 3);
-        var file = Resources.Load<TextAsset>("Idiomes");
-        if (file == null) return;
-        foreach (var raw in file.text.Split('\n'))
-        {
-            var line = raw.TrimEnd('\r');
-            if (line.Length == 0 || line[0] == '#') continue;
-            var cells = line.Split('\t');
-            if (cells.Length < 4) continue;
-            for (int i = 0; i < cells.Length; i++) cells[i] = cells[i].Replace("\\n", "\n");
-            if (cells[0].Contains("{0}"))
-                patterns.Add((new Regex("^" + Regex.Escape(cells[0]).Replace("\\{0}", "(.+?)").Replace("\\{1}", "(.+?)") + "$", RegexOptions.Singleline), cells));
-            else table[cells[0]] = cells;
-        }
+        for (int i = 0; i + 1 < args.Length; i++)
+            if (args[i] == "-canicaLocLog") logPath = args[i + 1];
+        // La taula principal (Idiomes.txt) i les parts de Resources/Traduccions/*.txt (v1.7.1: una per tema)
+        var files = new List<TextAsset>();
+        var main = Resources.Load<TextAsset>("Idiomes");
+        if (main != null) files.Add(main);
+        files.AddRange(Resources.LoadAll<TextAsset>("Traduccions"));
+        foreach (var file in files)
+            foreach (var raw in file.text.Split('\n'))
+            {
+                var line = raw.TrimEnd('\r');
+                if (line.Length == 0 || line[0] == '#') continue;
+                var cells = line.Split('\t');
+                if (cells.Length < 4) continue;
+                for (int i = 0; i < cells.Length; i++) cells[i] = cells[i].Replace("\\n", "\n");
+                if (cells[0].StartsWith("~")) fragments.Add((cells[0].Substring(1), cells));
+                else if (cells[0].Contains("{0}"))
+                    patterns.Add((new Regex("^" + Regex.Replace(Regex.Escape(cells[0]), @"\\\{\d\}", "(.+?)") + "$", RegexOptions.Singleline), cells));
+                else table[cells[0]] = cells;
+            }
+        fragments.Sort((a, b) => b.key.Length.CompareTo(a.key.Length)); // els trossos més llargs primer
+    }
+
+    // v1.7.1: trossos («~» a la taula) que es canvien dins de textos compostos (noms, números i etiquetes pel mig) sense traducció exacta
+    static readonly List<(string key, string[] values)> fragments = new List<(string, string[])>();
+
+    // v1.7.1: -canicaLocLog <fitxer>: apunta cada text visible que NO té traducció (per a trobar el que falta). Una línia per frase, amb \n escrit.
+    static string logPath;
+    static readonly HashSet<string> logged = new HashSet<string>();
+    static readonly HashSet<string> produced = new HashSet<string>();
+    public static int MissingCount => logged.Count;
+    static void LogMissing(string source)
+    {
+        if (logPath == null || produced.Contains(source)) return;
+        bool letters = false;
+        foreach (char c in source) if (char.IsLetter(c)) { letters = true; break; }
+        if (!letters || !logged.Add(source)) return;
+        try { System.IO.File.AppendAllText(logPath, source.Replace("\n", "\\n") + "\n"); } catch { }
     }
 
     // Per a posar-ho en codi quan cal compondre el text abans de pintar-lo
@@ -60,32 +85,115 @@ public static class Loc
     {
         Load();
         if (current == Language.Valencia || string.IsNullOrEmpty(source)) return source;
+        if (produced.Contains(source)) return source;                 // ja és una traducció: no es torna a tocar
+        if (cache.TryGetValue(source, out var cached)) return cached;
+        string result = Translate(source);
+        if (cache.Count > 6000) cache.Clear();
+        cache[source] = result;
+        return result;
+    }
+    static readonly Dictionary<string, string> cache = new Dictionary<string, string>();
+
+    static string Translate(string source)
+    {
         if (TryTranslate(source, out var whole)) return whole;
-        if (source.IndexOf('\n') < 0) return source;
         var lines = source.Split('\n');
         bool any = false;
         for (int i = 0; i < lines.Length; i++)
-            if (TryTranslate(lines[i], out var translated)) { lines[i] = translated; any = true; }
-        return any ? string.Join("\n", lines) : source;
+            if (TryLine(lines[i], out var translated)) { lines[i] = translated; any = true; }
+            else LogMissing(lines[i]);
+        if (!any) return source;
+        string joined = string.Join("\n", lines);
+        produced.Add(joined);
+        return joined;
     }
 
-    static bool TryTranslate(string source, out string result)
+    // Traducció «lògica» (sense girar l'hebreu) d'un text sencer: exacta o per patró
+    static bool Logical(string source, out string logical)
     {
-        result = null;
-        if (source.Length == 0 || source.Length > 400) return false;
+        logical = null;
+        if (source.Length == 0 || source.Length > 1500) return false;
         int column = (int)current;
-        if (table.TryGetValue(source, out var cells)) { result = Visual(cells[column]); return result.Length > 0; }
+        if (table.TryGetValue(source, out var cells)) { logical = cells[column]; return logical.Length > 0; }
         foreach (var entry in patterns)
         {
             var match = entry.pattern.Match(source);
             if (!match.Success) continue;
             string text = entry.values[column];
-            for (int g = 1; g < match.Groups.Count; g++) text = text.Replace("{" + (g - 1) + "}", match.Groups[g].Value);
-            result = Visual(text);
-            return result.Length > 0;
+            // els trossos variables que tenen traducció exacta (qualitats, noms d'armes...) també es tradueixen
+            for (int g = 1; g < match.Groups.Count; g++)
+            {
+                string piece = match.Groups[g].Value;
+                text = text.Replace("{" + (g - 1) + "}", Logical(piece, out var inner) ? inner : LogicalList(piece));
+            }
+            logical = text;
+            return logical.Length > 0;
         }
         return false;
     }
+
+    // «A, B, C»: si cada part té traducció exacta, la llista traduïda; si no, tal qual
+    static string LogicalList(string piece)
+    {
+        if (!piece.Contains(", ")) return piece;
+        var parts = piece.Split(new[] { ", " }, System.StringSplitOptions.None);
+        for (int i = 0; i < parts.Length; i++)
+            if (!Logical(parts[i], out parts[i])) return piece;
+        return string.Join(", ", parts);
+    }
+
+    static bool TryTranslate(string source, out string result)
+    {
+        result = null;
+        if (!Logical(source, out var logical)) return false;
+        result = Visual(logical);
+        produced.Add(result);
+        foreach (var line in result.Split('\n')) produced.Add(line);
+        return true;
+    }
+
+    static readonly Regex wrapper = new Regex(@"^((?:<[^/>][^>]*>)+)(.+?)((?:</[^>]+>)+)$", RegexOptions.Singleline);
+    static readonly Regex bullet =new Regex(@"^(\s*[·•▪●]\s*)(.+)$", RegexOptions.Singleline);
+
+    // Una línia d'un text de diverses línies: exacta, amb vinyeta davant, llista separada per comes o amb trossos
+    static bool TryLine(string line, out string result)
+    {
+        result = null;
+        if (line.Length == 0) return false;
+        if (TryTranslate(line, out result)) return true;
+        var wrapped = wrapper.Match(line);   // <color=...>text</color>, <noparse>text</noparse>, <mark=...>...: es tradueix el que hi ha dins
+        if (wrapped.Success && TryLine(wrapped.Groups[2].Value, out var inside))
+        {
+            result = wrapped.Groups[1].Value + inside + wrapped.Groups[3].Value;
+            produced.Add(result);
+            return true;
+        }
+        var b = bullet.Match(line);
+        if (b.Success && TryLine(b.Groups[2].Value, out var rest))
+        {
+            result = HasHebrew(rest) ? rest + " " + b.Groups[1].Value.Trim() : b.Groups[1].Value + rest;   // en hebreu la vinyeta va a la dreta
+            produced.Add(result);
+            return true;
+        }
+        if (line.Contains(", "))
+        {
+            var parts = line.Split(new[] { ", " }, System.StringSplitOptions.None);
+            var done = new string[parts.Length]; bool all = true;
+            for (int i = 0; i < parts.Length && all; i++) all = Logical(parts[i], out done[i]);
+            if (all) { result = Visual(string.Join(", ", done)); produced.Add(result); return true; }
+        }
+        int column = (int)current;
+        string composed = line; bool changed = false;
+        foreach (var piece in fragments)
+            if (composed.Contains(piece.key)) { composed = composed.Replace(piece.key, piece.values[column]); changed = true; }
+        if (!changed) return false;
+        LogMissing("~" + line + "  =>  " + composed);
+        result = Visual(composed);
+        produced.Add(result);
+        return true;
+    }
+
+    static bool HasHebrew(string text) { foreach (char c in text) if (IsHebrew(c)) return true; return false; }
 
     public static void Apply(TMP_Text text)
     {
@@ -94,7 +202,30 @@ public static class Loc
         if (text.GetComponentInParent<TMP_InputField>() != null && text.richText == false) return; // el que escriu el jugador no es toca
         string source = text.text;
         string translated = T(source);
-        if (!ReferenceEquals(translated, source) && translated != source) text.text = translated;
+        if (!ReferenceEquals(translated, source) && translated != source) { text.text = translated; watch.Add(text); }
+    }
+
+    // v1.7.1: textos que el codi torna a escriure en valencià a cada fotograma (barres d'estat, etiquetes de l'editor...): el canvi de text
+    // només avisa DESPRÉS de pintar, i es veia sempre el valencià. Ací es tornen a traduir abans de pintar (LateUpdate).
+    static readonly HashSet<TMP_Text> watch = new HashSet<TMP_Text>();
+    static readonly List<TMP_Text> dead = new List<TMP_Text>();
+    public static bool Watching(TMP_Text text) => watch.Contains(text);
+    public static int Watched => watch.Count;
+    public static int SweepFixes, SweepRuns;
+    public static void Sweep()
+    {
+        if (current == Language.Valencia || watch.Count == 0) return;
+        dead.Clear(); SweepRuns++;
+        foreach (var text in watch)
+        {
+            if (text == null) { dead.Add(text); continue; }
+            if (!text.isActiveAndEnabled) continue;
+            string source = text.text;
+            if (produced.Contains(source)) continue;
+            string translated = T(source);
+            if (!ReferenceEquals(translated, source) && translated != source) { text.text = translated; SweepFixes++; }
+        }
+        foreach (var gone in dead) watch.Remove(gone);
     }
 
     // ---------- Hebreu: s'escriu de dreta a esquerra ----------

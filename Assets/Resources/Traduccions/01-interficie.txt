@@ -1,0 +1,287 @@
+PARTIDA EN PAUSA	PARTIDA EN PAUSA	GAME PAUSED	המשחק מושהה
+Continuar	Continuar	Resume	המשך
+Ajustos	Ajustes	Settings	הגדרות
+Controls	Controles	Controls	שליטה
+Eixir al menú principal	Salir al menú principal	Exit to main menu	יציאה לתפריט הראשי
+L’AMFITRIÓ HA PAUSAT LA PARTIDA	EL ANFITRIÓN HA PAUSADO LA PARTIDA	THE HOST PAUSED THE GAME	המארח השהה את המשחק
+MENÚ PRINCIPAL	MENÚ PRINCIPAL	MAIN MENU	תפריט ראשי
+Mida del mapa	Tamaño del mapa	Map size	גודל המפה
+Abast del mapa	Alcance del mapa	Map range	טווח המפה
+Consulta els controls tàctils i els dos joysticks en Controls.	Consulta los controles táctiles y los dos joysticks en Controles.	See the touch controls and both joysticks in Controls.	עיינו בבקרי המגע ובשני הג'ויסטיקים תחת שליטה.
+Les tecles i la roda del ratolí es configuren en Controls.	Las teclas y la rueda del ratón se configuran en Controles.	Keys and the mouse wheel are set in Controls.	המקשים וגלגלת העכבר מוגדרים תחת שליטה.
+OBRIR CONTROLS	ABRIR CONTROLES	OPEN CONTROLS	פתח שליטה
+Volum total	Volumen total	Master volume	עוצמה כללית
+Armes	Armas	Weapons	נשקים
+Enemics	Enemigos	Enemies	אויבים
+Efectes i objectes	Efectos y objetos	Effects and items	אפקטים וחפצים
+Música i ambient	Música y ambiente	Music and ambience	מוזיקה ואווירה
+~CURA INTEL·LIGENT (CLIC DRET): 	CURA INTELIGENTE (CLIC DERECHO): 	SMART HEAL (RIGHT CLICK): 	ריפוי חכם (לחיצה ימנית): 
+~NÚMEROS DE DANY: 	NÚMEROS DE DAÑO: 	DAMAGE NUMBERS: 	מספרי נזק: 
+~AIM AMB REBOTS (DISC): 	PUNTERÍA CON REBOTES (DISCO): 	BOUNCE AIM (DISC): 	כיוון עם קפיצות (דיסק): 
+Tremolor de càmera	Temblor de cámara	Camera shake	רעידת מצלמה
+Seguiment suau de càmera	Seguimiento suave de cámara	Smooth camera follow	מעקב מצלמה חלק
+Roig i sacseig de la vida (PvP)	Rojo y sacudida de la vida (PvP)	Red flash and shake of health (PvP)	הבהוב אדום ורעידה של החיים (PvP)
+Clic dret: la cura intel·ligent tria la que encaixa amb la vida que et falta.\nSeguiment suau a 0: la càmera va enganxada a la canica (millor per a apuntar).	Clic derecho: la cura inteligente elige la que encaja con la vida que te falta.\nSeguimiento suave a 0: la cámara va pegada a la canica (mejor para apuntar).	Right click: smart heal picks the one that fits the health you are missing.\nSmooth follow at 0: the camera sticks to the marble (better for aiming).	לחיצה ימנית: הריפוי החכם בוחר את זה שמתאים לחיים שחסרים לך.\nמעקב חלק על 0: המצלמה צמודה לגולה (טוב יותר לכיוון).
+La pantalla s'adapta al dispositiu en horitzontal.	La pantalla se adapta al dispositivo en horizontal.	The screen adapts to the device in landscape.	המסך מתאים את עצמו למכשיר במצב אופקי.
+~LÍMIT FPS: 	LÍMITE DE FPS: 	FPS LIMIT: 	הגבלת FPS: 
+30 FPS estalvia bateria; 60 FPS ofereix més fluïdesa.	30 FPS ahorra batería; 60 FPS ofrece más fluidez.	30 FPS saves battery; 60 FPS is smoother.	30 FPS חוסך סוללה; 60 FPS חלק יותר.
+Resolució	Resolución	Resolution	רזולוציה
+MODE: PANTALLA COMPLETA  ·  clica per a passar a finestra	MODO: PANTALLA COMPLETA  ·  haz clic para pasar a ventana	MODE: FULLSCREEN  ·  click to switch to windowed	מצב: מסך מלא  ·  לחצו למעבר לחלון
+MODE: FINESTRA  ·  clica per a passar a pantalla completa	MODO: VENTANA  ·  haz clic para pasar a pantalla completa	MODE: WINDOWED  ·  click to switch to fullscreen	מצב: חלון  ·  לחצו למעבר למסך מלא
+V-SYNC: ACTIVAT (REFRESC DEL MONITOR)	V-SYNC: ACTIVADO (REFRESCO DEL MONITOR)	V-SYNC: ON (MONITOR REFRESH)	V-SYNC: פעיל (קצב הרענון של המסך)
+V-SYNC: DESACTIVAT	V-SYNC: DESACTIVADO	V-SYNC: OFF	V-SYNC: כבוי
+MONITOR	MONITOR	MONITOR	מסך
+SENSE LÍMIT	SIN LÍMITE	NO LIMIT	ללא הגבלה
+APLICAR (EN PANTALLA COMPLETA S'USA LA NATIVA)	APLICAR (EN PANTALLA COMPLETA SE USA LA NATIVA)	APPLY (FULLSCREEN USES THE NATIVE ONE)	החל (במסך מלא משתמשים ברזולוציה המקורית)
+APLICAR RESOLUCIÓ	APLICAR RESOLUCIÓN	APPLY RESOLUTION	החל רזולוציה
+F11 alterna entre finestra i pantalla completa.\nConfirma el canvi en 15 segons o es desfarà automàticament.	F11 alterna entre ventana y pantalla completa.\nConfirma el cambio en 15 segundos o se deshará automáticamente.	F11 toggles between windowed and fullscreen.\nConfirm the change within 15 seconds or it will be undone automatically.	F11 מחליף בין חלון למסך מלא.\nאשרו את השינוי תוך 15 שניות, אחרת הוא יבוטל אוטומטית.
+~CORS (masmorra): 	CORAZONES (mazmorra): 	HEARTS (dungeon): 	לבבות (מבוך): 
+~MONEDES: 	MONEDAS: 	COINS: 	מטבעות: 
+~LA TEUA VIDA (PvP): 	TU VIDA (PvP): 	YOUR HEALTH (PvP): 	החיים שלך (PvP): 
+Tria una posició per a cada indicador.\nEls canvis es veuen en la partida i es conserven en reiniciar.	Elige una posición para cada indicador.\nLos cambios se ven en la partida y se conservan al reiniciar.	Pick a position for each indicator.\nChanges show in the game and are kept after restarting.	בחרו מיקום לכל מחוון.\nהשינויים נראים במשחק ונשמרים גם אחרי הפעלה מחדש.
+POSICIONS ORIGINALS	POSICIONES ORIGINALES	ORIGINAL POSITIONS	מיקומים מקוריים
+La configuració de pantalla es guarda en confirmar-la.	La configuración de pantalla se guarda al confirmarla.	Display settings are saved when you confirm them.	הגדרות המסך נשמרות לאחר האישור.
+Els canvis es guarden automàticament.	Los cambios se guardan automáticamente.	Changes are saved automatically.	השינויים נשמרים אוטומטית.
+PARTIDA	PARTIDA	GAME	משחק
+SO	SONIDO	SOUND	שמע
+PANTALLA	PANTALLA	DISPLAY	מסך
+INTERFÍCIE	INTERFAZ	INTERFACE	ממשק
+OPCIONS	OPCIONES	OPTIONS	אפשרויות
+AJUSTOS	AJUSTES	SETTINGS	הגדרות
+FET	HECHO	DONE	סיום
+Aplicant la configuració...	Aplicando la configuración...	Applying the settings...	מחיל את ההגדרות...
+~Tornarem als ajustos anteriors en 	Volveremos a los ajustes anteriores en 	Reverting to the previous settings in 	נחזור להגדרות הקודמות בעוד 
+MANTINDRE ESTOS AJUSTOS?	¿MANTENER ESTOS AJUSTES?	KEEP THESE SETTINGS?	לשמור על ההגדרות האלה?
+TORNAR ARRERE	VOLVER ATRÁS	GO BACK	חזרה אחורה
+Intro: mantindre · Esc: tornar arrere	Intro: mantener · Esc: volver atrás	Enter: keep · Esc: go back	אנטר: לשמור · Esc: לחזור
+Dalt a l'esquerra	Arriba a la izquierda	Top left	למעלה משמאל
+Davall del mapa	Debajo del mapa	Below the map	מתחת למפה
+Baix a l'esquerra	Abajo a la izquierda	Bottom left	למטה משמאל
+Damunt de la hotbar	Encima de la barra de armas	Above the hotbar	מעל סרגל הנשקים
+Davall del marcador	Debajo del marcador	Below the scoreboard	מתחת ללוח התוצאות
+Davall del minimapa	Debajo del minimapa	Below the minimap	מתחת למיני-מפה
+Davall del nom, amb número	Debajo del nombre, con número	Below the name, with number	מתחת לשם, עם מספר
+Fina davall teu, com els rivals	Fina debajo de ti, como los rivales	Thin, under you, like the rivals	דקה מתחתיך, כמו אצל היריבים
+Zona segura	Zona segura	Safe zone	אזור בטוח
+~CONTROLS · 	CONTROLES · 	CONTROLS · 	שליטה · 
+Prem una tecla · Esc cancel·la · Retrocés lleva l'assignació	Pulsa una tecla · Esc cancela · Retroceso quita la asignación	Press a key · Esc cancels · Backspace clears the binding	לחצו על מקש · Esc מבטל · Backspace מסיר את ההקצאה
+Clica una assignació. Els duplicats s'intercanvien. Dues tecles per acció.	Haz clic en una asignación. Los duplicados se intercambian. Dos teclas por acción.	Click a binding. Duplicates are swapped. Two keys per action.	לחצו על הקצאה. כפילויות מוחלפות. שני מקשים לכל פעולה.
+Roda: armes	Rueda: armas	Wheel: weapons	גלגלת: נשקים
+Roda: cures	Rueda: curas	Wheel: heals	גלגלת: ריפויים
+Roda: armes / Maj + roda: cures	Rueda: armas / Mayús + rueda: curas	Wheel: weapons / Shift + wheel: heals	גלגלת: נשקים / Shift + גלגלת: ריפויים
+Roda desactivada	Rueda desactivada	Wheel disabled	הגלגלת כבויה
+Obrir el xat amb clic: sí	Abrir el chat con clic: sí	Open chat with click: yes	פתיחת הצ'אט בלחיצה: כן
+Obrir el xat amb clic: no	Abrir el chat con clic: no	Open chat with click: no	פתיחת הצ'אט בלחיצה: לא
+Anterior / següent	Anterior / siguiente	Previous / next	הקודם / הבא
+Deixar arma	Soltar arma	Drop weapon	השלכת נשק
+Usar cura	Usar cura	Use heal	שימוש בריפוי
+Arma 1	Arma 1	Weapon 1	נשק 1
+Arma 2	Arma 2	Weapon 2	נשק 2
+Arma 3	Arma 3	Weapon 3	נשק 3
+Arma 4	Arma 4	Weapon 4	נשק 4
+Cura 1	Cura 1	Heal 1	ריפוי 1
+Cura 2	Cura 2	Heal 2	ריפוי 2
+Cura 3	Cura 3	Heal 3	ריפוי 3
+Cura 4	Cura 4	Heal 4	ריפוי 4
+Obrir el xat	Abrir el chat	Open chat	פתיחת צ'אט
+Clic esquerre	Clic izquierdo	Left click	לחיצה שמאלית
+Clic dret	Clic derecho	Right click	לחיצה ימנית
+CANICA VOLÀTIL · MÒBIL	CANICA VOLÁTIL · MÓVIL	CANICA VOLÀTIL · MOBILE	קניקה וולטיל · נייד
+Joystick esquerre: mou-te.\nJoystick dret: apunta sense disparar.\nATACAR: mantín-lo per atacar. Pots moure't, apuntar i disparar alhora.\n\nToca una arma per equipar-la o una cura per usar-la.\nOBRIR: mantín el botó prop del cofre sense moure't.\nTIRAR ARMA: deixa l'arma seleccionada.\nMAPA: amplia el radar. Les tres barres obrin la pausa.	Joystick izquierdo: muévete.\nJoystick derecho: apunta sin disparar.\nATACAR: mantenlo pulsado para atacar. Puedes moverte, apuntar y disparar a la vez.\n\nToca un arma para equiparla o una cura para usarla.\nABRIR: mantén el botón cerca del cofre sin moverte.\nTIRAR ARMA: suelta el arma seleccionada.\nMAPA: amplía el radar. Las tres barras abren la pausa.	Left joystick: move.\nRight joystick: aim without shooting.\nATTACK: hold it to attack. You can move, aim and shoot at the same time.\n\nTap a weapon to equip it or a heal to use it.\nOPEN: hold the button near the chest without moving.\nDROP WEAPON: drops the selected weapon.\nMAP: enlarges the radar. The three bars open the pause menu.	ג'ויסטיק שמאלי: תנועה.\nג'ויסטיק ימני: כיוון בלי ירי.\nתקיפה: החזיקו לתקיפה. אפשר לזוז, לכוון ולירות בו זמנית.\n\nהקישו על נשק כדי להצטייד בו או על ריפוי כדי להשתמש בו.\nפתיחה: החזיקו את הכפתור ליד התיבה בלי לזוז.\nהשלכת נשק: משליך את הנשק שנבחר.\nמפה: מגדיל את המכ"ם. שלושת הפסים פותחים את ההשהיה.
+OBRIR\n(mantín)	ABRIR\n(mantén)	OPEN\n(hold)	פתיחה\n(החזק)
+TIRAR\nARMA	TIRAR\nARMA	DROP\nWEAPON	השלכת\nנשק
+Vida plena!	¡Vida completa!	Full health!	חיים מלאים!
+Sense combustible!	¡Sin combustible!	Out of fuel!	נגמר הדלק!
+Càrrega total	Carga total	Full charge	טעינה מלאה
+Escut esgotat	Escudo agotado	Shield depleted	המגן נגמר
+Escut de vidre	Escudo de cristal	Glass shield	מגן זכוכית
+PLOMA DE FÈNIX!  Reneixes	¡PLUMA DE FÉNIX!  Renaces	PHOENIX FEATHER!  You are reborn	נוצת עוף החול!  אתם קמים לתחייה
+Escut trencat!	¡Escudo roto!	Shield broken!	המגן נשבר!
+Examen sorpresa!	¡Examen sorpresa!	Pop quiz!	מבחן פתע!
+~ · usar cura seleccionada	 · usar la cura seleccionada	 · use the selected heal	 · שימוש בריפוי שנבחר
+~Pis 	Piso 	Floor 	קומה 
+Pis {0}	Piso {0}	Floor {0}	קומה {0}
+ARENA · ONADA {0}/{1}	ARENA · OLEADA {0}/{1}	ARENA · WAVE {0}/{1}	זירה · גל {0}/{1}
+HAS MORT	HAS MUERTO	YOU DIED	מתת
+Partida cooperativa	Partida cooperativa	Co-op game	משחק שיתופי
+Partida en solitari	Partida en solitario	Solo game	משחק יחיד
+Monedes guanyades	Monedas ganadas	Coins earned	מטבעות שהרווחתם
+Arma favorita	Arma favorita	Favourite weapon	הנשק המועדף
+Sales netejades	Salas limpiadas	Rooms cleared	חדרים שנוקו
+Cofres oberts	Cofres abiertos	Chests opened	תיבות שנפתחו
+Dany rebut	Daño recibido	Damage taken	נזק שספגתם
+Vida recuperada	Vida recuperada	Health recovered	חיים שהתאוששו
+Cures consumides	Curas consumidas	Heals used	ריפויים שנוצלו
+Pis màxim	Piso máximo	Highest floor	הקומה הגבוהה ביותר
+RÈCORDS · COOPERATIU	RÉCORDS · COOPERATIVO	RECORDS · CO-OP	שיאים · שיתופי
+RÈCORDS · SOL	RÉCORDS · SOLO	RECORDS · SOLO	שיאים · יחיד
+NOU RÈCORD!	¡NUEVO RÉCORD!	NEW RECORD!	שיא חדש!
+El Mode Creatiu no compta.	El Modo Creativo no cuenta.	Creative Mode does not count.	מצב יצירתי לא נחשב.
+Esperant que l'amfitrió trie...	Esperando a que el anfitrión elija...	Waiting for the host to choose...	ממתינים שהמארח יבחר...
+EIXIR DE LA SALA	SALIR DE LA SALA	LEAVE THE ROOM	יציאה מהחדר
+TORNAR A JUGAR	VOLVER A JUGAR	PLAY AGAIN	לשחק שוב
+Clau del boss	Llave del jefe	Boss key	מפתח הבוס
+LA CLAU DEL BOSS!	¡LA LLAVE DEL JEFE!	THE BOSS KEY!	מפתח הבוס!
+PORTA DEL BOSS OBERTA	PUERTA DEL JEFE ABIERTA	BOSS DOOR OPEN	דלת הבוס פתוחה
+CLAU ARREPLEGADA	LLAVE RECOGIDA	KEY PICKED UP	המפתח נאסף
+Porta del boss oberta	Puerta del jefe abierta	Boss door open	דלת הבוס פתוחה
+Busca el cofre amb la clau	Busca el cofre con la llave	Find the chest with the key	חפשו את התיבה עם המפתח
+Arreplega la clau del boss	Recoge la llave del jefe	Pick up the boss key	אספו את מפתח הבוס
+Portes la clau del boss	Llevas la llave del jefe	You carry the boss key	אתם נושאים את מפתח הבוס
+~Clau: 	Llave: 	Key: 	מפתח: 
+Clau trobada	Llave encontrada	Key found	המפתח נמצא
+Cofre de benvinguda: algú nou s'ha unit!	Cofre de bienvenida: ¡alguien nuevo se ha unido!	Welcome chest: someone new has joined!	תיבת קבלת פנים: מישהו חדש הצטרף!
+~ cofres de benvinguda pels nous jugadors!	 cofres de bienvenida para los nuevos jugadores!	 welcome chests for the new players!	 תיבות קבלת פנים לשחקנים החדשים!
+Esperant que entren tots els companys a la sala...	Esperando a que entren todos los compañeros en la sala...	Waiting for all teammates to enter the room...	ממתינים שכל חבריכם ייכנסו לחדר...
+CAMBRA DE RESSONÀNCIA	CÁMARA DE RESONANCIA	RESONANCE CHAMBER	תא התהודה
+GUÀRDIA D'ELIT	GUARDIA DE ÉLITE	ELITE GUARD	משמר העילית
+Has caigut! Les armes i cures han quedat al terra. Tornaràs quan netegen la sala o al pis següent.	¡Has caído! Las armas y curas se han quedado en el suelo. Volverás cuando limpien la sala o en el piso siguiente.	You fell! Your weapons and heals were left on the ground. You will be back when the room is cleared or on the next floor.	נפלתם! הנשקים והריפויים נשארו על הרצפה. תחזרו כשינקו את החדר או בקומה הבאה.
+Has tornat! Ànims!	¡Has vuelto! ¡Ánimo!	You are back! Good luck!	חזרתם! בהצלחה!
+Has entrat a una partida en marxa. Apareixeràs quan s'acabe la sala.	Has entrado en una partida en marcha. Aparecerás cuando se acabe la sala.	You joined a game in progress. You will appear when the room ends.	הצטרפתם למשחק שכבר התחיל. תופיעו כשהחדר יסתיים.
+<color=#D9544D>HAS CAIGUT</color>\n<size=80%>Esperant els companys...</size>	<color=#D9544D>HAS CAÍDO</color>\n<size=80%>Esperando a los compañeros...</size>	<color=#D9544D>YOU FELL</color>\n<size=80%>Waiting for your teammates...</size>	<color=#D9544D>נפלתם</color>\n<size=80%>ממתינים לחברים...</size>
+~<color=#D9544D>HAS CAIGUT</color> · Espectant a 	<color=#D9544D>HAS CAÍDO</color> · Espectando a 	<color=#D9544D>YOU FELL</color> · Spectating 	<color=#D9544D>נפלתם</color> · צופים ב־
+~\n<size=78%>Tornaràs quan netegen la sala o al pis següent	\n<size=78%>Volverás cuando limpien la sala o en el piso siguiente	\n<size=78%>You will be back when the room is cleared or on the next floor	\n<size=78%>תחזרו כשינקו את החדר או בקומה הבאה
+~ · A / D o clic per canviar de company	 · A / D o clic para cambiar de compañero	 · A / D or click to change teammate	 · A / D או לחיצה להחלפת חבר
+MÀQUINA EXPENEDORA	MÁQUINA EXPENDEDORA	VENDING MACHINE	מכונת מכירה
+MÀQUINA EMBUSSADA	MÁQUINA ATASCADA	JAMMED MACHINE	המכונה תקועה
+Bones, aventurer! Tinc de tot, i el que no tinc, ho aconseguisc... cobrant.	¡Hola, aventurero! Tengo de todo, y lo que no tengo, lo consigo... cobrando.	Hello, adventurer! I have everything, and what I don't have, I get... for a fee.	שלום, הרפתקן! יש לי הכול, ומה שאין לי, אשיג... תמורת תשלום.
+Passe, passe! Que no mossegue. El Mímic sí.	¡Pasa, pasa! Que no muerdo. El Mímico sí.	Come in, come in! I don't bite. The Mimic does.	היכנסו, היכנסו! אני לא נושך. המימיק כן.
+Monedes? Perfecte. Em falten uns quants viatges.	¿Monedas? Perfecto. Me faltan unos cuantos viajes.	Coins? Perfect. I still need a few more trips.	מטבעות? מצוין. עוד כמה טיולים חסרים לי.
+Ací tens la millor botiga de la masmorra. La única, però la millor.	Aquí tienes la mejor tienda de la mazmorra. La única, pero la mejor.	This is the best shop in the dungeon. The only one, but the best.	זו החנות הטובה ביותר במבוך. היחידה, אבל הטובה ביותר.
+Mira, mira, però no toques la màquina. Embussa i es queda la moneda.	Mira, mira, pero no toques la máquina. Se atasca y se queda con la moneda.	Look, look, but don't touch the machine. It jams and keeps the coin.	תסתכלו, תסתכלו, אבל אל תיגעו במכונה. היא נתקעת ובולעת את המטבע.
+Xe, quina sort! Justet vaig cobrir l'estoc de hui.	¡Qué suerte! Justito he repuesto el stock de hoy.	What luck! I just restocked today.	איזה מזל! בדיוק מילאתי היום את המלאי.
+Hui tinc ofertes. Demà, no sé. Depén de com em lleve.	Hoy tengo ofertas. Mañana, no sé. Depende de cómo me levante.	I have deals today. Tomorrow, who knows. Depends on how I wake up.	היום יש לי מבצעים. מחר, לא יודע. תלוי איך אקום.
+Una cura a temps val més que una arma rara. Ho dic per experiència.	Una cura a tiempo vale más que un arma rara. Lo digo por experiencia.	A heal in time is worth more than a rare weapon. I speak from experience.	ריפוי בזמן שווה יותר מנשק נדיר. אני מדבר מניסיון.
+Si ets amic dels Llops de neu, ja m'ho diràs. Jo, de moment, no.	Si eres amigo de los Lobos de nieve, ya me lo dirás. Yo, de momento, no.	If you are friends with the Snow Wolves, let me know. I'm not, for now.	אם אתם חברים של זאבי השלג, תספרו לי. אני, לפי שעה, לא.
+Pague amb monedes i et dic un secret: les parets també tenen oïdes.	Paga con monedas y te digo un secreto: las paredes también tienen oídos.	Pay with coins and I'll tell you a secret: the walls have ears too.	שלמו במטבעות ואגלה לכם סוד: גם לקירות יש אוזניים.
+~Cura 	Cura 	Heal 	ריפוי 
++30 de vida en 3 s	+30 de vida en 3 s	+30 health in 3 s	‎+30 חיים ב-3 שניות
+Una arma de rareza desconeguda	Un arma de rareza desconocida	A weapon of unknown rarity	נשק בנדירות לא ידועה
+Recarregar combustible	Recargar combustible	Refuel	מילוי דלק
+Torna a omplir les armes de trets limitats	Vuelve a llenar las armas de disparos limitados	Refills weapons with limited shots	ממלא מחדש נשקים עם מספר יריות מוגבל
+Un colp i torna 1 moneda	Un golpe y devuelve 1 moneda	One hit and it gives back 1 coin	מכה אחת והוא מחזיר מטבע אחד
+Ja el portes o necessites una ranura lliure.	Ya lo llevas o necesitas una ranura libre.	You already have it or you need a free slot.	כבר יש לכם אותו או שצריך חריץ פנוי.
+Això ja ho han comprat.	Eso ya lo han comprado.	That was already bought.	את זה כבר קנו.
+No tens cap ranura lliure per a una altra arma.	No tienes ninguna ranura libre para otra arma.	You have no free slot for another weapon.	אין לכם חריץ פנוי לנשק נוסף.
+Cap arma per recarregar	Ningún arma para recargar	No weapon to refuel	אין נשק למילוי
+Sense monedes, sense tracte. Torna quan la butxaca pese.	Sin monedas, sin trato. Vuelve cuando el bolsillo pese.	No coins, no deal. Come back when your pocket is heavy.	בלי מטבעות אין עסקה. חזרו כשהכיס יהיה כבד.
+No t'ho puc vendre ara mateix. Torna-ho a provar.	No te lo puedo vender ahora mismo. Vuelve a probar.	I can't sell you that right now. Try again.	אני לא יכול למכור לכם את זה כרגע. נסו שוב.
+No s'ha pogut comprar	No se ha podido comprar	Could not buy	לא ניתן היה לקנות
+Això es pot arreglar. Per un preu, clar.	Eso se puede arreglar. Por un precio, claro.	That can be fixed. For a price, of course.	את זה אפשר לתקן. תמורת מחיר, כמובן.
+Un plaer fer negocis!	¡Un placer hacer negocios!	A pleasure doing business!	תענוג לעשות עסקים!
+Això donarà vida a la teua aventura... o a la meua butxaca.	Esto dará vida a tu aventura... o a mi bolsillo.	This will give life to your adventure... or to my pocket.	זה ייתן חיים להרפתקה שלכם... או לכיס שלי.
+M'has deixat net. Torna a la planta següent.	Me has dejado limpio. Vuelve en la planta siguiente.	You cleaned me out. Come back on the next floor.	ריקנתם אותי. חזרו בקומה הבאה.
+VENDRE CURA	VENDER CURA	SELL HEAL	מכירת ריפוי
+VENDRE ARMA	VENDER ARMA	SELL WEAPON	מכירת נשק
+Mira, mira... i compra.	Mira, mira... y compra.	Look, look... and buy.	תסתכלו, תסתכלו... וקנו.
+Cures. També compra el que no vulgues.	Curas. También compra lo que no quieras.	Heals. I also buy what you don't want.	ריפויים. אני גם קונה מה שלא תרצו.
+TANCAR (Esc)	CERRAR (Esc)	CLOSE (Esc)	סגירה (Esc)
+~Monedes: 	Monedas: 	Coins: 	מטבעות: 
+Cap cura per vendre	Ninguna cura para vender	No heal to sell	אין ריפוי למכירה
+Cap arma per vendre	Ningún arma para vender	No weapon to sell	אין נשק למכירה
+Cuida't! I si veus un Mímic, no el toques.	¡Cuídate! Y si ves un Mímico, no lo toques.	Take care! And if you see a Mimic, don't touch it.	שמרו על עצמכם! ואם תראו מימיק, אל תיגעו בו.
+AMULETS DE L’EQUIP	AMULETOS DEL EQUIPO	TEAM AMULETS	קמעות הקבוצה
+~Tirar 	Tirar 	Drop 	השלכת 
+CANCEL·LAR	CANCELAR	CANCEL	ביטול
+Tria un amulet	Elige un amuleto	Choose an amulet	בחרו קמע
+Quin amulet vols substituir?	¿Qué amuleto quieres sustituir?	Which amulet do you want to replace?	איזה קמע תרצו להחליף?
+DESCARTAR OFERTA	DESCARTAR OFERTA	DISCARD OFFER	ביטול ההצעה
+Ranura buida	Ranura vacía	Empty slot	חריץ ריק
+Para un colp cada 15 s.	Para un golpe cada 15 s.	Blocks one hit every 15 s.	חוסם מכה אחת כל 15 שניות.
+Pedra afiladora	Piedra de afilar	Whetstone	אבן משחזת
++1 de mal cada tercer impacte.	+1 de daño cada tercer impacto.	+1 damage every third hit.	‎+1 נזק בכל פגיעה שלישית.
+Rellotge de sorra	Reloj de arena	Hourglass	שעון חול
+−12 % de temps entre atacs, amb un mínim de 0,08 s.	−12 % de tiempo entre ataques, con un mínimo de 0,08 s.	−12% time between attacks, with a minimum of 0.08 s.	‎−12% זמן בין התקפות, עם מינימום של 0.08 שנ'.
++10 % de velocitat.	+10 % de velocidad.	+10% speed.	‎+10% מהירות.
+Atrau monedes i cures a quatre caselles.	Atrae monedas y curas a cuatro casillas.	Attracts coins and heals from four tiles away.	מושך מטבעות וריפויים מארבעה ריבועים.
+Cor de pedra	Corazón de piedra	Stone heart	לב אבן
++1 de vida màxima.	+1 de vida máxima.	+1 max health.	‎+1 חיים מקסימליים.
+Ull de falcó	Ojo de halcón	Falcon eye	עין הנץ
++20 % d’abast i +15 % de camp de visió.	+20 % de alcance y +15 % de campo de visión.	+20% range and +15% field of view.	‎+20% טווח ו-+15% שדה ראייה.
+Gota de verí	Gota de veneno	Drop of poison	טיפת רעל
+25 % de probabilitat d’enverinar durant 3 s.	25 % de probabilidad de envenenar durante 3 s.	25% chance to poison for 3 s.	25% סיכוי להרעיל למשך 3 שניות.
+Dent de vampir	Diente de vampiro	Vampire fang	שן ערפד
+Cura 1 cor cada 12 enemics derrotats.	Cura 1 corazón cada 12 enemigos derrotados.	Heals 1 heart for every 12 enemies defeated.	מרפא לב אחד על כל 12 אויבים שהובסו.
+Moneda de la sort	Moneda de la suerte	Lucky coin	מטבע המזל
++25 % en monedes i 15 % de pujar la qualitat del botí d’un cofre.	+25 % en monedas y 15 % de subir la calidad del botín de un cofre.	+25% coins and a 15% chance to raise the quality of a chest's loot.	‎+25% מטבעות ו-15% סיכוי לשדרג את איכות השלל מתיבה.
+Torna 1 de mal a qui et pega cos a cos.	Devuelve 1 de daño a quien te pega cuerpo a cuerpo.	Returns 1 damage to whoever hits you in melee.	מחזיר נזק אחד למי שפוגע בכם בקרב צמוד.
+Espines	Espinas	Thorns	קוצים
+Ploma de fènix	Pluma de fénix	Phoenix feather	נוצת עוף החול
+Reneixes una vegada amb el 50 % de vida.	Renaces una vez con el 50 % de vida.	You are reborn once with 50% health.	קמים לתחייה פעם אחת עם 50% חיים.
+Cor de dragó	Corazón de dragón	Dragon heart	לב דרקון
++30 % de mal amb menys del 30 % de vida.	+30 % de daño con menos del 30 % de vida.	+30% damage below 30% health.	‎+30% נזק כשיש פחות מ-30% חיים.
+Mirall trencat	Espejo roto	Broken mirror	מראה שבורה
+Els projectils guanyen un rebot.	Los proyectiles ganan un rebote.	Projectiles gain one bounce.	לקליעים יש קפיצה נוספת.
+Llibre prohibit	Libro prohibido	Forbidden book	ספר אסור
++50 % de mal i −1 de vida màxima.	+50 % de daño y −1 de vida máxima.	+50% damage and −1 max health.	‎+50% נזק ו-−1 חיים מקסימליים.
+Estrella caiguda	Estrella caída	Fallen star	כוכב שנפל
+Cada 10 s fa 6 de mal en àrea al voltant de l’enemic més fort.	Cada 10 s hace 6 de daño en área alrededor del enemigo más fuerte.	Every 10 s deals 6 area damage around the strongest enemy.	כל 10 שניות גורם 6 נזק באזור סביב האויב החזק ביותר.
++5 de mal cada tercer impacte.	+5 de daño cada tercer impacto.	+5 damage every third hit.	‎+5 נזק בכל פגיעה שלישית.
+−12 % de temps entre atacs.	−12 % de tiempo entre ataques.	−12% time between attacks.	‎−12% זמן בין התקפות.
+Agafes cures i potenciadors des de més lluny.	Coges curas y potenciadores desde más lejos.	You pick up heals and power-ups from farther away.	אוספים ריפויים ובוסטים ממרחק גדול יותר.
++15 de vida màxima.	+15 de vida máxima.	+15 max health.	‎+15 חיים מקסימליים.
+25 % d’enverinar: 10 de mal en 3 s.	25 % de envenenar: 10 de daño en 3 s.	25% to poison: 10 damage over 3 s.	25% להרעיל: 10 נזק ב-3 שניות.
+Recuperes 30 de vida en eliminar un rival.	Recuperas 30 de vida al eliminar a un rival.	You recover 30 health when you eliminate a rival.	מתאוששים ב-30 חיים כשמחסלים יריב.
+15 % de millorar l’arma d’un cofre.	15 % de mejorar el arma de un cofre.	15% chance to upgrade a chest's weapon.	15% סיכוי לשדרג את הנשק מתיבה.
+Torna 5 de mal a qui et pega de prop.	Devuelve 5 de daño a quien te pega de cerca.	Returns 5 damage to whoever hits you up close.	מחזיר 5 נזק למי שפוגע בכם מקרוב.
+Una vegada per partida, no caus: et quedes amb mitja vida.	Una vez por partida, no caes: te quedas con media vida.	Once per game, you don't fall: you keep half your health.	פעם אחת במשחק אתם לא נופלים: נשארים עם חצי חיים.
++30 % de mal i −20 de vida màxima.	+30 % de daño y −20 de vida máxima.	+30% damage and −20 max health.	‎+30% נזק ו-−20 חיים מקסימליים.
+~SEMPRE: 	SIEMPRE: 	ALWAYS: 	תמיד: 
+~QUAN PASSA (t'avisa): 	CUANDO PASA (te avisa): 	WHEN IT HAPPENS (you get a notice): 	כשזה קורה (תקבלו הודעה): 
+Nom del jugador	Nombre del jugador	Player name	שם השחקן
+WASD o arrossega el ratolí per moure la canica	WASD o arrastra el ratón para mover la canica	WASD or drag the mouse to move the marble	WASD או גררו את העכבר כדי להזיז את הגולה
+Col·lecció	Colección	Collection	אוסף
+OBRIR TENDA	ABRIR TIENDA	OPEN SHOP	פתיחת חנות
+~COMPRAR · 	COMPRAR · 	BUY · 	קנייה · 
+BARRET CONSEGUIT!!	¡¡SOMBRERO CONSEGUIDO!!	HAT UNLOCKED!!	כובע נפתח!!
+ESTELA CONSEGUIDA!!	¡¡ESTELA CONSEGUIDA!!	TRAIL UNLOCKED!!	שובל נפתח!!
+SKIN CONSEGUIDA!!	¡¡SKIN CONSEGUIDA!!	SKIN UNLOCKED!!	סקין נפתח!!
+Exclusiva secreta · ja la tens a PERSONALITZAR	Exclusiva secreta · ya la tienes en PERSONALIZAR	Secret exclusive · you now have it in CUSTOMIZE	בלעדי סודי · כבר יש לכם אותו בהתאמה אישית
+Sense qualitat	Sin calidad	No quality	ללא איכות
+TRIA LA TEUA EXPEDICIÓ	ELIGE TU EXPEDICIÓN	CHOOSE YOUR EXPEDITION	בחרו את המסע שלכם
+El mode Creador arriba a la v1.6	El modo Creador llega en la v1.6	Creator mode arrives in v1.6	מצב היוצר מגיע בגרסה 1.6
+JUGAR MAPA GUARDAT	JUGAR MAPA GUARDADO	PLAY SAVED MAP	שחקו מפה שמורה
+IMPORTAR CODI I JUGAR	IMPORTAR CÓDIGO Y JUGAR	IMPORT CODE AND PLAY	ייבאו קוד ושחקו
+Tresors, trampes i bosses.	Tesoros, trampas y jefes.	Treasure, traps and bosses.	אוצרות, מלכודות ובוסים.
+JUGAR EN SOLITARI	JUGAR EN SOLITARIO	PLAY SOLO	משחק יחיד
+Mapa de proves	Mapa de pruebas	Test map	מפת ניסוי
+Practica el moviment i la punteria.	Practica el movimiento y la puntería.	Practise movement and aim.	תרגלו תנועה וכיוון.
+Per codi, LAN o Internet.	Por código, LAN o Internet.	By code, LAN or Internet.	בקוד, ב-LAN או באינטרנט.
+VEURE SALES	VER SALAS	VIEW ROOMS	צפייה בחדרים
+Dibuixa i guarda els teus mapes.	Dibuja y guarda tus mapas.	Draw and save your maps.	ציירו ושמרו את המפות שלכם.
+OBRIR EDITOR	ABRIR EDITOR	OPEN EDITOR	פתיחת העורך
+L'editor és només per a PC. Pots jugar codis de mapa ací.	El editor es solo para PC. Puedes jugar códigos de mapa aquí.	The editor is PC only. You can play map codes here.	העורך זמין רק במחשב. אפשר לשחק כאן קודי מפה.
+~Mapa 	Mapa 	Map 	מפה 
+CREADOR NOMÉS A PC	CREADOR SOLO EN PC	CREATOR ON PC ONLY	יוצר במחשב בלבד
+NO DISPONIBLE	NO DISPONIBLE	NOT AVAILABLE	לא זמין
+~Mapa «	Mapa «	Map «	מפה «
+~» esborrat.	» borrado.	» deleted.	» נמחקה.
+~No s'ha pogut esborrar «	No se ha podido borrar «	Could not delete «	לא ניתן היה למחוק את «
+~Torna a clicar la paperera de «	Vuelve a hacer clic en la papelera de «	Click the bin of «	לחצו שוב על הפח של «
+~» per esborrar-lo. No es pot desfer.	» para borrarlo. No se puede deshacer.	» again to delete it. This cannot be undone.	» כדי למחוק אותה. אי אפשר לבטל.
+JUGAR UN MAPA GUARDAT	JUGAR UN MAPA GUARDADO	PLAY A SAVED MAP	שחקו מפה שמורה
+Encara no hi ha mapes guardats. Crea'n un al Creador.	Aún no hay mapas guardados. Crea uno en el Creador.	There are no saved maps yet. Make one in the Creator.	עדיין אין מפות שמורות. צרו אחת ביוצר.
+IMPORTAR UN MAPA PER CODI	IMPORTAR UN MAPA POR CÓDIGO	IMPORT A MAP BY CODE	ייבוא מפה בקוד
+Enganxa un codi CVM1 per jugar este mapa en este dispositiu.	Pega un código CVM1 para jugar este mapa en este dispositivo.	Paste a CVM1 code to play this map on this device.	הדביקו קוד CVM1 כדי לשחק במפה הזו במכשיר הזה.
+JUGAR MAPA	JUGAR MAPA	PLAY MAP	שחקו מפה
+El mapa no cap en un codi de text; comparteix el fitxer.	El mapa no cabe en un código de texto; comparte el archivo.	The map does not fit in a text code; share the file.	המפה לא נכנסת בקוד טקסט; שתפו את הקובץ.
+Versió de mapa incompatible.	Versión de mapa incompatible.	Incompatible map version.	גרסת מפה לא תואמת.
+Mida de mapa no vàlida.	Tamaño de mapa no válido.	Invalid map size.	גודל מפה לא תקין.
+Capes del mapa no vàlides.	Capas del mapa no válidas.	Invalid map layers.	שכבות מפה לא תקינות.
+Nombre de blocs no vàlid.	Número de bloques no válido.	Invalid block count.	מספר בלוקים לא תקין.
+Hi ha una cel·la no vàlida.	Hay una celda no válida.	There is an invalid cell.	יש תא לא תקין.
+Hi ha cel·les duplicades dins d'una capa.	Hay celdas duplicadas dentro de una capa.	There are duplicate cells in a layer.	יש תאים כפולים בתוך שכבה.
+Objectes del mapa fora dels límits.	Objetos del mapa fuera de los límites.	Map objects out of bounds.	עצמי מפה מחוץ לגבולות.
+Falta el punt d'aparició del jugador. Afig-lo al Creador abans de jugar.	Falta el punto de aparición del jugador. Añádelo en el Creador antes de jugar.	The player spawn point is missing. Add it in the Creator before playing.	חסרה נקודת הופעה של השחקן. הוסיפו אותה ביוצר לפני המשחק.
+El mapa és massa gran.	El mapa es demasiado grande.	The map is too big.	המפה גדולה מדי.
+TORNAR AL LOBBY	VOLVER AL LOBBY	BACK TO LOBBY	חזרה ללובי
+EIXIR DE LA PARTIDA	SALIR DE LA PARTIDA	LEAVE THE GAME	יציאה מהמשחק
+TORNAR A L'EDITOR	VOLVER AL EDITOR	BACK TO EDITOR	חזרה לעורך
+~PROVAR: 	PROBAR: 	TEST: 	בדיקה: 
+Fletxes o WASD per moure't	Flechas o WASD para moverte	Arrow keys or WASD to move	חיצים או WASD לתנועה
+MAPA COMPLETAT!	¡MAPA COMPLETADO!	MAP COMPLETED!	המפה הושלמה!
+Un bloc sòlid et talla el pas.	Un bloque sólido te corta el paso.	A solid block blocks your way.	בלוק מוצק חוסם את דרככם.
+MAPA ONLINE	MAPA ONLINE	ONLINE MAP	מפה מקוונת
+MAPA ONLINE · Arriba al portal	MAPA ONLINE · Llega al portal	ONLINE MAP · Reach the portal	מפה מקוונת · הגיעו לפורטל
+MAPA LLIURE	MAPA LIBRE	FREE MAP	מפה חופשית
+Arriba al portal per completar el mapa	Llega al portal para completar el mapa	Reach the portal to complete the map	הגיעו לפורטל כדי להשלים את המפה

@@ -1,0 +1,37 @@
+CURA INTEL·LIGENT (CLIC DRET): SÍ	CURA INTELIGENTE (CLIC DERECHO): SÍ	SMART HEAL (RIGHT CLICK): YES	ריפוי חכם (לחיצה ימנית): כן
+CURA INTEL·LIGENT (CLIC DRET): NO	CURA INTELIGENTE (CLIC DERECHO): NO	SMART HEAL (RIGHT CLICK): NO	ריפוי חכם (לחיצה ימנית): לא
+NÚMEROS DE DANY: SÍ	NÚMEROS DE DAÑO: SÍ	DAMAGE NUMBERS: YES	מספרי נזק: כן
+NÚMEROS DE DANY: NO	NÚMEROS DE DAÑO: NO	DAMAGE NUMBERS: NO	מספרי נזק: לא
+AIM AMB REBOTS (DISC): SÍ	PUNTERÍA CON REBOTES (DISCO): SÍ	BOUNCE AIM (DISC): YES	כיוון עם קפיצות (דיסק): כן
+AIM AMB REBOTS (DISC): NO	PUNTERÍA CON REBOTES (DISCO): NO	BOUNCE AIM (DISC): NO	כיוון עם קפיצות (דיסק): לא
+SÍ	SÍ	YES	כן
+verd	verde	green	ירוק
+comú	común	common	נפוץ
+rar	raro	rare	נדיר
+èpic	épico	epic	אפי
+llegendari	legendario	legendary	אגדי
+Cofre {0}	Cofre {0}	{0} chest	תיבה {0}
+{0} · {1} de dany	{0} · {1} de daño	{0} · {1} damage	{0} · {1} נזק
++{0} cors	+{0} corazones	+{0} hearts	‎+{0} לבבות
++1 cor	+1 corazón	+1 heart	‎+1 לב
+BOSS · {0} de vida	JEFE · {0} de vida	BOSS · {0} health	בוס · {0} חיים
+{0} de vida	{0} de vida	{0} health	{0} חיים
+{0} · arma aleatòria	{0} · arma aleatoria	{0} · random weapon	{0} · נשק אקראי
+{0} objectes fora	{0} objetos fuera	{0} items removed	{0} חפצים הוסרו
+{0} cofres fora	{0} cofres fuera	{0} chests removed	{0} תיבות הוסרו
+{0} enemics fora	{0} enemigos fuera	{0} enemies removed	{0} אויבים הוסרו
+{0} sala · actualitzat fa {1} s	{0} sala · actualizado hace {1} s	{0} room · updated {1} s ago	{0} חדר · עודכן לפני {1} שנ'
+{0} sales · actualitzat fa {1} s	{0} salas · actualizado hace {1} s	{0} rooms · updated {1} s ago	{0} חדרים · עודכן לפני {1} שנ'
+{0} sala	{0} sala	{0} room	{0} חדר
+{0} sales	{0} salas	{0} rooms	{0} חדרים
+<color=#8AA4A8>Jugadors</color>  {0} de {1}\n	<color=#8AA4A8>Jugadores</color>  {0} de {1}\n	<color=#8AA4A8>Players</color>  {0} of {1}\n	<color=#8AA4A8>שחקנים</color>  {0} מתוך {1}\n
+<color=#8AA4A8>Jugadors</color>  {0} de {1}	<color=#8AA4A8>Jugadores</color>  {0} de {1}	<color=#8AA4A8>Players</color>  {0} of {1}	<color=#8AA4A8>שחקנים</color>  {0} מתוך {1}
+Zona: {0} s	Zona: {0} s	Zone: {0} s	אזור: {0} שנ'
+{0} monedes al teu total	{0} monedas a tu total	{0} coins added to your total	{0} מטבעות נוספו לסך שלכם
+Clau: {0}	Llave: {0}	Key: {0}	מפתח: {0}
+Ronda {0}	Ronda {0}	Round {0}	סיבוב {0}
+RONDA {0}   <color=#59A6FF>{1}</color>  —  <color=#FF6159>{2}</color>   (a {3})	RONDA {0}   <color=#59A6FF>{1}</color>  —  <color=#FF6159>{2}</color>   (a {3})	ROUND {0}   <color=#59A6FF>{1}</color>  —  <color=#FF6159>{2}</color>   (to {3})	סיבוב {0}   <color=#59A6FF>{1}</color>  —  <color=#FF6159>{2}</color>   (עד {3})
+<color=#59A6FF>{0}</color>  —  <color=#FF6159>{1}</color>   (a {2})	<color=#59A6FF>{0}</color>  —  <color=#FF6159>{1}</color>   (a {2})	<color=#59A6FF>{0}</color>  —  <color=#FF6159>{1}</color>   (to {2})	<color=#59A6FF>{0}</color>  —  <color=#FF6159>{1}</color>   (עד {2})
+Reapareixes en {0}	Reapareces en {0}	Respawning in {0}	חוזרים בעוד {0}
+<size=60%>Reapareixes en {0}</size>	<size=60%>Reapareces en {0}</size>	<size=60%>Respawning in {0}</size>	<size=60%>חוזרים בעוד {0}</size>
+Reapareixes en {0}s	Reapareces en {0}s	Respawning in {0}s	חוזרים בעוד {0} שנ'

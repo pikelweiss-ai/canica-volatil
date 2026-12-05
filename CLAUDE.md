@@ -1,3 +1,5 @@
 > **Si és la primera vegada que treballes en este projecte en este PC: llig primer l'apartat «SI ETS CLAUDE» de [CONTINUAR_EN_ALTRE_PC.md](CONTINUAR_EN_ALTRE_PC.md).** El vault està en `%USERPROFILE%\memoria-claude`.
 
 > Per continuar Canica Volàtil, llig primer [com continuar en un altre PC](CONTINUAR_EN_ALTRE_PC.md), [el traspàs de la v1.7](TRASPAS_CODEX_V170.md), [el pilot](PILOT_V170.md) i [el full de ruta](Docs/ROADMAP.md). Si necessites les notes personals de Ferran, actualitza el repositori `C:\Users\Usuario\memoria-claude` i consulta «Canica Alpha.md» i «Perfil.md».
+
+> **Idiomes (norma de Ferran, 5/12/2026):** tot text visible nou del joc s'ha de traduir al castellà, l'anglés i l'hebreu abans de donar la feina per feta. Les traduccions són a `Tools/V171/loc/parts/*.txt` (format `valencià ## castellà ## anglés ## hebreu`); passa `py Tools/V171/loc/build.py` per a validar-les i generar `Assets/Resources/Traduccions/`, i `py Tools/V171/loc/check.py` per a vore si queda alguna frase del codi sense traduir. Més detalls a `Tools/V171/loc/PROGRES.md`. Si tens dubtes d'un nom (enemic, arma, mapa), pregunta-li a Ferran.

@@ -1,0 +1,372 @@
+# Arrels dels noms dels blocs: arrel ## castellà ## anglés ## hebreu. gen-blocs.py hi afig el sufix de la peça (NE, centre, dre...) i escriu parts/10-blocs.txt
+# ---- Bany
+Banyera ## Bañera ## Bathtub ## אמבטיה
+Catifa bany ## Alfombra de baño ## Bath mat ## שטיחון אמבטיה
+Cistella roba ## Cesto de la ropa ## Laundry basket ## סל כביסה
+Cortina dutxa ## Cortina de ducha ## Shower curtain ## וילון מקלחת
+Lavabo ## Lavabo ## Sink ## כיור
+Mirall ## Espejo ## Mirror ## מראה
+Mosaic bany ## Mosaico de baño ## Bathroom mosaic ## פסיפס אמבטיה
+Paret bany blau ## Pared de baño azul ## Blue bathroom wall ## קיר אמבטיה כחול
+Plat dutxa ## Plato de ducha ## Shower tray ## אגן מקלחת
+Rajola bany blava ## Baldosa de baño azul ## Blue bathroom tile ## אריח אמבטיה כחול
+Rajola bany verda ## Baldosa de baño verde ## Green bathroom tile ## אריח אמבטיה ירוק
+Tovalloler ## Toallero ## Towel rail ## מתלה מגבות
+Vater ## Inodoro ## Toilet ## אסלה
+# ---- Cuina
+Cadira cuina ## Silla de cocina ## Kitchen chair ## כיסא מטבח
+Cistella fruita ## Cesta de fruta ## Fruit basket ## סל פירות
+Encimera fusta ## Encimera de madera ## Wooden countertop ## משטח עבודה מעץ
+Encimera granit ## Encimera de granito ## Granite countertop ## משטח עבודה מגרניט
+Encimera marbre ## Encimera de mármol ## Marble countertop ## משטח עבודה משיש
+Fogons apagats ## Fogones apagados ## Stove (off) ## כיריים כבויות
+Fogons encesos ## Fogones encendidos ## Stove (on) ## כיריים דולקות
+Fregadora ## Fregadero ## Kitchen sink ## כיור מטבח
+Nevera dalt ## Nevera (parte alta) ## Fridge (top) ## מקרר (חלק עליון)
+Olla ## Olla ## Pot ## סיר
+Paella ## Paella ## Paella pan ## מחבת פאייה
+Paret cuina blanca ## Pared de cocina blanca ## White kitchen wall ## קיר מטבח לבן
+Rajola cuina negra ## Baldosa de cocina negra ## Black kitchen tile ## אריח מטבח שחור
+Rentadora ## Lavadora ## Washing machine ## מכונת כביסה
+Taula cuina fusta ## Mesa de cocina de madera ## Wooden kitchen table ## שולחן מטבח מעץ
+Taula cuina mantell ## Mesa de cocina con mantel ## Kitchen table with cloth ## שולחן מטבח עם מפה
+# ---- Escola
+Cadira classe marro ## Silla de clase marrón ## Brown classroom chair ## כיסא כיתה חום
+Cadira classe verda ## Silla de clase verde ## Green classroom chair ## כיסא כיתה ירוק
+Linoleum escola ## Linóleo de escuela ## School linoleum ## לינולאום בית ספר
+Llibres ## Libros ## Books ## ספרים
+Mapa mundi ## Mapamundi ## World map ## מפת עולם
+Motxilla blava ## Mochila azul ## Blue backpack ## תיק גב כחול
+Motxilla roja ## Mochila roja ## Red backpack ## תיק גב אדום
+Paret escola ## Pared de escuela ## School wall ## קיר בית ספר
+Pissarra ## Pizarra ## Blackboard ## לוח
+Prestatge llibres ## Estantería de libros ## Bookshelf ## מדף ספרים
+Pupitre marro ## Pupitre marrón ## Brown school desk ## שולחן תלמיד חום
+Pupitre verd ## Pupitre verde ## Green school desk ## שולחן תלמיד ירוק
+Rellotge ## Reloj ## Clock ## שעון
+Taula classe marro ## Mesa de clase marrón ## Brown classroom table ## שולחן כיתה חום
+Taula classe verda ## Mesa de clase verde ## Green classroom table ## שולחן כיתה ירוק
+Taula llarga marro ## Mesa larga marrón ## Brown long table ## שולחן ארוך חום
+Taula llarga verda ## Mesa larga verde ## Green long table ## שולחן ארוך ירוק
+Taula professor ## Mesa del profesor ## Teacher's desk ## שולחן המורה
+# ---- Hospital
+Armariet medicaments ## Armario de medicamentos ## Medicine cabinet ## ארון תרופות
+Balanca ## Báscula ## Scale ## משקל
+Banc espera ## Banco de espera ## Waiting bench ## ספסל המתנה
+Cadira rodes ## Silla de ruedas ## Wheelchair ## כיסא גלגלים
+Carro medicaments ## Carro de medicamentos ## Medicine trolley ## עגלת תרופות
+Cortina hospital ## Cortina de hospital ## Hospital curtain ## וילון בית חולים
+Gotejador ## Gotero ## IV drip ## עירוי
+Lavabo hospital ## Lavabo de hospital ## Hospital sink ## כיור בית חולים
+Linoleum blau ## Linóleo azul ## Blue linoleum ## לינולאום כחול
+Llit hospital ## Cama de hospital ## Hospital bed ## מיטת בית חולים
+Llitera ## Litera ## Bunk bed ## מיטת קומותיים
+Llum quirurgic ## Luz quirúrgica ## Surgical light ## מנורת ניתוח
+Monitor constants ## Monitor de constantes ## Vital signs monitor ## מוניטור סימנים חיוניים
+Mostrador ## Mostrador ## Counter ## דלפק
+Paret quirofan ## Pared de quirófano ## Operating room wall ## קיר חדר ניתוח
+Passadis linia ## Pasillo con línea ## Corridor with line ## מסדרון עם קו
+Rajola quirofan ## Baldosa de quirófano ## Operating room tile ## אריח חדר ניתוח
+Senyal ## Señal ## Sign ## שלט
+Taula quirurgica ## Mesa quirúrgica ## Operating table ## שולחן ניתוח
+# ---- Laboratori
+Armari reactius ## Armario de reactivos ## Reagent cabinet ## ארון ריאגנטים
+Balanca precisio ## Balanza de precisión ## Precision balance ## משקל דיוק
+Banc blanc ## Banco blanco ## White bench ## שולחן עבודה לבן
+Banc lab ## Banco de laboratorio ## Lab bench ## שולחן מעבדה
+Bec bunsen ## Mechero Bunsen ## Bunsen burner ## מבער בונזן
+Bobina tesla ## Bobina Tesla ## Tesla coil ## סליל טסלה
+Campana extractora ## Campana extractora ## Extractor hood ## קולט אדים
+Centrifuga ## Centrífuga ## Centrifuge ## צנטריפוגה
+Cuba blava ## Cuba azul ## Blue vat ## בריכת מעבדה כחולה
+Cuba lila ## Cuba lila ## Purple vat ## בריכת מעבדה סגולה
+Cuba taronja ## Cuba naranja ## Orange vat ## בריכת מעבדה כתומה
+Cuba verda ## Cuba verde ## Green vat ## בריכת מעבדה ירוקה
+Espectrometre ## Espectrómetro ## Spectrometer ## ספקטרומטר
+Gabia ratolins ## Jaula de ratones ## Mouse cage ## כלוב עכברים
+Gradeta provetes ## Gradilla de tubos ## Test tube rack ## מעמד מבחנות
+Matras blau ## Matraz azul ## Blue flask ## בקבוק כחול
+Matras lila ## Matraz lila ## Purple flask ## בקבוק סגול
+Matras verd ## Matraz verde ## Green flask ## בקבוק ירוק
+Matras vermell ## Matraz rojo ## Red flask ## בקבוק אדום
+Microscopi ## Microscopio ## Microscope ## מיקרוסקופ
+Paret lab blanca ## Pared de laboratorio blanca ## White lab wall ## קיר מעבדה לבן
+Paret lab metall ## Pared de laboratorio metálica ## Metal lab wall ## קיר מעבדה מתכת
+Rajola lab blanca ## Baldosa de laboratorio blanca ## White lab tile ## אריח מעבדה לבן
+Senyal biologic ## Señal de riesgo biológico ## Biohazard sign ## שלט סכנה ביולוגית
+Senyal radioactiu ## Señal radiactiva ## Radioactive sign ## שלט קרינה
+Sol epoxi ## Suelo epoxi ## Epoxy floor ## רצפת אפוקסי
+Sol perill ## Suelo de peligro ## Hazard floor ## רצפת סכנה
+Sol reixa ## Suelo de rejilla ## Grate floor ## רצפת רשת
+Tamboret ## Taburete ## Stool ## שרפרף
+Tanc mostra blau ## Tanque de muestras azul ## Blue sample tank ## מיכל דגימות כחול
+Tanc mostra lila ## Tanque de muestras lila ## Purple sample tank ## מיכל דגימות סגול
+Tanc mostra verd ## Tanque de muestras verde ## Green sample tank ## מיכל דגימות ירוק
+Tuberia ## Tubería ## Pipe ## צינור
+Tuberia verda ## Tubería verde ## Green pipe ## צינור ירוק
+Valvula ## Válvula ## Valve ## שסתום
+# ---- Metall
+Antilliscant blau ## Antideslizante azul ## Blue anti-slip ## מונע החלקה כחול
+Antilliscant daurat ## Antideslizante dorado ## Gold anti-slip ## מונע החלקה זהוב
+Antilliscant fosc ## Antideslizante oscuro ## Dark anti-slip ## מונע החלקה כהה
+Antilliscant gris ## Antideslizante gris ## Grey anti-slip ## מונע החלקה אפור
+Antilliscant rovellat ## Antideslizante oxidado ## Rusty anti-slip ## מונע החלקה חלוד
+Barres blau ## Barras azules ## Blue bars ## סורגים כחולים
+Barres fosc ## Barras oscuras ## Dark bars ## סורגים כהים
+Barres gris ## Barras grises ## Grey bars ## סורגים אפורים
+Metall placa ## Placa de metal ## Metal plate ## לוח מתכת
+Reixa metall ## Rejilla de metal ## Metal grate ## רשת מתכת
+# ---- Moderns
+CotxeVertical blanc ## Coche vertical blanco ## White car (vertical) ## מכונית לבנה (אנכית)
+CotxeVertical blau ## Coche vertical azul ## Blue car (vertical) ## מכונית כחולה (אנכית)
+CotxeVertical groc ## Coche vertical amarillo ## Yellow car (vertical) ## מכונית צהובה (אנכית)
+CotxeVertical roig ## Coche vertical rojo ## Red car (vertical) ## מכונית אדומה (אנכית)
+Cotxe blanc ## Coche blanco ## White car ## מכונית לבנה
+Cotxe blau ## Coche azul ## Blue car ## מכונית כחולה
+Cotxe groc ## Coche amarillo ## Yellow car ## מכונית צהובה
+Cotxe roig ## Coche rojo ## Red car ## מכונית אדומה
+Formigo pulit ## Hormigón pulido ## Polished concrete ## בטון מלוטש
+Laminat gris ## Laminado gris ## Grey laminate ## למינט אפור
+Linoleum verd ## Linóleo verde ## Green linoleum ## לינולאום ירוק
+Moqueta oficina ## Moqueta de oficina ## Office carpet ## שטיח משרד
+Paret cortina vidre ## Pared de muro cortina ## Glass curtain wall ## קיר מסך זכוכית
+Paret hospital ## Pared de hospital ## Hospital wall ## קיר בית חולים
+Paret oficina ## Pared de oficina ## Office wall ## קיר משרד
+Paret supermercat ## Pared de supermercado ## Supermarket wall ## קיר סופרמרקט
+Rajola cuina ## Baldosa de cocina ## Kitchen tile ## אריח מטבח
+Rajola hospital ## Baldosa de hospital ## Hospital tile ## אריח בית חולים
+Terrazzo ## Terrazo ## Terrazzo ## טרצו
+# ---- Natura
+Aigua fosca ## Agua turbia ## Murky water ## מים עכורים
+Aigua nit ## Agua de noche ## Night water ## מי לילה
+Aigua profunda ## Agua profunda ## Deep water ## מים עמוקים
+Fulles ceri ## Hojas de cerezo ## Cherry leaves ## עלי דובדבן
+Fulles tardor ## Hojas de otoño ## Autumn leaves ## עלי סתיו
+Fulles verd ## Hojas verdes ## Green leaves ## עלים ירוקים
+Gel bombolles ## Hielo con burbujas ## Bubbly ice ## קרח עם בועות
+Gel esquerdat ## Hielo agrietado ## Cracked ice ## קרח סדוק
+Gel esquerdat estrella ## Hielo agrietado en estrella ## Star-cracked ice ## קרח סדוק בצורת כוכב
+Gel esquerdat forat ## Hielo agrietado con agujero ## Cracked ice with hole ## קרח סדוק עם חור
+Gel esquerdat fosc ## Hielo agrietado oscuro ## Dark cracked ice ## קרח סדוק כהה
+Gel esquerdat llarga ## Hielo agrietado largo ## Long cracked ice ## קרח סדוק ארוך
+Gel esquerdat xarxa ## Hielo agrietado en red ## Web-cracked ice ## קרח סדוק ברשת
+Gel glacera ## Hielo glaciar ## Glacier ice ## קרח קרחון
+Gel net ## Hielo limpio ## Clear ice ## קרח צלול
+Gel trencat ## Hielo roto ## Broken ice ## קרח שבור
+Gespa 1 ## Césped 1 ## Grass 1 ## דשא 1
+Gespa alta ## Césped alto ## Tall grass ## דשא גבוה
+Gespa cami ## Camino en el césped ## Grass path ## שביל בדשא
+Gespa cami canto ## Camino en el césped (esquina) ## Grass path (corner) ## שביל בדשא (פינה)
+Gespa cami final ## Camino en el césped (final) ## Grass path (end) ## שביל בדשא (סוף)
+Gespa cami recte ## Camino en el césped (recto) ## Grass path (straight) ## שביל בדשא (ישר)
+Gespa flors blaves ## Césped con flores azules ## Grass with blue flowers ## דשא עם פרחים כחולים
+Gespa flors grogues ## Césped con flores amarillas ## Grass with yellow flowers ## דשא עם פרחים צהובים
+Gespa flors liles ## Césped con flores lilas ## Grass with lilac flowers ## דשא עם פרחים סגולים
+Gespa flors margarides ## Césped con margaritas ## Grass with daisies ## דשא עם חיננית
+Gespa flors mixtes ## Césped con flores variadas ## Grass with mixed flowers ## דשא עם פרחים מעורבים
+Gespa flors roselles ## Césped con amapolas ## Grass with poppies ## דשא עם פרגים
+Gespa flors roses ## Césped con flores rosas ## Grass with pink flowers ## דשא עם פרחים ורודים
+Gespa fosca ## Césped oscuro ## Dark grass ## דשא כהה
+Gespa lavanda ## Césped con lavanda ## Grass with lavender ## דשא עם לבנדר
+Gespa seca ## Césped seco ## Dry grass ## דשא יבש
+Gespa trevols ## Césped con tréboles ## Grass with clovers ## דשא עם תלתן
+Mineral ametista ## Mineral de amatista ## Amethyst ore ## עפרת אמטיסט
+Mineral carbo ## Mineral de carbón ## Coal ore ## עפרת פחם
+Mineral coure ## Mineral de cobre ## Copper ore ## עפרת נחושת
+Mineral diamant ## Mineral de diamante ## Diamond ore ## עפרת יהלום
+Mineral ferro ## Mineral de hierro ## Iron ore ## עפרת ברזל
+Mineral maragda ## Mineral de esmeralda ## Emerald ore ## עפרת אזמרגד
+Mineral or ## Mineral de oro ## Gold ore ## עפרת זהב
+Mineral robi ## Mineral de rubí ## Ruby ore ## עפרת אודם
+Molsa ## Musgo ## Moss ## אזוב
+Roca cova 1 ## Roca de cueva 1 ## Cave rock 1 ## סלע מערה 1
+Roca cova blava ## Roca de cueva azul ## Blue cave rock ## סלע מערה כחול
+Roca cova gran ## Roca de cueva grande ## Large cave rock ## סלע מערה גדול
+Roca cova magma ## Roca de cueva de magma ## Magma cave rock ## סלע מערה של מאגמה
+Roca cova marro ## Roca de cueva marrón ## Brown cave rock ## סלע מערה חום
+Roca cova molsa ## Roca de cueva con musgo ## Mossy cave rock ## סלע מערה מכוסה אזוב
+# ---- Objectes
+Armari metal ## Armario de metal ## Metal cabinet ## ארון מתכת
+Cadira oficina ## Silla de oficina ## Office chair ## כיסא משרד
+Caixa registradora ## Caja registradora ## Cash register ## קופה רושמת
+Carro compra ## Carrito de la compra ## Shopping cart ## עגלת קניות
+Estanteria begudes ## Estantería de bebidas ## Drinks shelf ## מדף משקאות
+Estanteria fruita ## Estantería de fruta ## Fruit shelf ## מדף פירות
+Estanteria llaunes ## Estantería de latas ## Cans shelf ## מדף שימורים
+Estanteria neteja ## Estantería de limpieza ## Cleaning shelf ## מדף ניקיון
+Estanteria pa ## Estantería de pan ## Bread shelf ## מדף לחם
+Estanteria snacks ## Estantería de snacks ## Snacks shelf ## מדף חטיפים
+Fanal carrer ## Farola ## Street lamp ## פנס רחוב
+Llit blau ## Cama azul ## Blue bed ## מיטה כחולה
+Llit roig ## Cama roja ## Red bed ## מיטה אדומה
+Llit verd ## Cama verde ## Green bed ## מיטה ירוקה
+Llum paret ## Luz de pared ## Wall light ## מנורת קיר
+Llum peu ## Lámpara de pie ## Floor lamp ## מנורה עומדת
+Llum sostre ## Luz de techo ## Ceiling light ## מנורת תקרה
+Maquina vending ## Máquina expendedora ## Vending machine ## מכונת מכירה
+Monitor ## Monitor ## Monitor ## מסך מחשב
+Nau caixa carrega ## Nave: caja de carga ## Ship: cargo crate ## חללית: ארגז מטען
+Nau consola ## Nave: consola ## Ship: console ## חללית: קונסולה
+Nau criopod ## Nave: criocápsula ## Ship: cryopod ## חללית: תא הקפאה
+Nau motor ## Nave: motor ## Ship: engine ## חללית: מנוע
+Nau reactor ## Nave: reactor ## Ship: reactor ## חללית: כור
+Neo cartell ## Cartel de neón ## Neon sign ## שלט ניאון
+Nevera super ## Nevera de supermercado ## Supermarket fridge ## מקרר סופרמרקט
+Paperera ## Papelera ## Bin ## פח
+Planta test ## Planta de prueba ## Test plant ## צמח ניסוי
+Sofa gris ## Sofá gris ## Grey sofa ## ספה אפורה
+Sofa roig ## Sofá rojo ## Red sofa ## ספה אדומה
+Taula blanca ## Mesa blanca ## White table ## שולחן לבן
+Taula fusta ## Mesa de madera ## Wooden table ## שולחן עץ
+Taulell blanc ## Mostrador blanco ## White counter ## דלפק לבן
+Taulell fusta ## Mostrador de madera ## Wooden counter ## דלפק עץ
+Televisio ## Televisión ## Television ## טלוויזיה
+# ---- Oficina
+Arxivador ## Archivador ## Filing cabinet ## ארון תיוק
+Cadira oficina blava ## Silla de oficina azul ## Blue office chair ## כיסא משרד כחול
+Cadira oficina negra ## Silla de oficina negra ## Black office chair ## כיסא משרד שחור
+Cadira oficina vermella ## Silla de oficina roja ## Red office chair ## כיסא משרד אדום
+Cadira reunio ## Silla de reunión ## Meeting chair ## כיסא ישיבות
+Dispensador aigua ## Dispensador de agua ## Water dispenser ## מתקן מים
+Escriptori ordinador ## Escritorio con ordenador ## Computer desk ## שולחן מחשב
+Fotocopiadora ## Fotocopiadora ## Photocopier ## מכונת צילום
+Grafic paret ## Gráfico de pared ## Wall chart ## תרשים קיר
+Impressora ## Impresora ## Printer ## מדפסת
+Moqueta blava ## Moqueta azul ## Blue carpet ## שטיח כחול
+Moqueta ratlles ## Moqueta de rayas ## Striped carpet ## שטיח פסים
+Moqueta verda ## Moqueta verde ## Green carpet ## שטיח ירוק
+Mostrador oficina ## Mostrador de oficina ## Office counter ## דלפק משרד
+Panell ## Panel ## Panel ## מחיצה
+Panell tela ## Panel de tela ## Fabric panel ## מחיצת בד
+Paperera dalt ## Papelera (vista de arriba) ## Bin (top view) ## פח (מבט מלמעלה)
+Paret oficina blanca ## Pared de oficina blanca ## White office wall ## קיר משרד לבן
+Parquet oficina ## Parquet de oficina ## Office parquet ## פרקט משרד
+Pila papers ## Pila de papeles ## Stack of papers ## ערימת ניירות
+Pissarra blanca ## Pizarra blanca ## Whiteboard ## לוח לבן
+Planta ## Planta ## Plant ## צמח
+Portatil ## Portátil ## Laptop ## מחשב נייד
+Rajola oficina ## Baldosa de oficina ## Office tile ## אריח משרד
+Taula reunions ## Mesa de reuniones ## Meeting table ## שולחן ישיבות
+Tauler corcho ## Tablón de corcho ## Cork board ## לוח שעם
+Telefon ## Teléfono ## Telephone ## טלפון
+# ---- Parets
+Bala palla ## Bala de paja ## Hay bale ## חבילת קש
+Castell blocs ## Bloques de castillo ## Castle blocks ## בלוקי טירה
+Castell fosc ## Castillo oscuro ## Dark castle ## טירה כהה
+Nau casc ## Nave: casco ## Ship: hull ## חללית: גוף
+Nau finestra ## Nave: ventana ## Ship: window ## חללית: חלון
+Nau panell ## Nave: panel ## Ship: panel ## חללית: לוח
+Palla ## Paja ## Straw ## קש
+Paret blava ## Pared azul ## Blue wall ## קיר כחול
+Paret casa ## Pared de casa ## House wall ## קיר בית
+Paret fusta vertical ## Pared de madera vertical ## Vertical wooden wall ## קיר עץ אנכי
+Paret roig fosc ## Pared roja oscura ## Dark red wall ## קיר אדום כהה
+Teulada blava ## Tejado azul ## Blue roof ## גג כחול
+Teulada vermella ## Tejado rojo ## Red roof ## גג אדום
+Totxo blanc ## Ladrillo blanco ## White brick ## לבנה לבנה
+Totxo vermell ## Ladrillo rojo ## Red brick ## לבנה אדומה
+Vidre ## Cristal ## Glass ## זכוכית
+Vidre fosc ## Cristal oscuro ## Dark glass ## זכוכית כהה
+# ---- Port
+Ancora ## Ancla ## Anchor ## עוגן
+Barana ## Barandilla ## Railing ## מעקה
+Barca ## Barca ## Boat ## סירה
+Barril ## Barril ## Barrel ## חבית
+Bolard ## Noray ## Bollard ## בולארד
+Caixa fusta ## Caja de madera ## Wooden crate ## ארגז עץ
+Caixa peix ## Caja de pescado ## Fish crate ## ארגז דגים
+Coberta vaixell ## Cubierta de barco ## Ship deck ## סיפון ספינה
+Contenidor blau ## Contenedor azul ## Blue container ## מכולה כחולה
+Contenidor roig ## Contenedor rojo ## Red container ## מכולה אדומה
+Contenidor verd ## Contenedor verde ## Green container ## מכולה ירוקה
+Corda enrotllada ## Cuerda enrollada ## Coiled rope ## חבל מגולגל
+Far dalt ## Faro (parte alta) ## Lighthouse (top) ## מגדלור (חלק עליון)
+Moll formigo perill ## Muelle de hormigón de peligro ## Hazard concrete pier ## רציף בטון מסוכן
+Moll fusta ## Muelle de madera ## Wooden pier ## רציף עץ
+Moll pedra ## Muelle de piedra ## Stone pier ## רציף אבן
+Paret ondulada blava ## Pared ondulada azul ## Blue corrugated wall ## קיר גלי כחול
+Paret ondulada gris ## Pared ondulada gris ## Grey corrugated wall ## קיר גלי אפור
+Paret ondulada roja ## Pared ondulada roja ## Red corrugated wall ## קיר גלי אדום
+Paret ondulada verda ## Pared ondulada verde ## Green corrugated wall ## קיר גלי ירוק
+Paret port fusta ## Pared de puerto de madera ## Wooden harbour wall ## קיר נמל עץ
+Pilar fusta ## Pilar de madera ## Wooden pillar ## עמוד עץ
+Salvavides ## Salvavidas ## Lifebuoy ## גלגל הצלה
+Timo ## Timón ## Helm ## הגה
+Xarxa pesca ## Red de pesca ## Fishing net ## רשת דיג
+# ---- Terres
+Asfalt ## Asfalto ## Asphalt ## אספלט
+Asfalt linia ## Asfalto con línea ## Asphalt with line ## אספלט עם קו
+Catifa gris ## Alfombra gris ## Grey carpet ## שטיח אפור
+Catifa vermella ## Alfombra roja ## Red carpet ## שטיח אדום
+Escacs ## Ajedrez ## Chess ## שחמט
+Escala mecanica ## Escalera mecánica ## Escalator ## מדרגות נעות
+Formigo ## Hormigón ## Concrete ## בטון
+Formigo fosc ## Hormigón oscuro ## Dark concrete ## בטון כהה
+Fusta clara ## Madera clara ## Light wood ## עץ בהיר
+Fusta fosca ## Madera oscura ## Dark wood ## עץ כהה
+Fusta taulons ## Madera de tablones ## Plank wood ## עץ לוחות
+Fusta vella ## Madera vieja ## Old wood ## עץ ישן
+Grava ## Grava ## Gravel ## חצץ
+Marbre ## Mármol ## Marble ## שיש
+Nau airlock ## Nave: esclusa ## Ship: airlock ## חללית: חדר אוויר
+Nau antilliscant ## Nave: antideslizante ## Ship: anti-slip ## חללית: מונע החלקה
+Nau placa ## Nave: placa ## Ship: plate ## חללית: לוח
+Nau placa fosca ## Nave: placa oscura ## Ship: dark plate ## חללית: לוח כהה
+Nau pont ## Nave: puente ## Ship: bridge ## חללית: גשר
+Nau reixa ## Nave: rejilla ## Ship: grate ## חללית: רשת
+Neu 1 ## Nieve 1 ## Snow 1 ## שלג 1
+Neu 2 ## Nieve 2 ## Snow 2 ## שלג 2
+Neu pisada ## Nieve pisada ## Trampled snow ## שלג רמוס
+Parquet ## Parqué ## Parquet ## פרקט
+Passos vianants ## Paso de peatones ## Pedestrian crossing ## מעבר חצייה
+Rajola bany ## Baldosa de baño ## Bathroom tile ## אריח אמבטיה
+Rajola blanca ## Baldosa blanca ## White tile ## אריח לבן
+Rajola blava ## Baldosa azul ## Blue tile ## אריח כחול
+Rajola franja groga ## Baldosa con franja amarilla ## Tile with yellow stripe ## אריח עם פס צהוב
+Rajola negra ## Baldosa negra ## Black tile ## אריח שחור
+Rajola supermercat ## Baldosa de supermercado ## Supermarket tile ## אריח סופרמרקט
+Sorra ## Arena ## Sand ## חול
+Terra ## Tierra ## Dirt ## אדמה
+Vorera ## Acera ## Pavement ## מדרכה
+# ---- Troncs
+Bolet lila ## Seta lila ## Purple mushroom ## פטרייה סגולה
+Bolet lluminos ## Seta luminosa ## Glowing mushroom ## פטרייה זוהרת
+Bolet marro ## Seta marrón ## Brown mushroom ## פטרייה חומה
+Bolet vermell ## Seta roja ## Red mushroom ## פטרייה אדומה
+Bolets grup ## Grupo de setas ## Mushroom group ## קבוצת פטריות
+Cactus ## Cactus ## Cactus ## קקטוס
+Cactus petit ## Cactus pequeño ## Small cactus ## קקטוס קטן
+Canyes ## Cañas ## Reeds ## קנים
+Falguera ## Helecho ## Fern ## שרך
+Mata herba ## Mata de hierba ## Grass tuft ## ציצת עשב
+Nenufar ## Nenúfar ## Water lily ## נופר
+Pedres ## Piedras ## Stones ## אבנים
+Roca gran ## Roca grande ## Large rock ## סלע גדול
+Roca musgo ## Roca con musgo ## Mossy rock ## סלע מכוסה אזוב
+Roca petita ## Roca pequeña ## Small rock ## סלע קטן
+Soca ## Tocón ## Stump ## גדם
+Tronc betula ## Tronco de abedul ## Birch trunk ## גזע ליבנה
+Tronc caigut ## Tronco caído ## Fallen log ## בול עץ שנפל
+Tronc cara ## Tronco con cara ## Face trunk ## גזע עם פנים
+Tronc escorca ## Tronco con corteza ## Bark trunk ## גזע עם קליפה
+Tronc pi ## Tronco de pino ## Pine trunk ## גזע אורן
+# ---- Vegetació
+Flor gira sol ## Flor de girasol ## Sunflower ## חמנייה
+Flor lavanda ## Flor de lavanda ## Lavender flower ## פרח לבנדר
+Flor lliri blau ## Flor de lirio azul ## Blue iris flower ## פרח איריס כחול
+Flor margarida ## Flor de margarita ## Daisy flower ## פרח חיננית
+Flor mata mixta ## Flores variadas ## Mixed flowers ## פרחים מעורבים
+Flor rosa ## Flor rosa ## Pink flower ## פרח ורוד
+Flor rosa blanca ## Flor rosa blanca ## White rose flower ## פרח ורד לבן
+Flor tulipa groga ## Tulipán amarillo ## Yellow tulip ## צבעוני צהוב
+Flor tulipa vermella ## Tulipán rojo ## Red tulip ## צבעוני אדום
+Seto alt ## Seto alto ## Tall hedge ## גדר חיה גבוהה
+Seto baies ## Seto de bayas ## Berry hedge ## גדר חיה עם פירות יער
+Seto dens ## Seto denso ## Dense hedge ## גדר חיה צפופה
+Seto flors blanques ## Seto con flores blancas ## Hedge with white flowers ## גדר חיה עם פרחים לבנים
+Seto flors roses ## Seto con flores rosas ## Hedge with pink flowers ## גדר חיה עם פרחים ורודים
+Seto lila ## Seto lila ## Lilac hedge ## גדר חיה סגולה
+Seto neu ## Seto nevado ## Snowy hedge ## גדר חיה מושלגת
+Seto roselles ## Seto con amapolas ## Hedge with poppies ## גדר חיה עם פרגים
+Seto tardor ## Seto de otoño ## Autumn hedge ## גדר חיה סתווית
+Seto verd ## Seto verde ## Green hedge ## גדר חיה ירוקה
